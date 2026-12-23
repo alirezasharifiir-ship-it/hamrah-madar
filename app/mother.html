@@ -72,6 +72,7 @@ audio{width:100%;margin:4px 0}
 .ctr{text-align:center}
 .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
 .rp{margin-top:8px}
+.chips[role=tablist]{flex-wrap:wrap}.fig{max-width:230px;margin:4px auto}.fig svg{display:block;width:100%;height:auto}.wkh{display:flex;align-items:center;justify-content:space-between;gap:8px}.wkh h3{margin:0}.wkh .btn{min-width:44px;padding:8px}
 /* v3 */.card.cur{border:2px solid var(--ac)}.pr{display:flex;gap:12px;align-items:flex-start}.pe{font-size:30px;line-height:1;width:52px;height:52px;display:flex;align-items:center;justify-content:center;background:var(--ac2);border-radius:14px;flex:none}.chkl{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:14px}hr{border:0;border-top:1px dashed var(--bd);margin:14px 0}
 @media print{body{background:#fff}body *{visibility:hidden}.rp,.rp *{visibility:visible;color:#000}.rp{position:absolute;top:0;right:0;left:0;padding:16px}.rp td,.rp th{border-bottom:1px solid #ccc}#nav,#toast{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -127,17 +128,16 @@ function fallbackCopy(t){var a=document.createElement('textarea');a.value=t;a.se
 function copy(t){if(window.Android&&Android.copyText)return Promise.resolve(!!Android.copyText(t));if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t).then(function(){return true},function(){return fallbackCopy(t)});return Promise.resolve(fallbackCopy(t))}
 function openUrl(u){var a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener noreferrer';document.body.appendChild(a);a.click();a.remove()}
 window.onNativeSaved=function(ok){var f=window.__onSaved;window.__onSaved=null;if(ok&&f)f();toast(ok?'فایل ذخیره شد':'ذخیره‌ی فایل انجام نشد',!ok)};
-function download(name,text,onSaved){if(window.Android&&Android.saveFile){window.__onSaved=onSaved||null;return Android.saveFile(name,text)?'native':false}try{var b=new Blob([text],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);if(onSaved)onSaved();return true}catch(e){return false}}
+function download(name,text,onSaved,mime){if(window.Android&&Android.saveFile){window.__onSaved=onSaved||null;return Android.saveFile(name,text)?'native':false}try{var b=new Blob([text],{type:mime||'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);if(onSaved)onSaved();return true}catch(e){return false}}
 function nshare(t){if(window.Android&&Android.share){Android.share(t);return true}if(navigator.share){navigator.share({text:t}).catch(function(){});return true}return false}
 function crisis(){return'<div class="note bad"><b>اگر فکر آسیب زدن به خود یا نوزاد دارید، تنها نمانید و همین حالا تماس بگیرید.</b> کمک گرفتن نشانه‌ی ضعف نیست.<div class="row"><a class="btn red" href="tel:115">اورژانس ۱۱۵</a><a class="btn red" href="tel:123">اورژانس اجتماعی ۱۲۳</a><a class="btn sec" href="tel:1480">صدای مشاور ۱۴۸۰</a><a class="btn sec" href="tel:4030">مشاوره‌ی وزارت بهداشت ۴۰۳۰</a></div></div>'}
 
 /* ===== Content (برنامه‌ی کشوری مراقبت‌های ادغام‌یافته‌ی سلامت مادران و کودک سالم) ===== */
-var WK=[[4,'دانه‌ی خشخاش','اگر هنوز شروع نکرده‌اید، درباره‌ی اسید فولیک با ماما صحبت کنید.'],[6,'دانه‌ی عدس','زمان اولین مراقبت بارداری (هفته‌ی ۶ تا ۱۰) است.'],[8,'تمشک','تهوع شایع است؛ وعده‌های کوچک و مکرر بخورید و مایعات کافی بنوشید.'],[12,'لیمو','استفراغ شدید و مداوم که مانع خوردن و نوشیدن شود را اطلاع دهید.'],[16,'آووکادو','مراقبت دوم (هفته‌ی ۱۶ تا ۲۰) و شروع آهن و مولتی‌ویتامین طبق تجویز.'],[20,'موز','نیمه‌ی راه؛ ممکن است حرکات جنین را حس کنید.'],[24,'بلال','آزمایش قند بارداری معمولاً بین هفته‌ی ۲۴ تا ۲۸ انجام می‌شود.'],[28,'بادمجان','از این هفته به الگوی حرکات جنین توجه کنید و هر کاهش را فوراً اطلاع دهید.'],[32,'کلم','کیف بیمارستان را آماده کنید و محل زایمان را مشخص کنید.'],[36,'خربزه‌ی کوچک','علائم شروع زایمان و علائم خطر را مرور کنید.'],[40,'هندوانه‌ی کوچک','اگر زایمان شروع نشده، مراقبت هفتگی را ادامه دهید و برنامه را با ماما هماهنگ کنید.']];
 var PV=[[6,10,'مراقبت اول','تشکیل پرونده، معاینه، آزمایش‌های نوبت اول؛ سونوگرافی در صورت تجویز'],[16,20,'مراقبت دوم','معاینه و پیگیری آزمایش‌ها؛ آهن و مولتی‌ویتامین از هفته‌ی ۱۶'],[24,30,'مراقبت سوم','آزمایش‌های نوبت دوم؛ آزمایش قند بارداری ترجیحاً هفته‌ی ۲۴ تا ۲۸'],[31,34,'مراقبت چهارم','سونوگرافی بررسی رشد و وضعیت جنین در صورت تجویز'],[35,37,'مراقبت پنجم','آمادگی برای زایمان و مرور علائم شروع زایمان'],[38,38,'مراقبت ششم','مراقبت هفتگی'],[39,39,'مراقبت هفتم','مراقبت هفتگی'],[40,40,'مراقبت هشتم','مراقبت هفتگی و تعیین برنامه‌ی ادامه با ماما یا پزشک']];
 var EX=[[28,34,'آمپول ضد D (روگام)','فقط اگر گروه خون شما Rh منفی است و تجویز شود'],[27,36,'واکسن توأم بزرگسالان','در صورت نیاز، طبق سابقه‌ی واکسن']];
 var PPV=[[1,3,'مراقبت اول پس از زایمان','روز ۱ تا ۳'],[10,15,'مراقبت دوم پس از زایمان','روز ۱۰ تا ۱۵'],[30,42,'مراقبت سوم پس از زایمان','روز ۳۰ تا ۴۲']];
 var CV=[[3,10,'۳ تا ۵ روزگی'],[14,20,'۱۴ تا ۱۵ روزگی'],[30,45,'۳۰ تا ۴۵ روزگی']].concat([[2,3],[4,5],[6,6.5],[7,8],[9,10.5],[12,13.5],[15,16.5],[18,21],[24,27],[30,33],[36,42],[48,54],[60,60]].map(function(x){return[Math.round(x[0]*30.44),Math.round(x[1]*30.44),x[0]+' ماهگی']}));
-var VX=[[0,'بدو تولد','ب‌ث‌ژ، فلج اطفال خوراکی، هپاتیت ب'],[61,'۲ ماهگی','پنج‌گانه، فلج اطفال خوراکی، پنوموکوک، روتاویروس'],[122,'۴ ماهگی','پنج‌گانه، فلج اطفال خوراکی، فلج اطفال تزریقی، پنوموکوک، روتاویروس'],[183,'۶ ماهگی','پنج‌گانه، فلج اطفال خوراکی، روتاویروس'],[365,'۱۲ ماهگی','MMR، پنوموکوک'],[548,'۱۸ ماهگی','سه‌گانه، فلج اطفال خوراکی، MMR'],[2191,'۶ سالگی','سه‌گانه، فلج اطفال خوراکی']];
+var VX=[[0,'بدو تولد','ب‌ث‌ژ، فلج اطفال خوراکی، هپاتیت ب'],[61,'۲ ماهگی','پنج‌گانه، فلج اطفال خوراکی، پنوموکوک، روتاویروس'],[122,'۴ ماهگی','پنج‌گانه، فلج اطفال خوراکی، فلج اطفال تزریقی، پنوموکوک، روتاویروس'],[183,'۶ ماهگی','پنج‌گانه، فلج اطفال خوراکی، فلج اطفال تزریقی، روتاویروس (سرخک فقط در بعضی استان‌ها)'],[365,'۱۲ ماهگی','MMR، پنوموکوک'],[548,'۱۸ ماهگی','سه‌گانه، فلج اطفال خوراکی، MMR'],[2191,'۶ سالگی','سه‌گانه، فلج اطفال خوراکی']];
 var NS=['معاینه‌ی نوزاد توسط پزشک در ۳ تا ۵ روزگی','غربالگری کم‌کاری تیروئید و فنیل‌کتونوری (روز ۳ تا ۵)','غربالگری شنوایی (ترجیحاً در ماه اول)'];
 var DP=['خونریزی از واژن','آبریزش یا خیس شدن ناگهانی','کاهش یا قطع حرکات جنین','سردرد شدید، تاری دید یا دیدن نقاط نورانی','تشنج','درد شدید یا مداوم شکم','تب و لرز','ورم ناگهانی صورت و دست‌ها','استفراغ شدید و مداوم','تنگی نفس یا درد قفسه‌ی سینه','انقباض منظم رحم پیش از هفته‌ی ۳۷','افکار آسیب زدن به خود'];
 var DM=['خونریزی شدید (خیس شدن پد در کمتر از یک ساعت) یا دفع لخته‌ی بزرگ','تب یا لرز','ترشحات بدبو','درد شدید شکم','سردرد شدید یا تاری دید','تشنج','درد، تورم یا قرمزی یک ساق پا','تنگی نفس یا درد قفسه‌ی سینه','قرمزی، ترشح یا باز شدن زخم','درد و قرمزی پستان همراه با تب','افکار آسیب زدن به خود یا نوزاد'];
@@ -154,9 +154,104 @@ var CATS=['همه','بارداری','زایمان','پس از زایمان','آ�
 var TRK=[['preg','باردار'],['post','پس از زایمان'],['pre','آمادگی بارداری']],TABS=[['home','🏠','خانه'],['log','📈','پایش'],['guide','🥣','راهنما'],['shop','🛍','فروشگاه'],['album','🖼','آلبوم']];
 function parseV(u){var m;u=(u||'').trim();if(m=u.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/))return{src:'yt',embed:'https://www.youtube-nocookie.com/embed/'+m[1],page:'https://www.youtube.com/watch?v='+m[1]};if(m=u.match(/aparat\.com\/v\/(\w+)/))return{src:'ap',embed:'https://www.aparat.com/video/video/embed/videohash/'+m[1]+'/vt/frame',page:'https://www.aparat.com/v/'+m[1]};return null}
 
+/* ===== Week by week (weeks 4 to 42) =====
+   Each row: size comparison, length in cm, weight in g, baby, mother, tip. Lengths are crown-rump to week 19 and crown-heel from week 20.
+   Averages only. General information: a midwife should review this text before each release. */
+var WKS={
+4:['دانه‌ی خشخاش',0,0,'توده‌ی کوچک سلول‌ها در دیواره‌ی رحم جا می‌گیرد و جفت شروع به شکل‌گیری می‌کند.','ممکن است فقط عقب افتادن قاعدگی را ببینید. حساسیت پستان و خستگی هم شایع است.','اسید فولیک را طبق نظر ماما ادامه دهید یا شروع کنید و از دود سیگار و قلیان دور بمانید.'],
+5:['دانه‌ی کنجد',0,0,'لوله‌ی عصبی که مغز و نخاع از آن ساخته می‌شود در حال شکل‌گیری است.','تهوع، خستگی و تکرر ادرار ممکن است شروع شود.','داروهایی را که مصرف می‌کنید به ماما یا پزشک بگویید و هیچ دارویی را خودسرانه قطع نکنید.'],
+6:['دانه‌ی عدس',0.5,0,'قلب کوچک شروع به تپیدن می‌کند و جوانه‌ی دست و پا دیده می‌شود.','بوها ممکن است آزاردهنده شوند.','زمان اولین مراقبت بارداری (هفته‌ی ۶ تا ۱۰) رسیده است؛ نوبت بگیرید.'],
+7:['زغال‌اخته',1,0,'مغز سریع رشد می‌کند و صورت کم‌کم شکل می‌گیرد.','تهوع ممکن است در هر ساعتی از روز باشد، نه فقط صبح.','وعده‌های کوچک و مکرر بخورید و پیش از بلند شدن از تخت چیزی خشک بخورید.'],
+8:['تمشک',1.6,1,'انگشتان دست و پا در حال شکل‌گیری است و جنین حرکت‌های خیلی کوچکی دارد که هنوز حس نمی‌شود.','خستگی زیاد طبیعی است؛ بدن در حال ساختن جفت است.','اگر هیچ مایعی در معده نمی‌ماند یا ادرار خیلی کم و تیره شده، همان روز تماس بگیرید.'],
+9:['دانه‌ی انگور',2.3,2,'پلک‌ها، گوش‌ها و مفصل‌ها شکل می‌گیرند.','نفخ و تغییر خلق شایع است.','اگر دو هفته یا بیشتر غمگین یا مضطرب بوده‌اید، به ماما بگویید.'],
+10:['خرما',3.1,4,'اندام‌های اصلی ساخته شده‌اند و از این پس بیشتر رشد می‌کنند و کامل می‌شوند.','ممکن است رگ‌های پستان پررنگ‌تر شود.','آزمایش‌های نوبت اول را انجام دهید و نتیجه را در «پایش، آزمایش‌ها» بنویسید.'],
+11:['انجیر',4.1,7,'سر حدود نیمی از طول بدن است و جنین دست و پایش را تکان می‌دهد.','تهوع در بعضی‌ها کم‌کم بهتر می‌شود.','درباره‌ی غربالگری‌ها و زمان آن‌ها از ماما یا پزشک بپرسید؛ بعضی فقط در هفته‌های ۱۱ تا ۱۳ انجام می‌شود.'],
+12:['لیمو',5.4,14,'انگشتان از هم جدا شده‌اند و ناخن‌ها شروع به رشد می‌کنند.','رحم کم‌کم از لگن بالا می‌آید.','اگر سابقه‌ی پره‌اکلامپسی، فشار خون، دیابت یا بیماری کلیه دارید، همین هفته‌ها درباره‌ی پیشگیری با پزشک صحبت کنید.'],
+13:['هلو',7.4,23,'جنین می‌تواند دستش را به صورت نزدیک کند.','پایان سه‌ماهه‌ی اول است و انرژی خیلی‌ها کم‌کم برمی‌گردد.','پیاده‌روی و ورزش سبک برای بیشتر مادران مفید است؛ با ماما هماهنگ کنید.'],
+14:['لیموترش بزرگ',8.7,43,'عضله‌های صورت حرکت می‌کنند و گردن بلندتر می‌شود.','اشتها ممکن است بهتر شود.','ورزش عضلات کف لگن را شروع کنید؛ راهنمای آن پایین همین صفحه است.'],
+15:['سیب',10.1,70,'استخوان‌ها محکم‌تر می‌شوند و موی نرمی بدن را می‌پوشاند.','گرفتگی بینی و خون‌ریزی خفیف لثه شایع است.','دندان‌پزشکی در بارداری مجاز و مهم است؛ به دندان‌پزشک بگویید باردارید.'],
+16:['آووکادو',11.6,100,'چشم‌ها آرام حرکت می‌کنند و سر صاف‌تر قرار می‌گیرد.','بعضی‌ها کمی کمردرد دارند.','زمان مراقبت دوم (هفته‌ی ۱۶ تا ۲۰) و شروع آهن و مولتی‌ویتامین طبق تجویز است.'],
+17:['گلابی',13,140,'چربی زیر پوست شروع به ساخته شدن می‌کند.','با تغییر مرکز ثقل بدن ممکن است تعادل کمتر شود.','کفش راحت با پاشنه‌ی کوتاه بپوشید و آرام از جا بلند شوید.'],
+18:['فلفل دلمه‌ای',14.2,190,'گوش‌ها در جای خود هستند و جنین کم‌کم صداها را می‌شنود.','ممکن است اولین حرکت‌ها را مثل لرزش یا حباب حس کنید؛ دیرتر حس کردن هم طبیعی است.','سونوگرافی بررسی ساختار جنین معمولاً در هفته‌های ۱۸ تا ۲۲ است؛ زمانش را از ماما بپرسید.'],
+19:['انبه',15.3,240,'لایه‌ی محافظ سفیدی پوست جنین را می‌پوشاند.','کشیدگی کنار شکم موقع حرکت شایع است.','درد شدید، منظم یا همراه خونریزی طبیعی نیست؛ تماس بگیرید.'],
+20:['موز',25.6,300,'نیمه‌ی راه است. جنین می‌خوابد و بیدار می‌شود.','بیشتر مادران تا هفته‌ی ۲۴ حرکت‌ها را حس می‌کنند.','از این هفته سردرد شدید، تاری دید یا ورم ناگهانی صورت را فوراً اطلاع دهید.'],
+21:['هویج',26.7,360,'جنین مایع دور خود را می‌بلعد و دستگاه گوارش تمرین می‌کند.','گرفتگی ساق پا در شب شایع است.','پیش از خواب ساق پا را بکشید؛ درد و تورم فقط در یک پا را فوراً بررسی کنید.'],
+22:['کدو سبز',27.8,430,'ابروها و پلک‌ها کامل‌تر شده‌اند.','ترک‌های پوستی ممکن است ظاهر شود.','اگر تا هفته‌ی ۲۴ حرکتی حس نکرده‌اید، به ماما بگویید.'],
+23:['گریپ‌فروت',28.9,501,'حس تعادل در حال کامل شدن است.','ورم خفیف پا در پایان روز شایع است.','پاها را بالا بگذارید؛ ورم ناگهانی صورت و دست‌ها علامت خطر است.'],
+24:['بلال',30,600,'ریه‌ها در حال ساختن راه‌های هوایی کوچک‌اند.','سوزش سر دل ممکن است بیشتر شود.','آزمایش قند بارداری معمولاً در هفته‌ی ۲۴ تا ۲۸ انجام می‌شود.'],
+25:['شلغم',34.6,660,'جنین به صدای آشنا واکنش نشان می‌دهد.','خواب ممکن است سخت‌تر شود.','به پهلو و با بالشی بین زانوها بخوابید.'],
+26:['کاهو',35.6,760,'چشم‌ها کم‌کم باز می‌شوند.','کمردرد شایع است.','در کلاس‌های آمادگی برای زایمان مرکز خدمات جامع سلامت یا بیمارستان ثبت‌نام کنید.'],
+27:['گل‌کلم',36.6,875,'مغز سریع رشد می‌کند و سکسکه‌ی جنین ممکن است حس شود.','تنگی نفس خفیف موقع بالا رفتن از پله شایع است.','تنگی نفس ناگهانی یا درد قفسه‌ی سینه فوری است؛ با ۱۱۵ تماس بگیرید.'],
+28:['بادمجان',37.6,1005,'جنین خواب و بیداری منظم‌تری دارد.','سه‌ماهه‌ی سوم نزدیک است.','به الگوی حرکات جنین توجه کنید. اگر Rh منفی هستید، زمان آمپول ضد D را بپرسید.'],
+29:['کدو حلوایی کوچک',38.6,1153,'عضله‌ها و ریه‌ها کامل‌تر می‌شوند.','یبوست و بواسیر شایع است.','آب، سبزی و میوه بیشتر بخورید؛ ملین را فقط با نظر ماما مصرف کنید.'],
+30:['کلم‌برگ',39.9,1319,'جنین سرش را به طرف نور می‌چرخاند.','انقباض‌های نامنظم و بی‌درد ممکن است حس شود.','انقباض منظم پیش از هفته‌ی ۳۷ را همان موقع اطلاع دهید.'],
+31:['نارگیل',41.1,1502,'جنین سریع‌تر وزن می‌گیرد.','تکرر ادرار دوباره بیشتر می‌شود.','زمان مراقبت چهارم (هفته‌ی ۳۱ تا ۳۴) است.'],
+32:['کلم',42.4,1702,'بیشتر جنین‌ها کم‌کم سرشان به طرف پایین می‌چرخد؛ هنوز وقت برای چرخیدن هست.','خستگی دوباره برمی‌گردد.','کیف بیمارستان را آماده و محل زایمان را مشخص کنید.'],
+33:['آناناس',43.7,1918,'استخوان‌های سر نرم می‌مانند تا زایمان آسان‌تر شود.','ممکن است گزگز دست‌ها را حس کنید.','مسیر و وسیله‌ی رفتن به زایشگاه را از حالا مشخص کنید.'],
+34:['طالبی',45,2146,'ریه‌ها و دستگاه عصبی کامل‌تر می‌شوند.','فشار روی لگن بیشتر می‌شود.','درباره‌ی شیردهی و تماس پوست با پوست با ماما صحبت کنید.'],
+35:['خربزه‌ی کوچک',46.2,2383,'کلیه‌ها و کبد کار خود را انجام می‌دهند.','نفس کشیدن ممکن است سخت و خواب کوتاه باشد.','زمان مراقبت پنجم (هفته‌ی ۳۵ تا ۳۷) است؛ علائم شروع زایمان را مرور کنید.'],
+36:['کاهوی بزرگ',47.4,2622,'سر جنین ممکن است پایین‌تر بیاید.','نفس کشیدن شاید راحت‌تر، ولی فشار لگن بیشتر شود.','اگر جنین با پا یا به پهلوست، درباره‌ی گزینه‌ها با پزشک صحبت کنید.'],
+37:['دسته‌ی کرفس',48.6,2859,'جنین وزن می‌گیرد و برای تولد آماده می‌شود.','ترشح مخاطی ممکن است دیده شود.','حرکات جنین نباید کم شود؛ هر کاهش را همان موقع اطلاع دهید.'],
+38:['هندوانه‌ی خیلی کوچک',49.8,3083,'چنگ زدن جنین محکم‌تر شده است.','انقباض‌های نامنظم بیشتر می‌شود.','از این هفته مراقبت هفتگی است.'],
+39:['کدو تنبل کوچک',50.7,3288,'مغز و ریه‌ها همچنان کامل‌تر می‌شوند.','بی‌قراری و کم‌خوابی شایع است.','تایمر انقباض در بخش «پایش» را امتحان کنید تا روز زایمان آماده باشید.'],
+40:['هندوانه‌ی کوچک',51.2,3462,'جنین آماده‌ی تولد است.','گذشتن از تاریخ تخمینی شایع است.','مراقبت هفتگی را ادامه دهید و برنامه را با ماما هماهنگ کنید.'],
+41:['هندوانه',51.7,3597,'جنین همچنان رشد می‌کند و باید نزدیک‌تر پیگیری شود.','نگرانی و خستگی طبیعی است.','برنامه‌ی ادامه‌ی مراقبت یا شروع زایمان را همین هفته با ماما یا پزشک مشخص کنید.'],
+42:['هندوانه',51.5,3685,'پس از ۴۲ هفته، جنین به بررسی فوری نیاز دارد.','ممکن است پزشک شروع زایمان را توصیه کند.','اگر هنوز بررسی نشده‌اید، همین امروز به بیمارستان دارای زایشگاه مراجعه کنید.']};
+
+function weekCard(w){
+ var cur=Math.min(42,Math.max(4,w)),k=UI.wk?Math.min(42,Math.max(4,UI.wk)):cur,x=WKS[k];
+ return C('<div class="wkh"><button class="btn sec" data-a="wk" data-v="'+(k-1)+'"'+(k<=4?' disabled':'')+' aria-label="هفته‌ی قبل">→</button><h3>هفته‌ی '+k+(k==cur?' <span class="tag now">این هفته</span>':'')+'</h3><button class="btn sec" data-a="wk" data-v="'+(k+1)+'"'+(k>=42?' disabled':'')+' aria-label="هفته‌ی بعد">←</button></div>'
+ +'<div class="fig">'+fetusSvg(k)+'</div><p class="ctr">تقریباً به اندازه‌ی <b>'+x[0]+'</b></p><p class="sm ctr">'+(x[1]?'حدود '+x[1]+' سانتی‌متر'+(k<20?' (سر تا نشیمن)':' (سر تا پاشنه)'):'کمتر از نیم سانتی‌متر')+(x[2]?' • حدود '+x[2]+' گرم':'')+'</p>'
+ +'<p><b>جنین:</b> '+x[3]+'</p><p><b>شما:</b> '+x[4]+'</p><div class="note">💡 '+x[5]+'</div><p class="sm">تصویر شماتیک است و وضعیت واقعی جنین شما را نشان نمی‌دهد. اندازه‌ها میانگین است؛ ملاک، سونوگرافی و نظر ماما یا پزشک است.'+(S.prof&&S.prof.r&&S.prof.r.tw?' تصویر و اندازه‌ها برای یک جنین است و در چندقلویی فرق می‌کند.':'')+'</p>')}
+
+/* ----- Schematic pictures ----- */
+function limb(d,w,c){return'<path d="'+d+'" fill="none" stroke="'+(c||'#eda58c')+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>'}
+function svgBox(label,body){return'<svg viewBox="0 0 240 220" role="img" aria-label="'+label+'">'+body+'</svg>'}
+function fetusSvg(w){
+ var womb='<ellipse cx="120" cy="110" rx="104" ry="102" fill="#d9718c" opacity=".28"/><ellipse cx="120" cy="110" rx="93" ry="91" fill="#f9d5dc"/><ellipse cx="120" cy="110" rx="86" ry="84" fill="#fdeef0"/><path d="M60 45Q120 3 180 45Q150 50 120 46Q88 50 60 45Z" fill="#b84a68" opacity=".75"/>',lb='تصویر شماتیک جنین در هفته‌ی '+w,sk='#f6c1ab',sd='#eda58c',ln='#a85f4a',b;
+ if(w<6)return svgBox(lb,womb+'<circle cx="120" cy="112" r="26" fill="#fff" stroke="#e79bad" stroke-width="3"/><circle cx="127" cy="106" r="9" fill="#f4cf7a"/><path d="M106 119Q112 129 123 124" fill="none" stroke="'+sd+'" stroke-width="7" stroke-linecap="round"/>');
+ if(w<10){var s=0.62+(w-6)*0.13;return svgBox(lb,womb+'<path d="M120 48Q150 72 132 104" fill="none" stroke="#d98aa0" stroke-width="5"/><g transform="translate(120 116) scale('+s+')"><path d="M-2 -40C34 -38 42 4 22 32C10 48 -14 48 -22 36C-10 38 2 30 4 14C6 0 -4 -6 -16 -8Z" fill="'+sk+'" stroke="'+sd+'" stroke-width="2"/><circle cx="-10" cy="-30" r="27" fill="'+sk+'" stroke="'+sd+'" stroke-width="2"/><circle cx="-20" cy="-29" r="4.5" fill="#5a3b3b"/>'+limb('M10 4L-6 8',10)+limb('M10 30L-8 26',10)+'</g>')}
+ /* Weeks 10+: curled side view. The head is large early on and closer to newborn proportions at term. */
+ var f=Math.min(1,(w-10)/30),sc=0.5+0.5*f,hd=37-9*f,late=w>=30,mid=w>=26&&w<30;
+ b='<g transform="translate(120 112) rotate('+(late?172:mid?100:0)+') scale('+sc+(late?' -':' ')+sc+')">'
+ +limb('M34 34Q12 60 -20 38Q-34 28 -14 20',18-3*(1-f),sd)
+ +'<path d="M2 -26C38 -34 64 -4 58 30C54 58 22 68 4 54C-10 42 -12 6 -10 -8Z" fill="'+sk+'" stroke="'+sd+'" stroke-width="2"/>'
+ +'<ellipse cx="-12" cy="-44" rx="'+(hd+3)+'" ry="'+hd+'" transform="rotate(-18 -12 -44)" fill="'+sk+'" stroke="'+sd+'" stroke-width="2"/>'
+ +'<path d="M'+(-14-hd)+' -36q-7 4 -1 8" fill="'+sk+'" stroke="'+sd+'" stroke-width="2"/>'
+ +'<path d="M'+(-8-hd)+' -43q5 4 10 0" fill="none" stroke="'+ln+'" stroke-width="2.4" stroke-linecap="round"/><path d="M'+(-6-hd)+' -23q4 3 8 1" fill="none" stroke="'+ln+'" stroke-width="2" stroke-linecap="round"/>'
+ +(w>=14?'<path d="M2 -44q9 -5 8 5q-1 8 -7 7" fill="none" stroke="'+ln+'" stroke-width="2" stroke-linecap="round"/>':'')
+ +(w>=28?'<path d="M-20 -72Q6 -84 22 -58" fill="none" stroke="#7a4b3a" stroke-width="4" stroke-linecap="round" opacity=".55"/>':'')
+ +limb('M22 -4Q10 18 -16 4L-26 -8',14-2*(1-f),sd)
+ +limb('M40 44Q14 34 -8 46Q-26 58 -34 52',19-3*(1-f),sk)+limb('M40 44Q14 34 -8 46Q-26 58 -34 52',1.5,sd)
+ +'</g>';
+ return svgBox(lb,womb+'<path d="M150 46Q'+(late?'214 92 176 128Q160 142 138 128':'204 84 172 112Q150 130 124 124')+'" fill="none" stroke="#d98aa0" stroke-width="6" stroke-linecap="round"/>'+b)}
+
+var BPOSE=[[4,'نوزاد به پشت خوابیده است','این سن: به پشت می‌خوابد و کم‌کم در بیداری، روی شکم سرش را بالا می‌آورد.'],[6,'شیرخوار روی شکم، سر و سینه را بالا آورده است','این سن: روی شکم به آرنج‌ها تکیه می‌دهد و اطراف را نگاه می‌کند.'],[9,'کودک نشسته است','این سن: کم‌کم با کمک و بعد بدون کمک می‌نشیند.'],[12,'کودک چهار دست و پا می‌رود','این سن: خیلی از کودکان سینه‌خیز یا چهار دست و پا می‌روند؛ همه این مرحله را ندارند.'],[18,'کودک با گرفتن وسیله ایستاده است','این سن: با گرفتن وسایل می‌ایستد و کم‌کم قدم برمی‌دارد.'],[999,'کودک راه می‌رود و توپ دارد','این سن: راه می‌رود و کم‌کم می‌دود و به توپ لگد می‌زند.']];
+function babyPose(mo){for(var i=0;i<BPOSE.length;i++)if(mo<BPOSE[i][0])return i;return BPOSE.length-1}
+function babySvg(p){
+ var sk='#f6c1ab',sd='#eda58c',cl='#7fb7c9',cd='#5b98ab',fl='<ellipse cx="120" cy="196" rx="98" ry="11" fill="#b83e62" opacity=".14"/>';
+ function head(x,y,r,shut){return'<circle cx="'+(x-r)+'" cy="'+(y+2)+'" r="'+r*.2+'" fill="'+sd+'"/><circle cx="'+(x+r)+'" cy="'+(y+2)+'" r="'+r*.2+'" fill="'+sd+'"/><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+sk+'" stroke="'+sd+'" stroke-width="2"/><path d="M'+(x-r*.35)+' '+(y-r*.86)+'q'+r*.35+' '+(-r*.35)+' '+r*.6+' '+r*.1+'" fill="none" stroke="#7a4b3a" stroke-width="4" stroke-linecap="round"/>'
+  +(shut?'<path d="M'+(x-r*.52)+' '+y+'q5 4 10 0M'+(x+r*.2)+' '+y+'q5 4 10 0" fill="none" stroke="#5a3b3b" stroke-width="2.4" stroke-linecap="round"/>':'<circle cx="'+(x-r*.36)+'" cy="'+y+'" r="3" fill="#5a3b3b"/><circle cx="'+(x+r*.36)+'" cy="'+y+'" r="3" fill="#5a3b3b"/>')
+  +'<path d="M'+(x-6)+' '+(y+r*.42)+'q6 6 12 0" fill="none" stroke="#a8483f" stroke-width="2.4" stroke-linecap="round"/><circle cx="'+(x-r*.6)+'" cy="'+(y+r*.38)+'" r="4" fill="#f08f86" opacity=".45"/><circle cx="'+(x+r*.6)+'" cy="'+(y+r*.38)+'" r="4" fill="#f08f86" opacity=".45"/>'}
+ var B=[
+  '<rect x="34" y="24" width="172" height="176" rx="20" fill="#fff" stroke="#e3c3cc" stroke-width="3"/>'+limb('M104 108L76 92',15)+limb('M136 108L164 92',15)+limb('M110 156L90 178',17)+limb('M130 156L150 178',17)+'<rect x="94" y="92" width="52" height="74" rx="24" fill="'+cl+'"/>'+head(120,68,31,1),
+  fl+limb('M168 176L206 182',16)+'<path d="M92 138Q150 134 186 164Q190 188 164 190L104 190Q86 172 92 138Z" fill="'+cl+'"/>'+limb('M104 156L92 186L66 188',15)+limb('M118 160L116 187L96 190',14)+head(88,104,32),
+  fl+limb('M106 172Q76 178 64 190',19)+limb('M134 172Q164 178 176 190',19)+'<path d="M94 108Q120 94 146 108L152 172Q120 192 88 172Z" fill="'+cl+'"/>'+limb('M98 118Q78 138 88 160',14)+limb('M142 118Q162 138 152 160',14)+head(120,72,33),
+  fl+limb('M176 142Q184 168 176 186L202 188',18)+limb('M156 146Q156 172 146 186L168 189',18,'#e29a80')+'<path d="M92 112Q140 100 184 128Q192 152 168 158Q124 160 96 146Z" fill="'+cl+'"/>'+limb('M104 138L98 188',15)+limb('M122 144L126 188',14,'#e29a80')+head(78,98,31),
+  fl+'<rect x="166" y="96" width="52" height="100" rx="8" fill="#e8c79a" stroke="#c9a36f" stroke-width="3"/>'+limb('M106 150L104 188L94 191',17)+limb('M128 150L132 188L122 191',17)+'<path d="M94 92Q117 82 140 92L144 156Q117 168 90 156Z" fill="'+cl+'"/>'+limb('M136 102L172 100',13)+limb('M98 102Q82 118 88 134',13)+head(117,58,30),
+  fl+'<circle cx="52" cy="180" r="17" fill="#f2b84b" stroke="#cf9428" stroke-width="2"/><path d="M37 174Q52 184 67 174" fill="none" stroke="#cf9428" stroke-width="2"/>'+limb('M116 146L94 170L80 168',17)+limb('M134 146L146 188L136 191',17)+'<path d="M102 84Q125 74 148 84L150 152Q125 162 100 152Z" fill="'+cl+'"/>'+limb('M106 94L78 112',13)+limb('M144 94L170 116',13)+head(125,50,28)];
+ return svgBox('تصویر شماتیک: '+BPOSE[p][1],B[p])}
+function babyFig(){var cd=corrDays();if(cd==null)return'';var p=babyPose(cd/30.4375);return'<div class="fig">'+babySvg(p)+'</div><p class="sm ctr">'+BPOSE[p][2]+' تصویر شماتیک است و هر کودک سرعت خودش را دارد.</p>'}
+
 /* ===== State ===== */
+var TMR=/^([01]\d|2[0-3]):[0-5]\d$/;
+var SY={vo:'استفراغ',na:'تهوع',hb:'سوزش سر دل',hd:'سردرد',sw:'ورم',it:'خارش پوست',bk:'کمردرد یا درد لگن',cr:'گرفتگی ساق پا',co:'یبوست',ur:'سوزش یا تکرر آزاردهنده‌ی ادرار',vd:'ترشح غیرعادی',dz:'سرگیجه',fa:'خستگی',bl:'خونریزی',pn:'درد بخیه، زخم یا زیر شکم',br:'درد یا سفتی پستان',ni:'زخم نوک پستان',lk:'بی‌اختیاری ادرار',an:'اضطراب'},
+SYT={preg:['na','vo','hb','hd','sw','it','bk','cr','co','ur','vd','dz','fa','an'],post:['bl','pn','br','ni','hd','ur','lk','bk','co','dz','fa','an'],end:['bl','pn','br','hd','ur','dz','fa','an'],pre:['hd','bk','ur','vd','fa','an']},
+SV=['ندارم','کم','متوسط','شدید'],MD=['خیلی بد','بد','معمولی','خوب','خیلی خوب'],ME=['😢','😟','😐','🙂','😊'];
+var TS=['آزمایش خون','آزمایش ادرار','آزمایش قند','سونوگرافی','غربالگری','تست رحم (پاپ‌اسمیر یا HPV)','آزمایش یا معاینه‌ی کودک','مورد دیگر'];
+var KD=/^(cv|vx|ns|ms|pp)\d/;
 var KEY='mama',UI={};
-function DEF(){return{v:2,id:rid(),track:'preg',tab:'home',lmp:null,lmpOrig:null,usg:0,baby:null,cyc:null,len:28,done:{},sup:{},logs:{preg:[],post:[],pre:[]},kick:{s:0,n:0},kh:[],ctr:{cur:0,list:[]},epds:[],prof:null,ct:{n:'ماما',t:MW_DEFAULT,a:'',nx:null},birth:null,bl:{f:[],s:[],p:[],u:[],tp:[],md:[]},album:[],vids:[],cat:'همه',sh:{a:1,k:0,l:0},shr:{pf:1,lg:1,kk:1,ep:0},me:{n:'',ph:''},sx:null,bk:0,sex:'',tm:{f:null,s:null},ft:{},teeth:{n:0,t1:0},cart:{},have:{},orders:[],ship:{n:'',ph:'',city:'',addr:''}}}
+function DEF(){return{v:2,id:rid(),track:'preg',tab:'home',lmp:null,lmpOrig:null,usg:0,baby:null,cyc:null,len:28,done:{},sup:{},logs:{preg:[],post:[],pre:[]},kick:{s:0,n:0},kh:[],ctr:{cur:0,list:[]},epds:[],prof:null,ct:{n:'ماما',t:MW_DEFAULT,a:'',nx:null},birth:null,bl:{f:[],s:[],p:[],u:[],tp:[],md:[]},album:[],vids:[],cat:'همه',sh:{a:1,k:0,l:0},shr:{pf:1,lg:1,kk:1,ep:0,dl:0,ts:0},me:{n:'',ph:''},sx:null,bk:0,sex:'',tm:{f:null,s:null},ft:{},teeth:{n:0,t1:0},cart:{},have:{},orders:[],ship:{n:'',ph:'',city:'',addr:''},ap:[],rx:[],rd:{},dl:[],ts:[],end:null,pfd:{},kid:{id:'',n:''},kids:[],nm:{}}}
 function migrate(o){
  if(!o||typeof o!='object')return{};if(o.v==2)return o;
  var r=Object.assign({},o),pd=function(d){var m=String(d||'').match(/(\d+)\s+(\S+)\s+(\d+)/);if(!m)return 0;var mi=MN.indexOf(m[2]);return mi<0?0:toD([+m[3],mi+1,+m[1]]).getTime()+12*36e5};
@@ -184,7 +279,7 @@ function clean(o){
  r.vids=arr(o.vids,function(v){var q=parseV(String(v&&v.page||''));return q&&{title:str(v.title,100),cat:CATS.indexOf(v.cat)>0?v.cat:CATS[1],src:q.src,embed:q.embed,page:q.page}},100);
  r.cat=CATS.indexOf(o.cat)>=0?o.cat:'همه';
  if(o.sh)['a','k','l'].forEach(function(k){r.sh[k]=o.sh[k]?1:0});
- if(o.shr)['pf','lg','kk','ep'].forEach(function(k){if(k in o.shr)r.shr[k]=o.shr[k]?1:0});
+ if(o.shr)['pf','lg','kk','ep','dl','ts'].forEach(function(k){if(k in o.shr)r.shr[k]=o.shr[k]?1:0});
  r.me={n:str(o.me&&o.me.n,60),ph:str(o.me&&o.me.ph,20)};
  r.sx=o.sx&&n(o.sx.t)?{t:n(o.sx.t),l:arr(o.sx.l,function(x){return/^[mb]\d{1,2}$/.test(x)?x:null},30)}:null;
  r.sex=o.sex=='m'||o.sex=='f'?o.sex:'';
@@ -195,6 +290,17 @@ function clean(o){
  r.have={};Object.keys(o.have||{}).forEach(function(k){if(/^[\w-]{1,20}$/.test(k)&&o.have[k])r.have[k]=1});
  r.orders=arr(o.orders,function(e){return e&&n(e.t)?{t:n(e.t),n:n(e.n),tot:n(e.tot)}:null},20);
  var sp=o.ship||{};r.ship={n:str(sp.n,60),ph:str(sp.ph,20),city:str(sp.city,40),addr:str(sp.addr,300)};
+ var hx=/^[0-9a-f]{16}$/,DK=/^\d{4}-\d\d-\d\d$/;
+ r.ap=arr(o.ap,function(e){var d=J(e.d);return d&&hx.test(e.i)?{i:e.i,d:d,h:TMR.test(e.h)?e.h:'',x:str(e.x,80),p:str(e.p,80),n:str(e.n,200),ok:e.ok?1:0,u:n(e.u)}:null},200);
+ r.rx=arr(o.rx,function(e){var h=arr(e.h,function(x){return TMR.test(x)?x:null},3);return hx.test(e.i)&&h.length?{i:e.i,n:str(e.n,60),h:h,s:J(e.s)||jNow(),dd:Math.min(365,Math.max(0,Math.round(n(e.dd))))}:null},30);
+ Object.keys(o.rd||{}).forEach(function(k){if(DK.test(k)){var v={};Object.keys(o.rd[k]||{}).forEach(function(x){if(/^[0-9a-f]{16}_\d$/.test(x))v[x]=1});r.rd[k]=v}});
+ r.dl=arr(o.dl,function(e){var s={};Object.keys(e.s||{}).forEach(function(k){var v=n(e.s[k]);if(SY[k]&&v>=1&&v<=3)s[k]=Math.round(v)});return n(e.t)&&['preg','post','pre'].indexOf(e.k)>=0?{t:n(e.t),k:e.k,s:s,m:e.m==null?null:Math.min(4,Math.max(0,Math.round(n(e.m)))),z:e.z==null?null:Math.min(24,Math.max(0,n(e.z))),n:str(e.n,200)}:null},400);
+ r.ts=arr(o.ts,function(e){var d=J(e.d);return d&&hx.test(e.i)?{i:e.i,d:d,k:Math.min(TS.length-1,Math.max(0,Math.round(n(e.k)))),x:str(e.x,600)}:null},100);
+ var ed=o.end&&J(o.end.d);r.end=ed?{d:ed}:null;
+ Object.keys(o.pfd||{}).forEach(function(k){if(DK.test(k)&&n(o.pfd[k])>0)r.pfd[k]=Math.min(50,Math.round(n(o.pfd[k])))});
+ Object.keys(o.nm||{}).slice(0,100).forEach(function(k){if(k&&k.length<=30)r.nm[k]=1});
+ var kd=o.kid||{};r.kid={id:hx.test(kd.id)?kd.id:'',n:str(kd.n,40)};
+ r.kids=arr(o.kids,function(k){var c=clean({baby:k.baby,birth:k.birth,sex:k.sex,bl:k.bl,ft:k.ft,teeth:k.teeth,logs:{post:k.post},done:k.done,sup:k.ab}),q={};Object.keys(c.done).forEach(function(x){if(KD.test(x))q[x]=1});return{id:hx.test(k.id)?k.id:'',n:str(k.n,40),baby:c.baby,birth:c.birth,sex:c.sex,bl:c.bl,ft:c.ft,teeth:c.teeth,post:c.logs.post,done:q,ab:c.sup}},5);
  r.bk=n(o.bk);return r}
 var S=DEF();
 try{var RAW=localStorage.getItem(KEY);if(RAW)S=clean(migrate(JSON.parse(RAW)))}catch(e){}
@@ -218,13 +324,14 @@ function babyAge(n){if(n<60)return n+' روز';var m=Math.floor(n/30.44);return 
 /* ===== Home: pregnancy ===== */
 var HOME={},TOOLS={};
 HOME.preg=function(){
- if(!S.lmp||UI.edLmp)return C('<h2>'+(S.lmp?'ویرایش تاریخ':'شروع')+'</h2><p>اولین روز آخرین قاعدگی (LMP) را وارد کنید تا سن بارداری و تاریخ احتمالی زایمان محاسبه شود.</p>'+dp('lmp',-1,0,S.lmp)+'<div class="row"><button class="btn" data-a="setLmp">محاسبه</button>'+(S.lmp?'<button class="btn sec" data-a="ui" data-v="edLmp">انصراف</button>':'')+'</div>')+dangerCard()+ctCard()+bkCard()+privacy();
- var n=gaDays(),w=Math.floor(n/7),e=addD(S.lmp,280),left=280-n,k=WK[0];WK.forEach(function(x){if(x[0]<=w)k=x});
- if(n>308)return C('<p>از تاریخ آخرین قاعدگی ثبت‌شده بیش از ۴۴ هفته گذشته است. اگر زایمان کرده‌اید، به بخش «پس از زایمان» بروید؛ در غیر این صورت تاریخ را اصلاح کنید.</p><div class="row"><button class="btn" data-a="track" data-v="post">پس از زایمان</button><button class="btn sec" data-a="ui" data-v="edLmp">ویرایش تاریخ</button></div>')+ctCard()+bkCard();
+ if(S.end)return lossHome();
+ if(!S.lmp||UI.edLmp)return C('<h2>'+(S.lmp?'ویرایش تاریخ':'شروع')+'</h2><p>اولین روز آخرین قاعدگی (LMP) را وارد کنید تا سن بارداری و تاریخ احتمالی زایمان محاسبه شود.</p>'+dp('lmp',-1,0,S.lmp)+'<div class="row"><button class="btn" data-a="setLmp">محاسبه</button>'+(S.lmp?'<button class="btn sec" data-a="ui" data-v="edLmp">انصراف</button>':'')+'</div>')+dangerCard()+ctCard()+(S.lmp?'':syncCard())+bkCard()+privacy();
+ var n=gaDays(),w=Math.floor(n/7),e=addD(S.lmp,280),left=280-n;
+ if(n>308)return C('<p>از تاریخ آخرین قاعدگی ثبت‌شده بیش از ۴۴ هفته گذشته است. اگر زایمان کرده‌اید، به بخش «پس از زایمان» بروید؛ در غیر این صورت تاریخ را اصلاح کنید.</p><div class="row"><button class="btn" data-a="track" data-v="post">پس از زایمان</button><button class="btn sec" data-a="ui" data-v="edLmp">ویرایش تاریخ</button><button class="btn sec" data-a="newPreg">شروع بارداری جدید</button></div>')+ctCard()+bkCard()+lossForm();
  var tri=w<14?'سه‌ماهه‌ی اول':w<29?'سه‌ماهه‌ی دوم':'سه‌ماهه‌ی سوم';
  var h=dangerCard()+C('<p class="sm">'+tri+(S.usg?' • تاریخ با سونوگرافی اصلاح شده':'')+'</p><div class="big">هفته‌ی '+w+' <small>و '+n%7+' روز</small></div><div class="pb" role="progressbar" aria-valuemin="0" aria-valuemax="280" aria-valuenow="'+n+'"><i style="width:'+Math.min(100,n/2.8)+'%"></i></div><p>تاریخ احتمالی زایمان: <b>'+fj(e)+'</b>'+(left>0?' ('+left+' روز مانده)':'')+'</p>'+(n>=287?'<div class="note warn">از هفته‌ی ۴۱ گذشته‌اید؛ برنامه‌ی ادامه‌ی مراقبت را همین هفته با ماما یا پزشک هماهنگ کنید.</div>':'')+'<p class="sm">تاریخ زایمان تخمینی است؛ فقط حدود ۴ درصد نوزادان دقیقاً در همین روز به دنیا می‌آیند.</p><button class="btn sec" data-a="ui" data-v="edLmp">ویرایش تاریخ</button>');
- h+=C('<h3>این هفته‌ها</h3><p class="sm">اندازه‌ی تقریبی جنین: '+k[1]+'</p><p>'+k[2]+'</p>');
- h+=visitsCard(w)+supCard(w)+profCard()+wgCard(w)+usgCard()+laborCard()+nutriCard()+epdsCard()+ctCard()+shareMwCard()+partnerCard()+bkCard()+privacy();
+ h+=weekCard(w)+agCard();
+ h+=visitsCard(w)+supCard(w)+profCard()+riskCard(w)+wgCard(w)+usgCard()+laborCard()+nameCard()+nutriCard()+epdsCard()+ctCard()+shareMwCard()+partnerCard()+syncCard()+bkCard()+lossForm()+privacy();
  return h};
 function visitsCard(w){
  var h='<h3>🗓 مراقبت‌های بارداری</h3><p class="sm">طبق برنامه‌ی کشوری مراقبت‌های ادغام‌یافته‌ی سلامت مادران. اگر بارداری شما نیاز به مراقبت ویژه دارد، ماما برنامه‌ی بیشتری تعیین می‌کند. پس از هر مراقبت تیک بزنید.</p>';
@@ -249,13 +356,13 @@ function nutriCard(){return C('<details><summary>🥗 تغذیه و دارو</su
 /* ===== Danger signs ===== */
 function dangerCard(){
  var T=S.track;if(T=='pre')return'';
- var G=T=='post'?[['m',DM,'مادر'],['b',DB,'نوزاد']]:[['m',DP,'']],sel=S.sx?S.sx.l:[],any=sel.length>0,self=sel.indexOf(T=='post'?'m10':'m11')>=0;
+ var pm=T=='post'||ended(),G=ended()?[['m',DM.map(noBaby),'']]:T=='post'?[['m',DM,'مادر'],['b',DB,'نوزاد']]:[['m',DP,'']],sel=S.sx?S.sx.l:[],any=sel.length>0,self=sel.indexOf(pm?'m10':'m11')>=0;
  var h='<details'+(any?' open':'')+'><summary>⚠️ علائم خطر'+(any?' <span class="tag bad">ثبت شده</span>':'')+'</summary><p class="sm">اگر هر یک از این‌ها را دارید علامت بزنید.</p>';
  G.forEach(function(g){if(g[2])h+='<h3 style="margin-top:6px">'+g[2]+'</h3>';h+=g[1].map(function(t,i){return chk('sx',g[0]+i,sel.indexOf(g[0]+i)>=0,t)}).join('')});
- if(any)h+='<div class="note bad"><b>همین حالا</b> با اورژانس ۱۱۵ تماس بگیرید یا به نزدیک‌ترین '+(sel.some(function(x){return x[0]=='b'})?'مرکز درمانی کودکان یا بیمارستان':'بیمارستان دارای زایشگاه')+' بروید. منتظر پاسخ پیام نمانید.<div class="row"><a class="btn red" href="tel:115">تماس با ۱۱۵</a>'+(S.ct.t?'<a class="btn wa" href="'+waLink(S.ct.t,sxText())+'" target="_blank" rel="noopener">اطلاع به ماما</a>':'')+'<button class="btn sec" data-a="sxClear">رفع شد</button></div></div>'+(self?crisis():'');
+ if(any)h+='<div class="note bad"><b>همین حالا</b> با اورژانس ۱۱۵ تماس بگیرید یا به نزدیک‌ترین '+(sel.some(function(x){return x[0]=='b'})?'مرکز درمانی کودکان یا بیمارستان':'بیمارستان دارای زایشگاه')+' بروید. منتظر پاسخ پیام نمانید.<div class="row"><a class="btn red" href="tel:115">تماس با ۱۱۵</a>'+(S.ct.t?'<a class="btn wa" href="'+waLink(S.ct.t,sxText())+'" target="_blank" rel="noopener">اطلاع به ماما</a>':'')+'<button class="btn sec" data-a="sxClear">رفع شد</button></div></div>'+(self?noBaby(crisis()):'');
  return C(h+'</details>','danger')}
-function sxLabel(k){var i=+k.slice(1),L=k[0]=='b'?DB:S.track=='post'?DM:DP;return L[i]?(k[0]=='b'?'نوزاد: ':'')+L[i]:''}
-function sxText(){var l=(S.sx?S.sx.l:[]).map(sxLabel).filter(Boolean);return'سلام'+(S.me.n?'، '+S.me.n+' هستم':'')+'. این علائم را دارم: '+l.join('، ')+(S.track=='preg'&&S.lmp?' (هفته‌ی '+gaW()+' بارداری)':'')}
+function sxLabel(k){var i=+k.slice(1),L=k[0]=='b'?DB:S.track=='post'||S.end?DM:DP;return L[i]?(k[0]=='b'?'نوزاد: ':'')+noBaby(L[i]):''}
+function sxText(){var l=(S.sx?S.sx.l:[]).map(sxLabel).filter(Boolean);return'سلام'+(S.me.n?'، '+S.me.n+' هستم':'')+'. این علائم را دارم: '+l.join('، ')+(S.end&&S.track=='preg'?' (پس از سقط)':S.track=='preg'&&S.lmp?' (هفته‌ی '+gaW()+' بارداری)':'')}
 
 /* ===== EPDS ===== */
 function epdsCard(){var L=S.epds[S.epds.length-1];
@@ -266,12 +373,17 @@ function ctCard(){var c=S.ct,t=c.t,nx=c.nx,dd=nx?diff(jNow(),nx):null;
  return C('<h3>📞 تماس‌ها</h3><div class="row"><a class="btn red" href="tel:115">اورژانس ۱۱۵</a>'+(t?'<a class="btn wa" href="'+waLink(t)+'" target="_blank" rel="noopener">واتس‌اپ '+esc(c.n)+'</a><a class="btn sec" href="tel:+'+t+'">تماس</a>':'')+'</div>'+(t?'<p class="sm">شماره‌ی '+esc(c.n)+': <span class="ltr">'+fmtPh(t)+'</span></p>':'')+(nx?'<div class="note'+(dd<0?' warn':'')+'">نوبت بعدی: <b>'+fj(nx)+'</b> '+(dd>0?'('+dd+' روز دیگر)':dd==0?'(امروز)':'(گذشته؛ نوبت جدید را ثبت کنید)')+'</div>':'')+(c.a?'<p class="sm">آدرس: '+esc(c.a)+'</p>':'')+'<p class="sm">واتس‌اپ برای پرسش‌های غیرفوری است؛ در علائم خطر با ۱۱۵ تماس بگیرید.</p><details><summary>ویرایش ماما، مرکز و نوبت بعدی</summary><label>نام ماما یا مرکز<input id="cn" value="'+esc(c.n)+'"></label><label>شماره‌ی واتس‌اپ یا تلفن<input id="ct" dir="ltr" inputmode="tel" value="'+esc(t?'+'+t:'')+'"></label><label>آدرس بیمارستان یا زایشگاه<input id="ca" value="'+esc(c.a)+'"></label><label>کلید رمزنگاری ماما <small>از ماما بگیرید؛ اختیاری</small><textarea id="ck" dir="ltr" placeholder="MAMAKEY1:...">'+esc(mwKey())+'</textarea></label><label>تاریخ نوبت بعدی</label>'+dp('nx',0,1,nx)+'<div class="row"><button class="btn" data-a="setCt">ذخیره</button>'+(nx?'<button class="btn sec" data-a="clrNx">حذف نوبت</button>':'')+'</div></details>')}
 function encNote(){return mwKey()?'<div class="note ok">🔒 این اطلاعات رمزنگاری می‌شود و فقط ماما با کلید خودش می‌تواند آن را بخواند.<br>کد تأیید: <b class="ltr" id="kfp">…</b><br><span class="sm">یک بار تلفنی از ماما بپرسید که همین کد را می‌بیند.</span></div>':'<div class="note warn">🔓 کلید ماما ثبت نشده است؛ هر کسی این پیام را ببیند می‌تواند اطلاعات شما را بخواند. کلید در پیام دعوت ماما هست؛ همان پیام را کامل کپی کنید و در «ویرایش ماما، مرکز و نوبت بعدی» وارد کنید.</div>'}
 function showFp(){var k=mwKey();if($('kfp')&&k&&canEnc())keyFp(k).then(function(f){var e=$('kfp');if(e)e.textContent=fas(f)})}
-function shareMwCard(){var T=S.track;return C('<h3>👩‍⚕️ ارسال اطلاعات برای ماما</h3><p class="sm">یک خلاصه و یک کد ساخته می‌شود که ماما در «نسخه‌ی ماما» وارد می‌کند. فقط مواردی که تیک بزنید فرستاده می‌شود.</p><div class="g"><label>نام شما<input id="sn" value="'+esc(S.me.n)+'" autocomplete="name"></label><label>شماره‌ی شما <small>برای تماس ماما</small><input id="sp" dir="ltr" inputmode="tel" value="'+esc(S.me.ph)+'"></label></div>'+chk('shr','pf',S.shr.pf,'پرونده و عوامل خطر')+chk('shr','lg',S.shr.lg,T=='post'?'ثبت‌های رشد کودک':'ثبت‌های وزن، فشار خون و قند')+(T=='preg'?chk('shr','kk',S.shr.kk,'شمارش حرکات جنین'):'')+chk('shr','ep',S.shr.ep,'نتیجه‌ی پرسشنامه‌ی حال روحی')+''+encNote()+'<div class="row"><button class="btn wa" data-a="sendWa"'+(S.ct.t?'':' disabled')+'>ارسال در واتس‌اپ برای ماما</button><button class="btn sec" data-a="sendShare">برنامه‌ی دیگر</button><button class="btn sec" data-a="sendCopy">کپی</button></div><p class="sm">پیام از واتس‌اپ خود شما فرستاده می‌شود و روی گوشی ماما ذخیره می‌شود. علائم خطر ثبت‌شده در ۷۲ ساعت اخیر هم همراه آن می‌رود.</p>')}
+function shareMwCard(){var T=S.track;return C('<h3>👩‍⚕️ ارسال اطلاعات برای ماما</h3><p class="sm">یک خلاصه و یک کد ساخته می‌شود که ماما در «نسخه‌ی ماما» وارد می‌کند. فقط مواردی که تیک بزنید فرستاده می‌شود.</p><div class="g"><label>نام شما<input id="sn" value="'+esc(S.me.n)+'" autocomplete="name"></label><label>شماره‌ی شما <small>برای تماس ماما</small><input id="sp" dir="ltr" inputmode="tel" value="'+esc(S.me.ph)+'"></label></div>'+chk('shr','pf',S.shr.pf,'پرونده و عوامل خطر')+chk('shr','lg',S.shr.lg,T=='post'?'ثبت‌های رشد کودک':'ثبت‌های وزن، فشار خون و قند')+(T=='preg'&&!S.end?chk('shr','kk',S.shr.kk,'شمارش حرکات جنین'):'')+chk('shr','dl',S.shr.dl,'علائم روزانه‌ی ۱۴ روز اخیر')+chk('shr','ts',S.shr.ts,'نتیجه‌ی آزمایش‌ها و سونوگرافی')+chk('shr','ep',S.shr.ep,'نتیجه‌ی پرسشنامه‌ی حال روحی')+(S.kids.length&&T=='post'?'<p class="sm">اطلاعات '+esc(S.kid.n||'همین کودک')+' فرستاده می‌شود. برای کودک دیگر، او را انتخاب و دوباره ارسال کنید.</p>':'')+(S.end&&T=='preg'?'<p class="sm">پایان بارداری و تاریخ آن هم همراه پیام می‌رود.</p>':'')+encNote()+'<div class="row"><button class="btn wa" data-a="sendWa"'+(S.ct.t?'':' disabled')+'>ارسال در واتس‌اپ برای ماما</button><button class="btn sec" data-a="sendShare">برنامه‌ی دیگر</button><button class="btn sec" data-a="sendCopy">کپی</button></div><p class="sm">پیام از واتس‌اپ خود شما فرستاده می‌شود و روی گوشی ماما ذخیره می‌شود. علائم خطر ثبت‌شده در ۷۲ ساعت اخیر هم همراه آن می‌رود.</p>')}
 function readMe(){if($('sn')){S.me.n=$('sn').value.trim().slice(0,60);S.me.ph=$('sp').value.trim().slice(0,20);save()}}
 function payload(){var m=function(t){return Math.round(t/6e4)},sh=S.shr,T=S.track,o={a:'mama',v:2,id:S.id,t:m(Date.now()),n:S.me.n,ph:waNum(S.me.ph),tr:T},idx=function(p,L){return L.map(function(_,i){return S.done[p+i]?i:-1}).filter(function(i){return i>=0})};
+ /* After a loss an older midwife app must not raise pregnancy alerts, hence tr 'post' without a birth date. */
+ if(ended()){o.tr='post';o.end=S.end.d;T='end'}
+ if(T=='post'){o.id=kidId();if(S.kid.n)o.kn=S.kid.n}
+ if(sh.dl)o.dl=S.dl.filter(function(e){return Date.now()-e.t<14*864e5}).map(function(e){return[m(e.t),e.s,e.m,e.z,e.n]});
+ if(sh.ts)o.ts=S.ts.slice().sort(function(a,b){return diff(b.d,a.d)}).slice(-12).map(function(e){return[e.d,e.k,e.x.slice(0,300)]});
  if(S.lmp){o.lmp=S.lmp;o.us=S.usg;o.dn=idx('pv',PV);o.ex=idx('ex',EX)}
  if(sh.pf&&S.prof){var P=S.prof;o.pf={g:P.g,p:P.p,a:P.a,age:P.age,h:P.h,w0:P.w0,r:Object.keys(P.r)}}
- if(sh.lg&&T=='preg')o.lg=S.logs.preg.slice(-30).map(function(e){return[m(e.t)].concat(e.v,[e.gt])});
+ if(sh.lg&&(T=='preg'||T=='end'))o.lg=S.logs.preg.slice(-30).map(function(e){return[m(e.t)].concat(e.v,[e.gt])});
  if(sh.lg&&T=='post')o.bg=S.logs.post.slice(-15).map(function(e){return[m(e.t)].concat(e.v.slice(0,3))});
  if(sh.kk&&T=='preg')o.kk=S.kh.slice(-14).map(function(e){return[m(e.t),e.n,e.min]});
  if(sh.ep)o.ep=S.epds.slice(-5).map(function(e){return[m(e.t),e.s,e.q10]});
@@ -304,7 +416,7 @@ function secureText(){var k=mwKey();if(!k)return Promise.resolve(shareText());if
  var head='اطلاعات رمزنگاری‌شده از اپ «همراه مادر»'+(S.sx&&S.sx.l.length&&Date.now()-S.sx.t<72*36e5?'\n⚠️ فوری: لطفاً زودتر باز کنید.':'')+'\n\nکد برای ماما (تغییر ندهید):\n';return encryptCode(payload(),k).then(function(c){return head+c})}
 function withText(f){readMe();secureText().then(f,function(){toast('رمزنگاری انجام نشد و چیزی فرستاده نشد. کلید ماما را بررسی کنید یا مرورگر را به‌روز کنید.',1)})}
 function shareText(){var L=['اطلاعات از اپ «همراه مادر»'],n;if(S.me.n)L.push('نام: '+S.me.n);
- if(S.track=='preg'&&S.lmp){n=gaDays();L.push('سن بارداری: هفته‌ی '+Math.floor(n/7)+' و '+n%7+' روز')}
+ if(S.track=='preg'&&S.lmp&&!S.end){n=gaDays();L.push('سن بارداری: هفته‌ی '+Math.floor(n/7)+' و '+n%7+' روز')}
  if(S.track=='post'&&S.baby)L.push('سن نوزاد: '+babyAge(babyDays()),'۲۴ ساعت گذشته: '+last24('f').length+' بار شیر • '+last24('u').length+' پوشک خیس');
  var lg=S.logs.preg[S.logs.preg.length-1];if(S.track=='preg'&&lg&&lg.v[1]!=null)L.push('آخرین فشار خون: '+lg.v[1]+'/'+lg.v[2]+' ('+fdt(lg.t)+')');
  if(S.sx&&S.sx.l.length&&Date.now()-S.sx.t<72*36e5)L.push('⚠️ علائم خطر ثبت شده است.');
@@ -312,7 +424,7 @@ function shareText(){var L=['اطلاعات از اپ «همراه مادر»'],
 
 /* ===== Partner ===== */
 function partnerTxt(){var t=[],sh=S.sh,n,m,x;
- if(S.track=='preg'&&S.lmp){n=gaDays();m=Math.floor(n/7);t.push('🤰 هفته‌ی '+m+' و '+n%7+' روز بارداری','تاریخ احتمالی زایمان: '+fj(addD(S.lmp,280)));if(sh.a){x=PV.filter(function(a,i){return!S.done['pv'+i]&&a[1]>=m})[0];if(x)t.push('مراقبت بعدی: '+x[2]+' (هفته‌ی '+x[0]+(x[0]==x[1]?'':' تا '+x[1])+')')}if(S.ct.nx)t.push('نوبت ثبت‌شده: '+fj(S.ct.nx));
+ if(S.track=='preg'&&S.lmp&&!S.end){n=gaDays();m=Math.floor(n/7);t.push('🤰 هفته‌ی '+m+' و '+n%7+' روز بارداری','تاریخ احتمالی زایمان: '+fj(addD(S.lmp,280)));if(sh.a){x=PV.filter(function(a,i){return!S.done['pv'+i]&&a[1]>=m})[0];if(x)t.push('مراقبت بعدی: '+x[2]+' (هفته‌ی '+x[0]+(x[0]==x[1]?'':' تا '+x[1])+')')}if(S.ct.nx)t.push('نوبت ثبت‌شده: '+fj(S.ct.nx));
   var lk=S.kh[S.kh.length-1];if(sh.k&&lk)t.push('آخرین شمارش حرکات: '+lk.n+' حرکت در '+lk.min+' دقیقه');var L=S.logs.preg.filter(function(r){return r.v[0]!=null});if(sh.l&&L.length)t.push('آخرین وزن: '+L[L.length-1].v[0]+' کیلوگرم')}
  else if(S.track=='post'&&S.baby){n=babyDays();t.push('👶 سن کودک: '+babyAge(n));if(sh.a){x=CV.filter(function(v,i){return!S.done['cv'+i]&&v[1]>=n})[0];if(x)t.push('مراقبت بعدی کودک: '+x[2])}}
  else return'';return fas(t.join('\n'))}
@@ -320,7 +432,7 @@ function partnerCard(){var t=partnerTxt();if(!t)return'';var s=S.sh;
  return C('<details><summary>👨‍👩‍👧 اشتراک با همسر</summary><p class="sm">خودتان تعیین کنید چه چیزی فرستاده شود.</p>'+chk('sh','a',s.a,'مراقبت بعدی')+(S.track=='preg'?chk('sh','k',s.k,'آخرین شمارش حرکات')+chk('sh','l',s.l,'آخرین وزن'):'')+'<div class="note" style="white-space:pre-line">'+esc(t)+'</div><div class="row"><a class="btn wa" href="https://wa.me/?text='+encodeURIComponent(t)+'" target="_blank" rel="noopener">واتس‌اپ</a><button class="btn sec" data-a="shrPartner">سایر برنامه‌ها</button></div></details>')}
 
 /* ===== Backup and privacy ===== */
-function hasData(){return!!(S.lmp||S.baby||S.cyc||S.logs.preg.length||S.logs.post.length||S.album.length||S.bl.f.length)}
+function hasData(){return!!(S.lmp||S.baby||S.cyc||S.logs.preg.length||S.logs.post.length||S.album.length||S.bl.f.length||S.dl.length||S.ts.length||S.ap.length||S.rx.length)}
 function bkBanner(){if(!hasData())return'';var d=S.bk?Math.floor((Date.now()-S.bk)/864e5):null;return d!=null&&d<14?'':'<div class="note warn">'+(d==null?'هنوز از اطلاعات‌تان پشتیبان نگرفته‌اید. با پاک شدن داده‌های مرورگر یا عوض کردن گوشی، اطلاعات از بین می‌رود.':'آخرین پشتیبان '+d+' روز پیش بود.')+' <button class="btn sec" data-a="goBk">پشتیبان‌گیری</button></div>'}
 function bkCard(){return'<div id="bk">'+C('<details'+(UI.bkOpen?' open':'')+'><summary>💾 پشتیبان‌گیری و حذف اطلاعات</summary><p class="sm">آخرین پشتیبان: '+(S.bk?fdt(S.bk):'هیچ')+'</p><div class="row"><button class="btn" data-a="bkSave">ذخیره‌ی فایل پشتیبان</button><button class="btn sec" data-a="bkCopy">کپی متن پشتیبان</button></div><label>بازیابی از فایل<input type="file" accept=".json,application/json,text/plain" data-c="bkFile"></label><textarea id="bt" placeholder="یا متن پشتیبان را اینجا بچسبانید"></textarea><button class="btn sec" data-a="bkText">بازیابی از متن</button>'+(UI.bkMsg||'')+'<div class="note">فایل پشتیبان همه‌ی اطلاعات سلامت شما را دارد؛ آن را جای امن نگه دارید و برای کسی نفرستید. بازیابی، اطلاعات فعلی این گوشی را جایگزین می‌کند.</div><button class="btn red" data-a="wipe">حذف همه‌ی اطلاعات از این گوشی</button></details>')+'</div>'}
 function bkJs(){return JSON.stringify({app:'mama',v:2,t:Date.now(),s:S})}
@@ -328,14 +440,14 @@ function privacy(){return'<p class="sm ctr">اطلاعات فقط روی همی�
 
 /* ===== Home: postpartum ===== */
 HOME.post=function(){
- if(!S.baby||UI.edBaby)return C('<h2>تاریخ تولد نوزاد</h2>'+dp('bd',-6,0,S.baby)+'<div class="row"><button class="btn" data-a="setBaby">ثبت</button>'+(S.baby?'<button class="btn sec" data-a="ui" data-v="edBaby">انصراف</button>':'')+'</div>')+dangerCard()+ctCard()+bkCard()+privacy();
+ if(!S.baby||UI.edBaby)return C('<h2>تاریخ تولد نوزاد</h2>'+dp('bd',-6,0,S.baby)+'<div class="row"><button class="btn" data-a="setBaby">ثبت</button>'+(S.baby?'<button class="btn sec" data-a="ui" data-v="edBaby">انصراف</button>':'')+'</div>')+dangerCard()+ctCard()+(S.baby?'':syncCard())+bkCard()+privacy();
  var n=babyDays(),nv=CV.map(function(v,i){return[v,i]}).filter(function(x){return!S.done['cv'+x[1]]&&x[0][1]>=n})[0],vx=VX.filter(function(v,i){return!S.done['vx'+i]&&v[0]+30>=n})[0];
- var h=dangerCard()+C('<p class="sm">سن کودک</p><div class="big">'+babyAge(n).replace(/ و (.*)$/,' <small>و $1</small>')+'</div>'+(nv?'<p>مراقبت بعدی کودک: <b>'+nv[0][2]+'</b></p>':'')+(vx?'<p>واکسن بعدی: <b>'+vx[1]+'</b> <span class="sm">('+vx[2]+')</span></p>':'')+'<button class="btn sec" data-a="ui" data-v="edBaby">ویرایش تاریخ تولد</button>')+babyMini();
+ var h=kidBar()+dangerCard()+C('<p class="sm">سن '+(S.kid.n?esc(S.kid.n):'کودک')+'</p><div class="big">'+babyAge(n).replace(/ و (.*)$/,' <small>و $1</small>')+'</div>'+(nv?'<p>مراقبت بعدی کودک: <b>'+nv[0][2]+'</b></p>':'')+(vx?'<p>واکسن بعدی: <b>'+vx[1]+'</b> <span class="sm">('+vx[2]+')</span></p>':'')+'<button class="btn sec" data-a="ui" data-v="edBaby">ویرایش تاریخ تولد</button>'+babyFig())+babyMini()+agCard();
  if(n<=60)h+=C('<h3>🩺 مراقبت‌های مادر پس از زایمان</h3>'+PPV.map(function(p,i){return chk('done','pp'+i,S.done['pp'+i],p[2]+' <span class="sm">('+p[3]+')</span>'+st('pp'+i,p[0],p[1],n,'روز '+p[0]))}).join('')+'<p class="sm">طبق برنامه‌ی کشوری. در این مراقبت‌ها سلامت جسم و روان شما بررسی می‌شود.</p>');
  if(n<=60)h+=C('<h3>🔬 غربالگری‌های نوزاد</h3>'+NS.map(function(t,i){return chk('done','ns'+i,S.done['ns'+i],t)}).join(''));
  h+=C('<details'+(n<60?'':' open')+'><summary>👶 مراقبت‌های دوره‌ای کودک سالم</summary><p class="sm">۱۶ مراقبت از ۳ تا ۵ روزگی تا ۵ سالگی، در مرکز خدمات جامع سلامت یا پایگاه.</p>'+CV.map(function(v,i){return chk('done','cv'+i,S.done['cv'+i],v[2]+st('cv'+i,v[0],v[1],n,''))}).join('')+'</details>');
- h+=C('<details><summary>💉 واکسن‌ها</summary><p class="sm">طبق برنامه‌ی ایمن‌سازی کشوری. ملاک نهایی کارت واکسن و مرکز بهداشت است، چون برنامه ممکن است تغییر کند.</p>'+VX.map(function(v,i){return chk('done','vx'+i,S.done['vx'+i],'<b>'+v[1]+'</b>'+st('vx'+i,v[0],v[0]+30,n,'')+'<br><span class="sm">'+v[2]+'</span>')}).join('')+'</details>');
- return h+birthCard()+nbCard(n)+(n<=92?supCard(0):'')+epdsCard()+ctCard()+shareMwCard()+partnerCard()+bkCard()+privacy()};
+ h+=C('<details><summary>💉 واکسن‌ها</summary><p class="sm">طبق برنامه‌ی ایمن‌سازی کشوری. ملاک نهایی کارت واکسن و مرکز بهداشت است، چون برنامه ممکن است تغییر کند و در بعضی مراکز واکسن شش‌گانه جای پنج‌گانه و فلج اطفال تزریقی را می‌گیرد.</p>'+VX.map(function(v,i){return chk('done','vx'+i,S.done['vx'+i],'<b>'+v[1]+'</b>'+st('vx'+i,v[0],v[0]+30,n,'')+'<br><span class="sm">'+v[2]+'</span>')}).join('')+'</details>');
+ return h+birthCard()+nbCard(n)+(n<=92?supCard(0):'')+epdsCard()+ctCard()+shareMwCard()+partnerCard()+syncCard()+kidCard()+bkCard()+privacy()};
 var BT=['زایمان طبیعی','زایمان طبیعی با برش یا پارگی','سزارین'];
 function birthCard(){var B=S.birth||{ty:0,w:0,ga:0};return C('<details'+(S.birth?'':' open')+'><summary>🍼 اطلاعات زایمان و مراقبت از خود</summary><div class="g"><label>نوع زایمان<select id="bty">'+BT.map(function(t,i){return'<option value="'+i+'"'+(i==B.ty?' selected':'')+'>'+t+'</option>'}).join('')+'</select></label><label>وزن تولد <small>گرم</small><input id="bw" inputmode="numeric" value="'+(B.w||'')+'"></label><label>هفته‌ی بارداری هنگام تولد<input id="bga" inputmode="numeric" value="'+(B.ga||'')+'"></label></div><button class="btn" data-a="setBirth">ذخیره</button>'+(S.birth?'<p style="margin-top:8px">• ترشح پس از زایمان در چند هفته کم می‌شود؛ افزایش ناگهانی خونریزی یا بوی بد را گزارش دهید.<br>'+(B.ty==2?'• زخم سزارین را خشک و تمیز نگه دارید؛ قرمزی، تورم، ترشح چرکی، باز شدن زخم یا تب را گزارش دهید.<br>':'')+(B.ty==1?'• ناحیه‌ی بخیه را ملایم بشویید و خشک نگه دارید؛ درد شدید، تورم یا ترشح را گزارش دهید.<br>':'')+'• اگر گروه خون شما Rh منفی است، آمپول ضد D باید تا ۷۲ ساعت پس از زایمان (در صورت مثبت بودن نوزاد) تزریق شود.<br>• ورزش کف لگن را پس از تأیید ماما شروع کنید.<br>• بارداری ممکن است پیش از برگشتن قاعدگی رخ دهد؛ زمان مناسب بارداری بعدی را با ماما در میان بگذارید.<br>• سفتی، درد یا قرمزی پستان همراه تب را همان روز اطلاع دهید.</p>':'')+'</details>')}
 function nbCard(age){var L=S.logs.post.filter(function(r){return r.v[0]!=null}),lw=L.length?L[L.length-1].v[0]:0,w=S.birth&&S.birth.w,ld=w&&lw?(w-lw*1000)/w*100:null;
@@ -345,7 +457,7 @@ function nbCard(age){var L=S.logs.post.filter(function(r){return r.v[0]!=null}),
 HOME.pre=function(){
  if(!S.cyc||UI.edCyc)return C('<h2>اولین روز آخرین قاعدگی</h2>'+dp('cy',-1,0,S.cyc)+'<label>طول معمول چرخه (روز)<input id="len" inputmode="numeric" value="'+S.len+'"></label><div class="row"><button class="btn" data-a="setCyc">محاسبه</button>'+(S.cyc?'<button class="btn sec" data-a="ui" data-v="edCyc">انصراف</button>':'')+'</div>')+C('<h3>✅ آمادگی برای بارداری</h3>'+PC.map(function(t,i){return chk('done','pc'+i,S.done['pc'+i],t)}).join(''))+bkCard()+privacy();
  var nx=addD(S.cyc,S.len);while(diff(nx,jNow())>0)nx=addD(nx,S.len);var ov=addD(nx,-14);
- return C('<h3>پیش‌بینی چرخه</h3><p class="sm">تخمینی و بر پایه‌ی چرخه‌ی منظم است.</p><div class="it">قاعدگی بعدی: <b>'+fj(nx)+'</b></div><div class="it">تخمک‌گذاری احتمالی: <b>'+fj(ov)+'</b></div><div class="it">روزهای باروری احتمالی: <b>'+fjs(addD(ov,-5))+'</b> تا <b>'+fjs(addD(ov,1))+'</b></div><div class="note">این محاسبه روش مطمئنی برای پیشگیری از بارداری نیست.</div><button class="btn sec" data-a="ui" data-v="edCyc">ویرایش</button>')+C('<h3>✅ آمادگی برای بارداری</h3>'+PC.map(function(t,i){return chk('done','pc'+i,S.done['pc'+i],t)}).join(''))+ctCard()+bkCard()+privacy()};
+ return C('<h3>پیش‌بینی چرخه</h3><p class="sm">تخمینی و بر پایه‌ی چرخه‌ی منظم است.</p><div class="it">قاعدگی بعدی: <b>'+fj(nx)+'</b></div><div class="it">تخمک‌گذاری احتمالی: <b>'+fj(ov)+'</b></div><div class="it">روزهای باروری احتمالی: <b>'+fjs(addD(ov,-5))+'</b> تا <b>'+fjs(addD(ov,1))+'</b></div><div class="note">این محاسبه روش مطمئنی برای پیشگیری از بارداری نیست.</div><button class="btn sec" data-a="ui" data-v="edCyc">ویرایش</button>')+C('<h3>✅ آمادگی برای بارداری</h3>'+PC.map(function(t,i){return chk('done','pc'+i,S.done['pc'+i],t)}).join(''))+agCard()+ctCard()+bkCard()+privacy()};
 
 /* ===== Monitoring tab ===== */
 function lineChart(series,refs){var all=[];series.forEach(function(s){s.p.forEach(function(v){if(v!=null)all.push(v)})});(refs||[]).forEach(function(r){all.push(r)});if(all.length<2)return'';var mn=Math.min.apply(0,all),mx=Math.max.apply(0,all),sp=mx-mn||1,len=Math.max.apply(0,series.map(function(s){return s.p.length})),X=function(i){return(14+i*272/Math.max(1,len-1)).toFixed(1)},Y=function(v){return(88-(v-mn)/sp*72).toFixed(1)},h='<svg viewBox="0 0 300 100" width="100%" role="img" aria-label="نمودار روند">';
@@ -378,7 +490,7 @@ function kickCard(){var w=gaW(),K=S.kick,el=K.s?(Date.now()-K.s)/6e4:0,H=S.kh.sl
  h+='<div class="big" id="kn">'+K.n+' <small>از ۱۰</small></div><p id="kt" class="sm ctr">'+kickStatus()+'</p><div class="row"><button class="btn xl" data-a="kick">حرکت حس کردم</button></div>'+(K.s?'<div class="row"><button class="btn sec" data-a="kickStop">پایان و ثبت</button><button class="btn sec" data-a="kickCancel">لغو</button></div>':'');
  if((K.s&&el>=120&&K.n<10)||UI.kmsg)h+='<div class="note bad"><b>در ۲ ساعت به ۱۰ حرکت نرسیده‌اید.</b> منتظر روز بعد نمانید؛ همین حالا با ماما یا بیمارستان دارای زایشگاه تماس بگیرید یا مراجعه کنید.<div class="row"><a class="btn red" href="tel:115">تماس با ۱۱۵</a>'+(S.ct.t?'<a class="btn wa" href="'+waLink(S.ct.t,'سلام، حرکات جنین کم شده است (هفته‌ی '+w+'). ')+'" target="_blank" rel="noopener">پیام به ماما</a>':'')+'</div></div>';
  if(last&&med&&last.n>=10&&last.min>2*med&&last.min>20&&Date.now()-last.t<24*36e5)h+='<div class="note warn">رسیدن به ۱۰ حرکت امروز خیلی بیشتر از معمول شما طول کشید ('+last.min+' دقیقه؛ معمولاً حدود '+med+' دقیقه). با ماما تماس بگیرید.</div>';
- h+='<div class="note">روزی یک بار، در زمانی که جنین معمولاً فعال است، به پهلوی چپ دراز بکشید و ۱۰ حرکت واضح را بشمارید. اگر در ۲ ساعت به ۱۰ نرسید، یا حرکات کمتر و ضعیف‌تر از الگوی همیشگی بود، <b>همان موقع</b> تماس بگیرید. از دستگاه‌های خانگی شنیدن صدای قلب جنین برای اطمینان استفاده نکنید.</div>';
+ h+='<div class="note">روزی یک بار، در زمانی که جنین معمولاً فعال است، به پهلوی چپ دراز بکشید و ۱۰ حرکت واضح را بشمارید. اگر در ۲ ساعت به ۱۰ نرسید، یا حرکات کمتر و ضعیف‌تر از الگوی همیشگی بود، <b>همان موقع</b> تماس بگیرید. شنیدن صدا با دستگاه خانگی یا گوشی، جای شمارش حرکات و تماس با ماما را نمی‌گیرد.</div>';
  if(H.length)h+='<h3>شمارش‌های اخیر</h3>'+H.map(function(e){return'<div class="it"><div class="f1">'+fdt(e.t)+'</div><div>'+(e.n>=10?'۱۰ حرکت در '+e.min+' دقیقه':'<span class="tag bad">'+e.n+' حرکت در '+e.min+' دقیقه</span>')+'</div></div>'}).join('');
  return C(h)}
 function ctrAn(){var now=Date.now(),r=S.ctr.list.filter(function(c){return now-c.s<=60*6e4}),iv=[];for(var i=1;i<r.length;i++)iv.push((r[i].s-r[i-1].s)/6e4);return{n:r.length,iv:iv.length?iv.reduce(function(a,b){return a+b},0)/iv.length:null,du:r.length?r.reduce(function(a,c){return a+c.d},0)/r.length:null,span:r.length>1?(r[r.length-1].s-r[0].s)/6e4:0}}
@@ -508,10 +620,10 @@ function healthTab(){var n=babyDays();if(n==null)return needBaby();var d=S.sup[d
  return h+C('<h3>⚠️ علائم خطر نوزاد</h3><p>'+DB.map(function(t){return'• '+t}).join('<br>')+'</p><div class="row"><a class="btn red" href="tel:115">تماس با ۱۱۵</a></div>')}
 
 /* ----- Monitoring tab router ----- */
-var SUBS={preg:[['vit','وزن، فشار و قند'],['kick','حرکات جنین'],['ctr','انقباض']],post:[['day','امروز'],['grow','رشد'],['dev','تکامل'],['hl','سلامت'],['rep','گزارش']],pre:[['vit','وزن و دما'],['chk','چک‌لیست']]};
-function track2(){var T=S.track,L=SUBS[T],c=UI['s'+T];if(!L.some(function(x){return x[0]==c}))c=L[0][0];
- var F={vit:logTab,kick:function(){return S.lmp?kickCard():needLmp()},ctr:ctrCard,day:babyDay,grow:growTab,dev:devTab,hl:healthTab,rep:function(){return C('<h3>روند ۷ روز اخیر</h3>'+wk7())+rcard()},chk:TOOLS.pre};
- return'<div class="chips" role="tablist">'+L.map(function(x){return'<button class="chip'+(x[0]==c?' on':'')+'" data-a="sub" data-v="'+x[0]+'"'+(x[0]==c?' aria-selected="true"':'')+'>'+x[1]+'</button>'}).join('')+'</div>'+F[c]()}
+var SUBS={preg:[['vit','وزن، فشار و قند'],['sym','حال امروز'],['kick','حرکات جنین'],['ctr','انقباض'],['tst','آزمایش‌ها'],['ex','کف لگن'],['mic','🎧 شنیدن']],end:[['vit','فشار و وزن'],['sym','حال امروز'],['tst','آزمایش‌ها'],['ex','کف لگن']],post:[['day','امروز'],['grow','رشد'],['dev','تکامل'],['hl','سلامت'],['mom','سلامت مادر'],['tst','آزمایش‌ها'],['rep','گزارش']],pre:[['vit','وزن و دما'],['sym','حال امروز'],['tst','آزمایش‌ها'],['chk','چک‌لیست']]};
+function track2(){var T=S.track,L=SUBS[ended()?'end':T],c=UI['s'+T];if(!L.some(function(x){return x[0]==c}))c=L[0][0];
+ var F={vit:logTab,kick:function(){return S.lmp?kickCard():needLmp()},ctr:ctrCard,day:babyDay,grow:growTab,dev:devTab,hl:healthTab,rep:function(){return C('<h3>روند ۷ روز اخیر</h3>'+wk7())+rcard()},chk:TOOLS.pre,sym:symTab,tst:testTab,ex:pfCard,mom:momTab,mic:function(){return S.lmp?micCard():needLmp()}};
+ return(T=='post'?kidBar():'')+'<div class="chips" role="tablist">'+L.map(function(x){return'<button class="chip'+(x[0]==c?' on':'')+'" data-a="sub" data-v="'+x[0]+'"'+(x[0]==c?' aria-selected="true"':'')+'>'+x[1]+'</button>'}).join('')+'</div>'+F[c]()}
 
 /* ===== Nutrition guide (Iranian child-care practice + WHO complementary feeding guidance) ===== */
 var FS=[[0,180,'تولد تا پایان ۶ ماهگی','فقط شیر مادر',['فقط شیر مادر بدهید؛ آب، آب‌قند، نبات‌داغ یا دم‌کرده‌ی گیاهی لازم نیست و ممکن است ضرر داشته باشد.','هر وقت نوزاد خواست، شب و روز شیر بدهید؛ در ماه اول معمولاً ۸ تا ۱۲ بار در شبانه‌روز.','نشانه‌های گرسنگی: بردن دست به دهان، چرخاندن سر و جست‌وجوی سینه، مکیدن. گریه نشانه‌ی دیرهنگام گرسنگی است.','نشانه‌های کافی بودن شیر: از روز ششم دست‌کم ۶ پوشک خیس در شبانه‌روز، وزن‌گیری مناسب روی منحنی رشد، آرام بودن پس از شیر.','در هر وعده یک سینه را خوب خالی کنید و بعد سینه‌ی دیگر را بدهید؛ وعده‌ی بعد را با سینه‌ی دوم شروع کنید.','قطره‌ی ویتامین آ+د را از روز ۳ تا ۵ تولد روزانه طبق دستور بدهید.','شیر مصنوعی فقط با تجویز پزشک. اگر در شیردهی مشکل دارید، زود با ماما یا مشاور شیردهی صحبت کنید.']],
@@ -688,7 +800,7 @@ function bkParse(t){try{var o=JSON.parse(t);if(o.app!='mama'||!o.s)throw 0;PEND=
 A.bkFile=function(_,el){var f=el.files[0];if(!f)return;if(f.size>15e6){toast('فایل بیش از حد بزرگ است.',1);return}var r=new FileReader();r.onload=function(){bkParse(r.result)};r.readAsText(f)};
 A.bkText=function(){bkParse($('bt').value)};
 A.bkApply=function(){if(!PEND)return;try{localStorage.setItem('mama_prev',JSON.stringify(S))}catch(e){}S=PEND;S.bk=Date.now();PEND=null;UI={};save();render();toast('بازیابی انجام شد')};
-A.wipe=function(){if(!confirm('همه‌ی اطلاعات این اپ از این گوشی پاک شود؟ این کار برگشت‌پذیر نیست.'))return;if(!confirm('مطمئن هستید؟ اگر پشتیبان ندارید، اطلاعات از بین می‌رود.'))return;try{localStorage.removeItem(KEY);localStorage.removeItem('mama_prev')}catch(e){}S=DEF();UI={};save();render();toast('اطلاعات پاک شد')};
+A.wipe=function(){noiseStop();if(!confirm('همه‌ی اطلاعات این اپ از این گوشی پاک شود؟ این کار برگشت‌پذیر نیست.'))return;if(!confirm('مطمئن هستید؟ اگر پشتیبان ندارید، اطلاعات از بین می‌رود.'))return;try{localStorage.removeItem(KEY);localStorage.removeItem('mama_prev')}catch(e){}S=DEF();UI={};save();render();toast('اطلاعات پاک شد')};
 A.cat=function(v){S.cat=v;save();render()};
 A.addV=function(){var t=$('vt').value.trim(),p=parseV($('vu').value);if(!t||!p){toast('عنوان و لینک معتبر یوتیوب یا آپارات وارد کنید.',1);return}S.vids.unshift({title:t.slice(0,100),cat:$('vc').value,src:p.src,embed:p.embed,page:p.page});save();render()};
 A.delV=function(i){S.vids.splice(+i,1);save();render()};
@@ -739,15 +851,218 @@ A.order=function(){var nm=$('sn2').value.trim(),ph=$('sp2').value.trim(),city=$(
 document.addEventListener('click',function(e){var el=e.target.closest('[data-a]');if(!el||el.disabled)return;var f=A[el.dataset.a];if(f){e.preventDefault();f(el.dataset.v,el,e)}});
 document.addEventListener('change',function(e){var el=e.target.closest('[data-c]');if(!el)return;var f=A[el.dataset.c];if(f)f(el.dataset.v,el,e)});
 
+/* ===== Agenda: appointments, daily medicines, calendar export ===== */
+function ended(){return S.track=='preg'&&!!S.end}
+function rxOn(r){return!r.dd||diff(r.s,jNow())<r.dd}
+function todayRx(){var L=[],d=S.rd[dkey(Date.now())]||{};S.rx.filter(rxOn).forEach(function(r){r.h.forEach(function(h,k){L.push({k:r.i+'_'+k,h:h,n:r.n,ok:!!d[r.i+'_'+k]})})});return L.sort(function(a,b){return a.h<b.h?-1:1})}
+function apLate(a){var d=diff(jNow(),a.d);return d<0||(d==0&&!!a.h&&a.h<hm(Date.now()))}
+function inDays(d){return d==0?'امروز':d==1?'فردا':d>0?d+' روز دیگر':'گذشته'}
+function agCard(){
+ var M=todayRx(),now=hm(Date.now()),A0=S.ap.filter(function(a){return!a.ok}).sort(function(a,b){return diff(b.d,a.d)||(a.h<b.h?-1:1)}),near=A0.filter(function(a){return diff(jNow(),a.d)<=14}),h='<h3>🔔 برنامه‌ی من</h3>',n;
+ if(M.length)h+='<p class="sm">داروهای امروز</p>'+M.map(function(m){return chk('rxd',m.k,m.ok,'<b>'+m.h+'</b> '+esc(m.n)+(!m.ok&&m.h<now?' <span class="tag warn">ثبت نشده</span>':''))}).join('');
+ if(near.length)h+=near.map(function(a){return chk('apok',a.i,0,'<b>'+esc(a.x)+'</b> <span class="tag'+(apLate(a)?' warn':' now')+'">'+(apLate(a)?'گذشته':inDays(diff(jNow(),a.d)))+'</span><br><span class="sm">'+fj(a.d)+(a.h?' • ساعت '+a.h:'')+(a.p?' • '+esc(a.p):'')+(a.n?'<br>'+esc(a.n):'')+'</span>')}).join('');
+ if(S.ct.nx&&(n=diff(jNow(),S.ct.nx))>=0&&n<=14)h+='<div class="it"><span>🩺</span><span class="f1">نوبت '+esc(S.ct.n)+' <span class="tag now">'+inDays(n)+'</span><br><span class="sm">'+fj(S.ct.nx)+'</span></span></div>';
+ if(S.track=='post'&&S.baby)VX.forEach(function(v,i){var l=v[0]-babyDays();if(!S.done['vx'+i]&&l<=14&&l>=-60&&v[0]>0)h+='<div class="it"><span>💉</span><span class="f1">واکسن '+v[1]+' <span class="tag'+(l<0?' warn':' now')+'">'+(l<0?(-l)+' روز گذشته':inDays(l))+'</span></span></div>'});
+ if(S.track=='preg'&&S.lmp&&!S.end)PV.forEach(function(p,i){var w=gaW();if(!S.done['pv'+i]&&w>=p[0]&&w<=p[1])h+='<div class="it"><span>🗓</span><span class="f1">زمان '+p[2]+' بارداری است <span class="tag now">اکنون</span></span></div>'});
+ if(!M.length&&!near.length&&h.indexOf('class="it"')<0)h+='<p class="sm">نوبت یا دارویی برای این روزها ثبت نشده است.</p>';
+ h+='<details><summary>➕ نوبت جدید</summary><label>موضوع<input id="apx" maxlength="80" placeholder="مثلاً سونوگرافی"></label><label>تاریخ</label>'+dp('ap',0,2)+'<div class="g"><label>ساعت<input type="time" id="aph"></label><label>محل<input id="app0" maxlength="80"></label></div><label>یادداشت<input id="apn" maxlength="200" placeholder="مثلاً ناشتا باشم"></label><button class="btn" data-a="apAdd">ثبت نوبت</button></details>'
+ +'<details><summary>💊 داروی روزانه</summary><p class="sm">فقط داروهایی را بنویسید که پزشک یا ماما تجویز کرده است. مقدار را طبق نسخه مصرف کنید.</p><label>نام دارو<input id="rxn" maxlength="60"></label><div class="g"><label>ساعت اول<input type="time" id="rxh0" value="08:00"></label><label>ساعت دوم<input type="time" id="rxh1"></label><label>ساعت سوم<input type="time" id="rxh2"></label><label>چند روز؟ <small>خالی = ادامه‌دار</small><input id="rxdd" inputmode="numeric"></label></div><button class="btn" data-a="rxAdd">افزودن دارو</button>'+S.rx.map(function(r){return'<div class="it"><div class="f1">'+esc(r.n)+' <span class="sm">'+r.h.join('، ')+(rxOn(r)?'':' • تمام شده')+'</span></div><button class="btn sec" data-a="rxDel" data-v="'+r.i+'">حذف</button></div>'}).join('')+'</details>';
+ if(S.ap.length)h+='<details><summary>📋 همه‌ی نوبت‌ها ('+S.ap.length+')</summary>'+S.ap.slice().sort(function(a,b){return diff(a.d,b.d)}).map(function(a){return'<div class="it"><div class="f1">'+esc(a.x)+(a.ok?' <span class="tag ok">انجام شد</span>':'')+'<br><span class="sm">'+fj(a.d)+(a.h?' • '+a.h:'')+(a.p?' • '+esc(a.p):'')+'</span></div>'+(a.ok?'<button class="btn sec" data-a="apUn" data-v="'+a.i+'">برگرداندن</button>':'')+'<button class="btn sec" data-a="apDel" data-v="'+a.i+'">حذف</button></div>'}).join('')+'</details>';
+ return C(h+'<details><summary>📅 هشدار گوشی با تقویم</summary><p class="sm">این برنامه وقتی بسته است نمی‌تواند زنگ بزند. فایل تقویم را ذخیره و باز کنید تا نوبت‌ها، مراقبت‌ها، واکسن‌ها و داروها با هشدار وارد تقویم گوشی شود. بعد از هر تغییر، فایل را دوباره بسازید.</p>'+chk('icp','1',UI.icp,'عنوان‌ها خصوصی باشد (فقط «یادآوری» نوشته شود)')+'<button class="btn" data-a="ics">ساخت فایل تقویم</button><p class="sm">اگر تقویم گوشی با حساب گوگل یا اپل همگام باشد، این عنوان‌ها در آن حساب هم دیده می‌شود. نوبتی که اینجا حذف می‌کنید باید از تقویم گوشی هم حذف شود.</p></details>')}
+A.icp=function(_,el){UI.icp=el.checked};
+A.rxd=function(k,el){var d=dkey(Date.now()),lim=dkey(Date.now()-14*864e5);S.rd[d]=S.rd[d]||{};if(el.checked)S.rd[d][k]=1;else delete S.rd[d][k];Object.keys(S.rd).forEach(function(x){if(x<lim)delete S.rd[x]});save();render()};
+function apBy(i){return S.ap.filter(function(a){return a.i==i})[0]}
+A.apok=function(i,el){var a=apBy(i);if(a){a.ok=el.checked?1:0;a.u=Date.now();save();render();toast('انجام شد')}};
+A.apUn=function(i){var a=apBy(i);if(a){a.ok=0;a.u=Date.now();save();render()}};
+A.apDel=function(i){if(!confirm('این نوبت حذف شود؟'))return;S.ap=S.ap.filter(function(a){return a.i!=i});save();render()};
+A.apAdd=function(){var x=$('apx').value.trim(),h=$('aph').value,d=gd('ap');if(!x){toast('موضوع نوبت را بنویسید.',1);return}if(diff(jNow(),d)<0){toast('تاریخ نوبت گذشته است.',1);return}S.ap.push({i:rid(),d:d,h:TMR.test(h)?h:'',x:x.slice(0,80),p:$('app0').value.trim().slice(0,80),n:$('apn').value.trim().slice(0,200),ok:0,u:Date.now()});S.ap=S.ap.slice(-200);save();render();toast('نوبت ثبت شد')};
+A.rxAdd=function(){var n=$('rxn').value.trim(),h=[0,1,2].map(function(i){return $('rxh'+i).value}).filter(function(x,i,a){return TMR.test(x)&&a.indexOf(x)==i}).sort(),dd=num($('rxdd').value);if(!n||!h.length){toast('نام دارو و دست‌کم یک ساعت را وارد کنید.',1);return}if(dd<1||dd>365){toast('تعداد روز باید بین ۱ تا ۳۶۵ باشد.',1);return}S.rx.push({i:rid(),n:n.slice(0,60),h:h,s:jNow(),dd:isNaN(dd)?0:Math.round(dd)});S.rx=S.rx.slice(-30);save();render();toast('دارو اضافه شد')};
+A.rxDel=function(i){if(!confirm('این دارو از برنامه حذف شود؟'))return;S.rx=S.rx.filter(function(r){return r.i!=i});save();render()};
+/* Reminder while the app is open. */
+function dueToast(){var t=hm(Date.now());if(UI.dt==t)return;UI.dt=t;var L=todayRx().filter(function(m){return!m.ok&&m.h==t}).map(function(m){return'💊 '+m.n}).concat(S.ap.filter(function(a){return!a.ok&&a.h==t&&diff(jNow(),a.d)==0}).map(function(a){return'🔔 '+a.x}));if(L.length)toast(L.join('، '))}
+
+/* iCalendar: floating local times, stable UIDs (a second import updates instead of duplicating), lines folded at 75 bytes. */
+function icsT(s){return String(s).replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/([,;])/g,'\\$1')}
+function icsFold(l){var out='',n=0,i,c,b;for(i=0;i<l.length;i++){c=l[i];b=l.charCodeAt(i);if(b>=0xD800&&b<0xDC00&&i+1<l.length)c+=l[++i];b=unescape(encodeURIComponent(c)).length;if(n+b>73){out+='\r\n ';n=1}out+=c;n+=b}return out}
+function icsD(j){var d=toD(j);return''+d.getFullYear()+P2(d.getMonth()+1)+P2(d.getDate())}
+function buildIcs(priv){
+ var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Hamrah Madar//FA','CALSCALE:GREGORIAN','METHOD:PUBLISH'],st=new Date().toISOString().replace(/[-:]|\.\d+/g,''),n=0;
+ function ev(uid,title,j,h,o){o=o||{};n++;L.push('BEGIN:VEVENT','UID:'+uid+'-'+S.id.slice(0,8)+'@hamrah-madar','DTSTAMP:'+st);
+  if(h){var e=toD(j);e.setHours(+h.slice(0,2),+h.slice(3)+(o.m||60));L.push('DTSTART:'+icsD(j)+'T'+h.replace(':','')+'00','DTEND:'+e.getFullYear()+P2(e.getMonth()+1)+P2(e.getDate())+'T'+P2(e.getHours())+P2(e.getMinutes())+'00')}else L.push('DTSTART;VALUE=DATE:'+icsD(j),'DTEND;VALUE=DATE:'+icsD(addD(j,1)),'TRANSP:TRANSPARENT');
+  if(o.r)L.push(o.r);var t=priv?'یادآوری':title;L.push('SUMMARY:'+icsT(t));if(o.p&&!priv)L.push('LOCATION:'+icsT(o.p));if(o.n&&!priv)L.push('DESCRIPTION:'+icsT(o.n));
+  o.al.forEach(function(a){L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsT(t),'TRIGGER:'+a,'END:VALARM')});L.push('END:VEVENT')}
+ var day=['-PT15H','PT8H'];
+ S.ap.forEach(function(a){if(!a.ok&&diff(jNow(),a.d)>=0)ev('ap-'+a.i,a.x,a.d,a.h,{p:a.p,n:a.n,al:a.h?['-P1D','-PT2H']:day})});
+ if(S.ct.nx&&diff(jNow(),S.ct.nx)>=0)ev('nx','نوبت '+S.ct.n,S.ct.nx,'',{al:day});
+ S.rx.filter(rxOn).forEach(function(r){var c=r.dd?r.dd-diff(r.s,jNow()):90;r.h.forEach(function(h,k){ev('rx-'+r.i+'-'+k,'دارو: '+r.n,jNow(),h,{m:10,r:'RRULE:FREQ=DAILY;COUNT='+c,al:['PT0M']})})});
+ if(S.track=='preg'&&S.lmp&&!S.end)[[PV,'pv'],[EX,'ex']].forEach(function(g){g[0].forEach(function(p,i){var j=addD(S.lmp,p[0]*7);if(!S.done[g[1]+i]&&diff(jNow(),j)>=0)ev(g[1]+i,p[2]+(g[1]=='pv'?' بارداری':''),j,'',{n:p[3],al:day})})});
+ if(S.track=='post'&&S.baby){var kn=S.kid.n?' ('+S.kid.n+')':'',ki=kidId().slice(0,8);VX.forEach(function(v,i){var j=addD(S.baby,v[0]);if(!S.done['vx'+i]&&diff(jNow(),j)>=0)ev('vx'+i+'-'+ki,'واکسن '+v[1]+kn,j,'',{n:v[2],al:day})});CV.forEach(function(v,i){var j=addD(S.baby,v[0]);if(!S.done['cv'+i]&&diff(jNow(),j)>=0)ev('cv'+i+'-'+ki,'مراقبت '+v[2]+' کودک'+kn,j,'',{al:day})});PPV.forEach(function(v,i){var j=addD(S.baby,v[0]);if(!S.done['pp'+i]&&diff(jNow(),j)>=0)ev('pp'+i+'-'+ki,v[2],j,'',{al:day})})}
+ L.push('END:VCALENDAR');return{n:n,t:L.map(icsFold).join('\r\n')+'\r\n'}}
+A.ics=function(){var c=buildIcs(UI.icp);if(!c.n){toast('هنوز نوبت، دارو یا تاریخی برای تقویم نیست.',1);return}var r=download('hamrah-madar.ics',c.t,null,'text/calendar;charset=utf-8');if(r===true)toast(c.n+' یادآوری ساخته شد. فایل را باز کنید تا به تقویم اضافه شود.');else if(!r)toast('ساخت فایل ممکن نشد.',1)};
+
+/* ===== Daily symptom log ===== */
+function sySet(){return SYT[ended()?'end':S.track]}
+function syWarn(e){
+ var s=e.s,R=[],Y=[],w=S.track=='preg'&&!S.end?gaW():0,pp=S.track=='post';
+ if(s.bl==3)R.push('خونریزی شدید (خیس شدن یک پد در کمتر از یک ساعت یا لخته‌ی بزرگ) فوری است.');else if(s.bl==2)Y.push('اگر خونریزی رو به زیاد شدن است، بوی بد دارد یا با تب همراه است، همین امروز تماس بگیرید.');
+ if(s.hd==3&&(w>=20||pp))R.push('سردرد شدید در نیمه‌ی دوم بارداری و پس از زایمان می‌تواند نشانه‌ی فشار خون بالا باشد.');else if(s.hd>=2&&(w>=20||pp))Y.push('فشار خون را همین حالا اندازه بگیرید. اگر ۱۴۰/۹۰ یا بالاتر بود یا سردرد خوب نشد، همان روز تماس بگیرید.');else if(s.hd==3)Y.push('سردرد شدید یا ناگهانی، یا همراه تاری دید، تب یا بی‌حسی، فوری است.');
+ if(s.sw==3)R.push('ورم شدید یا ناگهانی صورت و دست‌ها باید همین امروز بررسی شود.');else if(s.sw==2)Y.push('فشار خون را اندازه بگیرید. درد و تورم فقط در یک پا فوری است.');
+ if(s.vo==3)R.push('اگر هیچ مایعی نمی‌ماند، ادرار خیلی کم شده یا بی‌حال هستید، همین امروز به مرکز درمانی بروید.');
+ if(s.it>=2&&S.track=='preg'&&!S.end)Y.push('خارش بدون بثورات، به‌ویژه کف دست و پا، باید همین روزها با آزمایش بررسی شود؛ امروز با ماما یا پزشک تماس بگیرید.');
+ if(s.ur>=2)Y.push('احتمال عفونت ادراری هست؛ امروز یا فردا مراجعه کنید. تب، لرز یا درد پهلو فوری است.');
+ if(s.vd>=2)Y.push('ترشح آبکی یا خیس شدن ناگهانی فوری است. ترشح بدبو، سبز یا همراه خارش را به ماما بگویید.');
+ if(s.pn==3)R.push('درد شدید شکم یا زخم، به‌ویژه همراه تب، ترشح یا باز شدن زخم، فوری است.');
+ if(s.br>=2)Y.push('اگر پستان قرمز و داغ است یا تب دارید، همان روز تماس بگیرید.');
+ if(s.dz==3)Y.push('سرگیجه‌ی شدید، غش یا تپش قلب باید همین امروز بررسی شود.');
+ return(R.length?'<div class="note bad"><b>امروز را به فردا نیندازید.</b><br>'+R.join('<br>')+'<div class="row"><a class="btn red" href="tel:115">تماس با ۱۱۵</a>'+(S.ct.t?'<a class="btn sec" href="tel:+'+S.ct.t+'">تماس با '+esc(S.ct.n)+'</a>':'')+'</div></div>':'')
+ +(Y.length?'<div class="note warn">'+Y.join('<br>')+'</div>':'')
+ +(e.m===0||s.an==3?'<div class="note warn">حال روحی شما مهم است. پرسشنامه‌ی حال روحی را در «خانه» پر کنید و با ماما یا فرد مورد اعتمادتان حرف بزنید.</div>'+noBaby(crisis()):'')}
+function noBaby(h){return S.track=='post'?h:h.replace('خود یا نوزاد','خود')}
+function symTab(){
+ var td=dkey(Date.now()),e=S.dl.filter(function(x){return dkey(x.t)==td&&x.k==S.track})[0]||{s:{},m:null,z:null,n:''},L=S.dl.filter(function(x){return x.k==S.track}).slice(-14).reverse(),cnt={};
+ L.forEach(function(x){Object.keys(x.s).forEach(function(k){cnt[k]=(cnt[k]||0)+1})});var top=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]}).slice(0,3);
+ return C('<h3>📒 حال امروز</h3><p class="sm">روزی یک بار پر کنید؛ ثبت دوباره، همان روز را به‌روز می‌کند. اگر علامت خطر دارید فرم را رها کنید و تماس بگیرید.</p><label>حال روحی<select id="dlm"><option value="">انتخاب کنید</option>'+MD.map(function(x,i){return'<option value="'+i+'"'+(e.m===i?' selected':'')+'>'+ME[i]+' '+x+'</option>'}).join('')+'</select></label><div class="g">'+sySet().map(function(k){return'<label>'+SY[k]+'<select id="dl_'+k+'">'+SV.map(function(x,i){return'<option value="'+i+'"'+((e.s[k]||0)==i?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label>'}).join('')+'<label>خواب شب <small>ساعت</small><input id="dlz" inputmode="decimal" value="'+(e.z==null?'':e.z)+'"></label></div><label>یادداشت<input id="dln" maxlength="200" value="'+esc(e.n)+'"></label><button class="btn" data-a="dlAdd">ثبت حال امروز</button>'+(UI.dw||'')+'<p class="sm">این راهنما همه‌ی مشکلات را پوشش نمی‌دهد. اگر چیزی نگران‌تان می‌کند تماس بگیرید، حتی اگر اینجا هشداری ندیدید.</p>')
+ +(L.length?C('<h3>روزهای اخیر</h3>'+(top.length?'<p class="sm">بیشترین علائم: '+top.map(function(k){return SY[k]+' ('+cnt[k]+' روز)'}).join('، ')+'</p>':'')+L.map(function(x){return'<div class="it"><div class="f1">'+fjs(jOf(x.t))+(x.m!=null?' '+ME[x.m]:'')+(x.z!=null?' <span class="sm">خواب '+x.z+' ساعت</span>':'')+'<br><span class="sm">'+(Object.keys(x.s).map(function(k){return SY[k]+' '+SV[x.s[k]]}).join('، ')||'بدون علامت')+(x.n?'<br>'+esc(x.n):'')+'</span></div><button class="btn sec" data-a="dlDel" data-v="'+x.t+'">حذف</button></div>'}).join('')):'')}
+A.dlAdd=function(){var s={},m=$('dlm').value,zr=$('dlz').value.trim(),z=num(zr),td=dkey(Date.now()),e;sySet().forEach(function(k){var v=+$('dl_'+k).value;if(v)s[k]=v});if(zr&&!(z>=0&&z<=24)){toast('ساعت خواب نامعتبر است.',1);return}
+ e={t:Date.now(),k:S.track,s:s,m:m===''?null:+m,z:zr?z:null,n:$('dln').value.trim().slice(0,200)};if(!Object.keys(s).length&&e.m==null&&e.z==null&&!e.n){toast('دست‌کم یک مورد را پر کنید.',1);return}
+ S.dl=S.dl.filter(function(x){return!(dkey(x.t)==td&&x.k==S.track)}).concat([e]).slice(-400);if(!save())return;UI.dw=syWarn(e);render();toast('ثبت شد')};
+A.dlDel=function(t){if(!confirm('این روز حذف شود؟'))return;S.dl=S.dl.filter(function(x){return x.t!=+t});UI.dw='';save();render()};
+
+/* ===== Test and ultrasound results ===== */
+function testTab(){return C('<h3>🧪 آزمایش‌ها و سونوگرافی</h3><p class="sm">نتیجه را همان‌طور که در برگه نوشته شده وارد کنید. برنامه نتیجه را تفسیر نمی‌کند؛ محدوده‌ی طبیعی در بارداری فرق دارد و تفسیر با ماما یا پزشک است. عکس برگه را می‌توانید در «آلبوم» نگه دارید.</p><label>نوع<select id="tsk">'+opts(TS)+'</select></label><label>تاریخ</label>'+dp('tj',-2,0)+'<label>نتیجه<textarea id="tsx" maxlength="600" placeholder="مثلاً هموگلوبین ۱۱٫۸"></textarea></label><button class="btn" data-a="tsAdd">ثبت نتیجه</button>')
+ +(S.ts.length?C('<h3>نتیجه‌های ثبت‌شده</h3>'+S.ts.slice().sort(function(a,b){return diff(a.d,b.d)}).map(function(e){return'<div class="it"><div class="f1"><b>'+TS[e.k]+'</b> <span class="sm">'+fj(e.d)+'</span><br><span style="white-space:pre-wrap">'+esc(e.x)+'</span></div><button class="btn sec" data-a="tsDel" data-v="'+e.i+'">حذف</button></div>'}).join('')):'')}
+A.tsAdd=function(){var x=$('tsx').value.trim(),d=gd('tj');if(!x){toast('نتیجه را بنویسید.',1);return}if(diff(d,jNow())<0){toast('تاریخ نمی‌تواند در آینده باشد.',1);return}S.ts.push({i:rid(),d:d,k:+$('tsk').value,x:x.slice(0,600)});S.ts=S.ts.slice(-100);save();render();toast('ثبت شد')};
+A.tsDel=function(i){if(!confirm('این نتیجه حذف شود؟'))return;S.ts=S.ts.filter(function(e){return e.i!=i});save();render()};
+
+/* ===== Things to raise with the doctor, from the risk profile ===== */
+function riskCard(w){
+ var P=S.prof;if(!P)return'';var r=P.r||{},L=[],mod=(P.age>=35?1:0)+(BMI()>=30?1:0)+(P.g==1&&!P.p?1:0),pg=S.track=='preg';
+ if(pg&&w<28&&(r.pe||r.chr||r.tw||mod>=2))L.push('<b>پیشگیری از پره‌اکلامپسی:</b> در بعضی مادران با شرایط شما، پزشک از هفته‌ی ۱۲ آسپرین با دوز کم تجویز می‌کند و شروع آن بهتر است پیش از هفته‌ی ۱۶ باشد. بپرسید که برای شما لازم است یا نه. <b>خودسرانه شروع نکنید</b>؛ برای بعضی‌ها ممنوع است.');
+ if(pg&&(r.pe||r.chr||r.tw))L.push('<b>فشار خون:</b> بپرسید هر چند وقت یک بار باید در خانه فشار خون را اندازه بگیرید و چه عددی باید فوری گزارش شود.');
+ if(pg&&r.rh)L.push('<b>گروه خون منفی:</b> زمان آمپول ضد D (معمولاً هفته‌ی ۲۸ و ظرف ۷۲ ساعت پس از زایمان اگر نوزاد مثبت باشد) را بپرسید. پس از خونریزی، ضربه به شکم یا سقط هم ممکن است لازم باشد؛ همان روز تماس بگیرید.');
+ if(pg&&r.gdm)L.push('<b>سابقه‌ی دیابت بارداری:</b> بپرسید آیا آزمایش قند باید زودتر از هفته‌ی ۲۴ انجام شود.');
+ if(!pg&&r.gdm)L.push('<b>سابقه‌ی دیابت بارداری:</b> آزمایش قند ۶ تا ۱۲ هفته پس از زایمان و بعد از آن به‌طور دوره‌ای لازم است؛ زمانش را بپرسید.');
+ if(!pg&&r.pe)L.push('<b>سابقه‌ی پره‌اکلامپسی:</b> فشار خون پس از زایمان هم باید پیگیری شود؛ بپرسید تا کی و هر چند وقت.');
+ if(pg&&r.pt)L.push('<b>سابقه‌ی زایمان زودرس:</b> اندازه‌گیری طول دهانه‌ی رحم معمولاً در هفته‌های ۱۶ تا ۲۴ انجام می‌شود؛ درباره‌ی آن و راه‌های پیشگیری از همان مراقبت اول بپرسید.');
+ if(pg&&r.ces)L.push('<b>سزارین قبلی:</b> درباره‌ی نوع و محل زایمان این بار، و بررسی محل جفت در سونوگرافی بپرسید.');
+ return L.length?C('<h3>❓ از پزشک یا ماما بپرسید</h3><p class="sm">بر اساس پرونده‌ای که پر کرده‌اید. این‌ها پرسش است، نه تجویز.</p>'+L.map(function(x){return'<div class="it"><span>•</span><span class="f1">'+x+'</span></div>'}).join('')):''}
+
+/* ===== Mother's recovery: pelvic floor, contraception ===== */
+function pfPhase(){var s=Math.floor((Date.now()-UI.pf)/1000);if(s>=100)return null;var c=s%10;return[c<5?'منقبض کنید':'رها کنید',c<5?5-c:10-c,Math.floor(s/10)+1]}
+function pfCard(){var n=S.pfd[dkey(Date.now())]||0,p=UI.pf&&pfPhase();return C('<h3>🧘 ورزش کف لگن</h3>'+(p?'<div class="big" id="pfw">'+p[0]+' <small>'+p[1]+'</small></div><p class="sm ctr" id="pfn">تکرار '+p[2]+' از ۱۰</p><div class="row"><button class="btn sec" data-a="pfStop">توقف</button></div>':'<p>امروز: <b>'+n+'</b> نوبت از ۳</p><button class="btn" data-a="pfGo">شروع یک نوبت (حدود ۲ دقیقه)</button>')+'<details><summary>روش درست</summary><p>• عضلاتی را که جلوی خروج باد و ادرار را می‌گیرند به داخل و بالا بکشید؛ ۵ ثانیه نگه دارید و ۵ ثانیه رها کنید.<br>• شکم، ران و باسن را سفت نکنید و نفس را حبس نکنید.<br>• این کار را هنگام ادرار کردن انجام ندهید.<br>• پس از زایمان یا سقط، وقتی راحت بودید و ماما تأیید کرد شروع کنید. اگر درد دارید، انجام ندهید و بپرسید.<br>• بی‌اختیاری ادرار یا مدفوع، یا حس افتادگی و سنگینی، شایع و قابل درمان است؛ اگر پس از ۶ تا ۱۲ هفته ماند، حتماً به ماما یا پزشک بگویید.</p></details>')}
+A.pfGo=function(){UI.pf=Date.now();render()};A.pfStop=function(){UI.pf=0;render()};
+function pfTick(){if(!UI.pf)return;var p=pfPhase();if(!p){UI.pf=0;var d=dkey(Date.now()),lim=dkey(Date.now()-60*864e5);S.pfd[d]=(S.pfd[d]||0)+1;Object.keys(S.pfd).forEach(function(k){if(k<lim)delete S.pfd[k]});save();if($('pfw'))render();toast('یک نوبت انجام شد. آفرین!');return}if($('pfw')){$('pfw').innerHTML=fas(p[0]+' <small>'+p[1]+'</small>');$('pfn').textContent=fas('تکرار '+p[2]+' از ۱۰')}}
+function ccCard(){return C('<h3>🌿 فاصله‌ی بارداری و پیشگیری</h3><p>• باروری ممکن است پیش از اولین قاعدگی برگردد؛ حتی از حدود ۳ هفته پس از زایمان.<br>• سازمان جهانی بهداشت پس از زایمان زنده دست‌کم ۲ سال فاصله تا بارداری بعدی را توصیه می‌کند.</p><details><summary>روش‌ها در دوران شیردهی</summary><p>• <b>شیردهی به‌تنهایی</b> فقط وقتی مؤثر است که هر سه شرط باشد: نوزاد کمتر از ۶ ماه، قاعدگی برنگشته، و شیردهی کامل شب و روز بدون وعده‌ی کمکی. اگر یکی نبود، روش دیگری لازم است.<br>• <b>کاندوم</b> از هر زمان که رابطه از سر گرفته شود قابل استفاده است.<br>• <b>قرص مخصوص شیردهی و روش‌های تک‌هورمونی</b> را با نظر ماما یا پزشک شروع کنید.<br>• <b>قرص‌های ترکیبی</b> در هفته‌های اول پس از زایمان خطر لخته را زیاد می‌کند و در شیردهی معمولاً تا ۶ ماهگی توصیه نمی‌شود؛ خودسرانه مصرف نکنید.<br>• <b>آی‌یودی</b> را پزشک یا مامای آموزش‌دیده می‌گذارد؛ زمان مناسب را بپرسید.</p><p class="sm">سابقه‌ی لخته، فشار خون بالا، میگرن، بیماری کبد یا سیگار را حتماً بگویید؛ روش مناسب را عوض می‌کند.</p></details>')}
+function momTab(){var n=babyDays();return symTab()+pfCard()+(S.sx||n==null?'':C('<h3>🌷 بهبودی شما</h3><p>'+(n<14?'• خونریزی باید رو به کم شدن باشد. تا می‌توانید استراحت کنید و کمک بگیرید.<br>• غم و گریه‌ی زودگذر در دو هفته‌ی اول شایع است. اگر بیشتر از دو هفته ماند یا شدید بود، تماس بگیرید.':n<60?'• مراقبت روز ۳۰ تا ۴۲ مادر را از دست ندهید؛ فشار خون، زخم، شیردهی و حال روحی بررسی می‌شود.<br>• برای شروع ورزش سنگین و رابطه‌ی جنسی، راحتی خودتان و نظر ماما ملاک است.':'• افسردگی پس از زایمان تا یک سال هم ممکن است شروع شود؛ پرسشنامه‌ی حال روحی را هر چند هفته پر کنید.<br>• درد رابطه، بی‌اختیاری ادرار یا خستگی شدید را عادی نگیرید و بگویید.')+'</p>'))+riskCard(0)+ccCard()+noiseCard()}
+
+/* ===== Pregnancy loss ===== */
+function lossForm(){return UI.los?C('<h3>بارداری ادامه پیدا نکرد</h3><p>متأسفیم که این اتفاق افتاده است. با ثبت آن، شمارش هفته‌ها، تصویر جنین و پیشنهادهای خرید دیگر نمایش داده نمی‌شود. چیزی حذف نمی‌شود و می‌توانید برگردید.</p><label>تاریخ</label>'+dp('en',-1,0)+'<div class="row"><button class="btn" data-a="lossSet">ثبت</button><button class="btn sec" data-a="ui" data-v="los">انصراف</button></div><div class="note bad">اگر هنوز مطمئن نیستید و خونریزی یا درد دارید، همین حالا با ماما یا بیمارستان تماس بگیرید؛ خونریزی همیشه به معنی سقط نیست.<div class="row"><a class="btn red" href="tel:115">تماس با ۱۱۵</a></div></div>'):'<p class="ctr"><button class="btn sec" data-a="ui" data-v="los">بارداری ادامه پیدا نکرد</button></p>'}
+function lossHome(){var d=diff(S.end.d,jNow()),r=S.prof&&S.prof.r||{};
+ return dangerCard()+C('<h2>کنار شما هستیم</h2><p>از دست دادن بارداری سخت است و معمولاً تقصیر کسی نیست. غم، خشم، بی‌حسی یا احساس گناه، همه ممکن است پیش بیاید و زمان خودش را می‌خواهد. لازم نیست تنها از آن عبور کنید.</p><div class="row"><a class="btn sec" href="tel:1480">صدای مشاور ۱۴۸۰</a><a class="btn sec" href="tel:4030">مشاوره‌ی وزارت بهداشت ۴۰۳۰</a></div>')
+ +(d<=7||r.rh?'<div class="note '+(r.rh&&d<=3?'bad':'warn')+'"><b>گروه خون منفی؟</b> اگر Rh خون شما منفی است، همین حالا از ماما یا پزشک بپرسید که آمپول ضد D لازم دارید یا نه؛ زمان مناسب آن معمولاً تا ۷۲ ساعت است'+(d>3?'. اگر گذشته، باز هم تماس بگیرید':'')+'.</div>':'')
+ +C('<h3>مراقبت از خودتان</h3><p>• خونریزی شبیه قاعدگی یا کمی بیشتر ممکن است تا حدود دو هفته ادامه داشته باشد و باید رو به کم شدن باشد.<br>• خیس شدن یک پد یا بیشتر در کمتر از یک ساعت، درد شدید، تب، ترشح بدبو یا غش کردن فوری است.<br>• تا قطع خونریزی از پد استفاده کنید، نه تامپون، و رابطه‌ی جنسی نداشته باشید.<br>• اگر بارداری از ماه چهارم گذشته بود، ممکن است پستان شیر ترشح کند؛ درباره‌ی کم کردن ناراحتی آن از ماما بپرسید.<br>• نوبت پیگیری بگیرید. درباره‌ی علت، آزمایش‌های لازم و زمان مناسب بارداری بعدی همان‌جا بپرسید. باروری ممکن است پیش از قاعدگی بعدی برگردد.</p>')
+ +agCard()+epdsCard()+ctCard()+shareMwCard()+C('<div class="row"><button class="btn sec" data-a="lossUndo">اشتباه ثبت شده؛ برگردان</button><button class="btn sec" data-a="newPreg">شروع بارداری جدید</button></div>')+bkCard()+privacy()}
+A.lossSet=function(){var d=gd('en');if(diff(d,jNow())<0){toast('تاریخ نمی‌تواند در آینده باشد.',1);return}if(S.lmp&&diff(S.lmp,d)<0){toast('این تاریخ پیش از شروع بارداری است.',1);return}S.end={d:d};S.sx=null;S.kick={s:0,n:0};S.ctr.cur=0;UI={};S.tab='home';save();render();scrollTo(0,0)};
+A.lossUndo=function(){S.end=null;S.sx=null;UI={};save();render();scrollTo(0,0)};
+A.newPreg=function(){if(!confirm('ثبت‌های بارداری قبلی (تاریخ، تیک مراقبت‌ها، وزن و فشار، شمارش حرکات و انقباض) پاک شود و بارداری جدید شروع شود؟ اگر آن‌ها را می‌خواهید، اول پشتیبان بگیرید.'))return;
+ S.end=null;S.lmp=S.lmpOrig=null;S.usg=0;S.sx=null;S.kick={s:0,n:0};S.kh=[];S.ctr={cur:0,list:[]};S.logs.preg=[];Object.keys(S.done).forEach(function(k){if(/^(pv|ex|bg|bp)\d/.test(k))delete S.done[k]});S.track='preg';UI={};save();render();scrollTo(0,0)};
+
+/* ===== More than one child =====
+   The active child lives in the usual fields; the others are kept as snapshots in S.kids. */
+function kidId(){return S.kid.id||S.id}
+function kidSnap(){var o={id:S.kid.id,n:S.kid.n,baby:S.baby,birth:S.birth,sex:S.sex,bl:S.bl,ft:S.ft,teeth:S.teeth,post:S.logs.post,done:{},ab:{}};Object.keys(S.done).forEach(function(k){if(KD.test(k))o.done[k]=1});Object.keys(S.sup).forEach(function(d){var x=S.sup[d],v={};if(x.ad)v.ad=1;if(x.bi)v.bi=1;if(x.ad||x.bi)o.ab[d]=v});return o}
+function kidLoad(o){S.kid={id:o.id,n:o.n};S.baby=o.baby;S.birth=o.birth;S.sex=o.sex;S.bl=o.bl;S.ft=o.ft;S.teeth=o.teeth;S.logs.post=o.post;Object.keys(S.done).forEach(function(k){if(KD.test(k))delete S.done[k]});Object.keys(o.done).forEach(function(k){S.done[k]=1});Object.keys(S.sup).forEach(function(d){delete S.sup[d].ad;delete S.sup[d].bi});Object.keys(o.ab).forEach(function(d){S.sup[d]=Object.assign(S.sup[d]||{},o.ab[d])})}
+function kidNew(n,baby){var D=DEF();return{id:rid(),n:n,baby:baby,birth:null,sex:'',bl:D.bl,ft:{},teeth:D.teeth,post:[],done:{},ab:{}}}
+/* Twins share one postpartum period, so the mother's own visit ticks follow. */
+function kidSwitch(i){var cur=kidSnap(),nx=S.kids[i];if(cur.baby&&nx.baby&&diff(cur.baby,nx.baby)==0)Object.keys(cur.done).forEach(function(k){if(/^pp\d/.test(k))nx.done[k]=1});S.kids.splice(i,1,cur);kidLoad(nx)}
+function kidName(k,i){return k.n||(i==0?'کودک اول':'کودک '+(i+1))}
+function kidBar(){return S.kids.length?'<div class="chips" aria-label="انتخاب کودک"><button class="chip on">👶 '+esc(S.kid.n||'این کودک')+'</button>'+S.kids.map(function(k,i){return'<button class="chip" data-a="ksw" data-v="'+i+'">'+esc(kidName(k,i+1))+(k.baby?' <small>'+babyAge(Math.max(0,diff(k.baby,jNow())))+'</small>':'')+'</button>'}).join('')+'</div>':''}
+function kidCard(){return C('<details><summary>👧🧒 نام کودک و کودک دیگر</summary><label>نام این کودک<input id="knm" maxlength="40" value="'+esc(S.kid.n)+'"></label><button class="btn sec" data-a="kname">ذخیره‌ی نام</button><hr><p class="sm">برای دوقلو یا فرزند دیگر، پرونده‌ی جدا بسازید. رشد، شیر، خواب، واکسن و تکامل هر کودک جدا ثبت می‌شود و برای ماما هم جدا فرستاده می‌شود.</p><label>نام کودک جدید<input id="kn2" maxlength="40"></label><label>تاریخ تولد</label>'+dp('kb',-6,0,S.baby)+'<button class="btn" data-a="kadd">افزودن کودک</button>'+S.kids.map(function(k,i){return'<div class="it"><div class="f1">'+esc(kidName(k,i+1))+'</div><button class="btn sec" data-a="kdel" data-v="'+i+'">حذف</button></div>'}).join('')+'</details>')}
+function tmBusy(){if(S.tm.f||S.tm.s){toast('اول تایمر شیردهی یا خواب را پایان دهید.',1);return true}return false}
+A.kname=function(){S.kid.n=$('knm').value.trim().slice(0,40);save();render();toast('ذخیره شد')};
+A.kadd=function(){var n=$('kn2').value.trim().slice(0,40),d=gd('kb');if(tmBusy())return;if(!n){toast('نام کودک جدید را بنویسید.',1);return}if(diff(d,jNow())<0){toast('تاریخ تولد نمی‌تواند در آینده باشد.',1);return}if(S.kids.length>=5){toast('بیشتر از ۶ کودک نمی‌شود.',1);return}S.kids.push(kidNew(n,d));kidSwitch(S.kids.length-1);UI={};save();render();scrollTo(0,0);toast('پرونده‌ی '+n+' ساخته شد')};
+A.ksw=function(i){if(tmBusy()||!S.kids[+i])return;kidSwitch(+i);UI={spost:UI.spost};save();render();toast(S.kid.n||'کودک عوض شد')};
+A.kdel=function(i){var k=S.kids[+i];if(!k||!confirm('همه‌ی اطلاعات «'+kidName(k,+i+1)+'» از این گوشی حذف شود؟ این کار برگشت‌پذیر نیست.'))return;S.kids.splice(+i,1);save();render()};
+
+/* ===== Two phones: password-encrypted code, no server =====
+   MAMAS1 bytes: salt (16) | iv (12) | ciphertext. PBKDF2-SHA256 600k, AES-256-GCM. */
+function syKey(pw,salt,use){var c=crypto.subtle;return c.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']).then(function(k){return c.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:salt,iterations:600000},k,{name:'AES-GCM',length:256},false,[use])})}
+function syPw(id){return lat($(id).value).trim()}
+function syData(){var lim=Date.now()-7*864e5,o={a:'mamas',v:2,t:Date.now(),track:S.track,ap:S.ap,rx:S.rx,done:{},id:S.id},bl={};
+ if(S.track=='preg'&&S.lmp&&!S.end){o.lmp=S.lmp;o.usg=S.usg}
+ if(S.track=='post'&&S.baby){o.kd=kidId();o.kn=S.kid.n;o.baby=S.baby;o.birth=S.birth;o.sex=S.sex;o.ft=S.ft;o.teeth=S.teeth;Object.keys(S.bl).forEach(function(k){bl[k]=S.bl[k].filter(function(e){return e.t>=lim})});o.bl=bl;o.logs={post:S.logs.post.slice(-40)}}
+ Object.keys(S.done).forEach(function(k){if(S.track=='post'?KD.test(k):/^(pv|ex|bg)\d/.test(k)&&!S.end)o.done[k]=1});return o}
+function syncCard(){return C('<details'+(UI.syo?' open':'')+'><summary>🔄 همگام‌سازی با گوشی همسر</summary><p class="sm">یک کد رمزدار می‌سازید و می‌فرستید؛ همسر در همین اپ آن را وارد می‌کند. برای برگشت ثبت‌های همسر، ایشان هم کد بفرستد. این کار خودکار نیست و هر بار باید کد تازه بفرستید.</p><p class="sm">فرستاده می‌شود: نوبت‌ها، نام داروهای روزانه، تیک مراقبت‌ها، سن بارداری یا ثبت‌های ۷ روز اخیر کودک. فرستاده نمی‌شود: علائم، حال روحی، آزمایش‌ها، فشار خون و پرونده.</p><h3>فرستادن</h3><label>رمز مشترک <small>دست‌کم ۸ نویسه</small><input id="sy1" type="password" autocomplete="new-password"></label><button class="btn" data-a="syOut">ساخت و فرستادن کد</button><p class="sm">رمز را حضوری یا تلفنی بگویید، نه در همان گفت‌وگو.</p><h3>دریافت</h3><textarea id="syc" data-nofa dir="ltr" placeholder="MAMAS1:..."></textarea><label>رمز مشترک<input id="sy2" type="password" autocomplete="off"></label><button class="btn sec" data-a="syIn">باز کردن کد</button>'+(UI.sym||'')+'<p class="sm">ثبت‌های دو گوشی با هم جمع می‌شود. موردی که فقط در یک گوشی حذف شود، ممکن است با کد بعدی برگردد.</p></details>')}
+A.syOut=function(){var pw=syPw('sy1');if(pw.length<8){toast('رمز باید دست‌کم ۸ نویسه باشد.',1);return}if(!canEnc()){toast('این مرورگر رمزنگاری را پشتیبانی نمی‌کند.',1);return}var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));toast('در حال رمزنگاری…');
+ syKey(pw,salt,'encrypt').then(function(k){return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,new TextEncoder().encode(JSON.stringify(syData())))}).then(function(x){var c=new Uint8Array(x),o=new Uint8Array(28+c.length);o.set(salt);o.set(iv,16);o.set(c,28);var t='کد همگام‌سازی «همراه مادر». در اپ، «همگام‌سازی با گوشی همسر» را باز کنید و این پیام را بچسبانید:\nMAMAS1:'+b64u(o)+':END';if(!nshare(t))return copy(t).then(function(ok){toast(ok?'کد کپی شد؛ برای همسر بفرستید.':'کپی ممکن نشد',!ok)})}).catch(function(){toast('رمزنگاری انجام نشد.',1)})};
+var PSY=null;
+A.syIn=function(){var m=$('syc').value.replace(/\s+/g,'').match(/MAMAS1:([\w-]{60,}):END/),pw=syPw('sy2'),b;if(!m){toast('کدی پیدا نشد. پیام را کامل بچسبانید.',1);return}if(!canEnc()){toast('این مرورگر رمزنگاری را پشتیبانی نمی‌کند.',1);return}
+ try{b=unb64u(m[1])}catch(e){toast('کد خراب است.',1);return}toast('در حال باز کردن…');
+ syKey(pw,b.slice(0,16),'decrypt').then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},k,b.slice(28))}).then(function(x){var o=JSON.parse(new TextDecoder().decode(x));if(o.a!='mamas'||o.v!=2)throw 0;var s=clean(o);PSY={s:s,kd:/^[0-9a-f]{16}$/.test(o.kd)?o.kd:'',kn:String(o.kn||'').slice(0,40),t:+o.t||0};var n=0;Object.keys(s.bl).forEach(function(k){n+=s.bl[k].length});UI.syo=1;
+  UI.sym='<div class="note ok">کد باز شد ('+fdt(PSY.t)+'): '+(s.baby?'کودک '+esc(PSY.kn)+' • '+n+' ثبت • ':s.lmp?'بارداری • ':'')+s.ap.length+' نوبت • '+s.rx.length+' دارو<div class="row"><button class="btn" data-a="syOk">ادغام با این گوشی</button></div></div>';render()}).catch(function(){PSY=null;toast('باز نشد. رمز یا کد درست نیست.',1)})};
+function uni(a,b,cap){var seen={};a.forEach(function(e){seen[JSON.stringify(e)]=1});return a.concat(b.filter(function(e){return!seen[JSON.stringify(e)]})).sort(function(x,y){return x.t-y.t}).slice(-(cap||3000))}
+function uniId(a,b){var by={};a.forEach(function(e){by[e.i]=e});b.forEach(function(e){var c=by[e.i];if(!c){a.push(e);by[e.i]=e}else if((e.u||0)>(c.u||0))a[a.indexOf(c)]=e});return a}
+/* Which local child a received record belongs to: -1 active, 0.. snapshot, null none. Same birth date alone is not enough for twins. */
+function syFind(r,p){var L=[{id:kidId(),n:S.kid.n,baby:S.baby}].concat(S.kids.map(function(k){return{id:k.id||S.id,n:k.n,baby:k.baby}})),i;for(i=0;i<L.length;i++)if(p.kd&&L[i].id==p.kd&&L[i].baby)return i-1;var M=[];L.forEach(function(k,j){if(k.baby&&diff(k.baby,r.baby)==0&&(!k.n||!p.kn||k.n==p.kn))M.push(j-1)});return M.length==1?M[0]:null}
+A.syOk=function(){if(!PSY)return;if(tmBusy())return;var p=PSY,r=p.s,blank=!S.lmp&&!S.baby&&!S.cyc,i,back=-1;try{localStorage.setItem('mama_prev',JSON.stringify(S))}catch(e){}
+ if(r.lmp&&!S.lmp&&!S.end){S.lmp=r.lmp;S.usg=r.usg}
+ if(r.lmp&&S.lmp&&!S.end&&Math.abs(diff(S.lmp,r.lmp))<=14)Object.keys(r.done).forEach(function(k){if(/^(pv|ex|bg)\d/.test(k))S.done[k]=1});
+ if(r.baby){if(!S.baby){S.baby=r.baby;S.kid={id:p.kd==S.id?'':p.kd,n:p.kn}}else{i=syFind(r,p);if(i===null){S.kids.push(kidNew(p.kn||'کودک',r.baby));i=S.kids.length-1;if(p.kd)S.kids[i].id=p.kd}if(i>=0){kidSwitch(i);back=i}}
+  Object.keys(S.bl).forEach(function(k){S.bl[k]=uni(S.bl[k],r.bl[k])});S.logs.post=uni(S.logs.post,r.logs.post,400);if(!S.birth)S.birth=r.birth;if(!S.sex)S.sex=r.sex;if(!S.kid.n)S.kid.n=p.kn;S.ft=Object.assign({},r.ft,S.ft);if(r.teeth.n>S.teeth.n)S.teeth=r.teeth;Object.keys(r.done).forEach(function(k){if(KD.test(k))S.done[k]=1});if(back>=0)kidSwitch(back)}
+ S.ap=uniId(S.ap,r.ap);S.rx=uniId(S.rx,r.rx);if(blank)S.track=r.track;PSY=null;UI={};save();render();scrollTo(0,0);toast('اطلاعات دو گوشی ادغام شد')};
+
+/* ===== Listening through the phone microphone =====
+   Plays the filtered microphone in the headphones. Nothing is recorded, stored or sent, and no heart rate is ever shown. */
+var MIC=null,MICG=[2,5,10,18];
+function micBlock(){var w=gaW(),l=S.kh[S.kh.length-1];if(S.sx&&S.sx.l.length)return'sx';if(UI.kmsg||(l&&l.n<10&&Date.now()-l.t<24*36e5)||(S.kick.s&&S.kick.n<10&&Date.now()-S.kick.s>=120*6e4))return'kick';return w<20?'early':''}
+function micCard(){var b=micBlock(),tel='<div class="row"><a class="btn red" href="tel:115">تماس با ۱۱۵</a>'+(S.ct.t?'<a class="btn sec" href="tel:+'+S.ct.t+'">تماس با '+esc(S.ct.n)+'</a>':'')+'</div>';
+ if(b=='sx'||b=='kick')return C('<h3>🎧 شنیدن با میکروفن</h3><div class="note bad"><b>'+(b=='sx'?'علامت خطر ثبت کرده‌اید':'حرکات جنین کمتر از انتظار ثبت شده است')+'.</b> الان وقت گوش دادن با گوشی نیست. شنیدن هر صدایی، سلامت جنین را نشان نمی‌دهد. همین حالا تماس بگیرید یا به بیمارستان دارای زایشگاه بروید.'+tel+'</div>');
+ var warn='<div class="note bad"><b>این ابزار پزشکی نیست و فقط برای سرگرمی است.</b><br>• <b>اگر صدایی شنیدید</b>، نشانه‌ی سلامت جنین نیست. بیشتر وقت‌ها صدای نبض خودتان، جفت، روده یا کشیده شدن گوشی روی پوست است.<br>• <b>اگر چیزی نشنیدید</b>، نشانه‌ی مشکل نیست. میکروفن بیشتر گوشی‌ها صدای قلب جنین را نمی‌گیرد.<br>• <b>ملاک، حرکات جنین است.</b> اگر حرکات کمتر یا ضعیف‌تر شد، سراغ این ابزار نیایید و همان موقع تماس بگیرید.<br>• برای خونریزی، درد، آبریزش یا هر نگرانی دیگر، این ابزار جای تماس با ماما یا ۱۱۵ را نمی‌گیرد.</div>';
+ if(b=='early')return C('<h3>🎧 شنیدن با میکروفن</h3><p>این بخش از هفته‌ی ۲۰ باز می‌شود. پیش از آن شنیدن با گوشی عملاً ممکن نیست و نشنیدن فقط نگرانی بی‌دلیل می‌سازد. در مراقبت‌ها ماما با دستگاه مخصوص صدای قلب جنین را بررسی می‌کند.</p>'+warn);
+ if(MIC)return C('<h3>🎧 در حال گوش دادن</h3><p class="ctr sm">میکروفن روشن است • <span id="mct"></span></p><div class="pb" aria-hidden="true"><i id="mcl" style="width:0"></i></div><p class="sm">این نوار فقط نشان می‌دهد میکروفن صدا می‌گیرد؛ ضربان قلب نیست.</p><label>بلندی صدا<select data-c="micV">'+['کم','متوسط','زیاد','خیلی زیاد'].map(function(x,i){return'<option value="'+i+'"'+(i==MIC.v?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label><div class="row"><button class="btn xl red" data-a="micStop">⏹ پایان</button></div>'+warn);
+ return C('<h3>🎧 شنیدن با میکروفن گوشی</h3>'+warn+'<details><summary>روش استفاده</summary><p>• <b>هدفون سیمی</b> وصل کنید. هدفون بی‌سیم معمولاً میکروفن خودش را به کار می‌گیرد و بدون هدفون، صدا سوت می‌کشد.<br>• جای آرام، به پهلو یا نیم‌نشسته. قاب گوشی را بردارید و لبه‌ی میکروفن (معمولاً پایین گوشی) را آرام روی پوست شکم بگذارید؛ فشار ندهید.<br>• از صدای کم شروع کنید.<br>• هر بار حداکثر ۵ دقیقه است و خودش قطع می‌شود. استفاده‌ی پشت سر هم فقط نگرانی را بیشتر می‌کند.</p></details><p class="sm">صدا ضبط، ذخیره یا فرستاده نمی‌شود.</p>'+chk('micC','1',UI.mc,'فهمیدم: شنیدن یا نشنیدن صدا چیزی درباره‌ی سلامت جنین نمی‌گوید، و حرکات جنین امروز مثل همیشه بوده است.')+'<button class="btn xl" data-a="micGo"'+(UI.mc&&!UI.mb?'':' disabled')+'>'+(UI.mb?'در حال آماده شدن…':'روشن کردن میکروفن')+'</button>'+(UI.me2?'<div class="note warn">'+UI.me2+'</div>':'')+'<p class="sm">اگر حرکات جنین امروز مثل همیشه نبوده، تیک نزنید و تماس بگیرید.</p>'+tel)}
+A.micC=function(_,el){UI.mc=el.checked;render()};
+A.micV=function(_,el){if(MIC){MIC.v=+el.value;MIC.g.gain.value=MICG[MIC.v]}};
+A.micGo=function(){
+ var AC=window.AudioContext||window.webkitAudioContext,md=navigator.mediaDevices,cx;if(!UI.mc||UI.mb||MIC||micBlock())return;
+ if(!AC||!md||!md.getUserMedia){UI.me2='این گوشی یا مرورگر دسترسی به میکروفن نمی‌دهد. نسخه‌ی وب را در کروم یا سافاری با آدرس https باز کنید.';render();return}
+ try{cx=new AC();if(cx.resume)cx.resume()}catch(e){UI.me2='صدا در این مرورگر راه‌اندازی نشد.';render();return}
+ UI.mb=1;UI.me2='';render();
+ md.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).then(function(st){
+  UI.mb=0;if(!micView()||micBlock()||document.hidden){st.getTracks().forEach(function(t){t.stop()});cx.close();render();return}
+  var src=cx.createMediaStreamSource(st),lo=cx.createBiquadFilter(),lo2=cx.createBiquadFilter(),hi=cx.createBiquadFilter(),g=cx.createGain(),c=cx.createDynamicsCompressor(),an=cx.createAnalyser(),out=cx.createGain();
+  lo.type=lo2.type='lowpass';lo.frequency.value=lo2.frequency.value=300;hi.type='highpass';hi.frequency.value=25;g.gain.value=MICG[0];c.threshold.value=-24;c.knee.value=6;c.ratio.value=20;c.attack.value=.003;c.release.value=.2;out.gain.value=.7;an.fftSize=1024;
+  src.connect(hi);hi.connect(lo);lo.connect(lo2);lo2.connect(g);g.connect(c);c.connect(out);out.connect(cx.destination);lo2.connect(an);
+  MIC={st:st,cx:cx,g:g,an:an,v:0,s:Date.now()};st.getTracks()[0].onended=function(){micStop();render()};render()
+ }).catch(function(e){UI.mb=0;try{cx.close()}catch(_){}var n=e&&e.name;UI.me2=n=='NotAllowedError'||n=='SecurityError'?'اجازه‌ی میکروفن داده نشد. از تنظیمات مرورگر برای این سایت اجازه بدهید و دوباره امتحان کنید. در نسخه‌ی نصبی اندروید ممکن است این بخش کار نکند؛ نسخه‌ی وب را باز کنید.':n=='NotFoundError'?'میکروفنی پیدا نشد.':'میکروفن باز نشد. شاید برنامه‌ی دیگری از آن استفاده می‌کند.';render()})};
+function micStop(){if(!MIC)return;var m=MIC;MIC=null;UI.mc=0;try{m.st.getTracks().forEach(function(t){t.onended=null;t.stop()});m.cx.close()}catch(e){}}
+A.micStop=function(){micStop();render()};
+function micView(){return S.track=='preg'&&!S.end&&S.tab=='log'&&UI.spreg=='mic'}
+function micTick(){if(!MIC)return;var s=Math.floor((Date.now()-MIC.s)/1000);if(s>=300){micStop();render();toast('۵ دقیقه تمام شد و میکروفن خاموش شد.');return}if($('mct'))$('mct').textContent=fas(fmtSec(300-s)+' مانده');if($('mcl')){var b=new Uint8Array(MIC.an.fftSize),m=0;MIC.an.getByteTimeDomainData(b);for(var i=0;i<b.length;i++)m=Math.max(m,Math.abs(b[i]-128));$('mcl').style.width=Math.min(100,m*3)+'%'}}
+document.addEventListener('visibilitychange',function(){if(document.hidden&&MIC){micStop();render()}});
+
+/* ===== Small extras: soft noise, baby names ===== */
+var NOI=null;
+function noiseCard(){return C('<h3>🌊 صدای آرام برای خواب کودک</h3><p class="sm">گوشی را دست‌کم ۲ متر دورتر از کودک و با صدای کم بگذارید. پس از ۳۰ دقیقه خودش قطع می‌شود.</p><button class="btn'+(NOI?' red':'')+'" data-a="noise">'+(NOI?'⏹ خاموش':'▶ پخش')+'</button>')}
+function noiseStop(){if(!NOI)return;var n=NOI;NOI=null;clearTimeout(n.t);try{n.s.stop();n.cx.close()}catch(e){}}
+A.noise=function(){if(NOI){noiseStop();render();return}var AC=window.AudioContext||window.webkitAudioContext;if(!AC){toast('این مرورگر پخش این صدا را پشتیبانی نمی‌کند.',1);return}var cx=new AC(),N=cx.sampleRate*8,F=Math.round(cx.sampleRate/2),bf=cx.createBuffer(1,N,cx.sampleRate),d=bf.getChannelData(0),x=new Float32Array(N+F),l=0,i;for(i=0;i<N+F;i++){l=(l+.02*(Math.random()*2-1))/1.02;x[i]=l*3}for(i=0;i<N;i++)d[i]=i<F?x[i]*i/F+x[N+i]*(1-i/F):x[i];
+ var s=cx.createBufferSource(),g=cx.createGain();s.buffer=bf;s.loop=true;g.gain.value=.35;s.connect(g);g.connect(cx.destination);if(cx.resume)cx.resume();s.start();NOI={cx:cx,s:s,t:setTimeout(function(){noiseStop();render()},18e5)};render()};
+var NMS={f:['آوا','آیلین','الناز','باران','بهار','پریا','ترانه','حلما','حنا','دریا','رها','ریحانه','زهرا','زینب','سارا','ستایش','سوگند','فاطمه','کیانا','گلناز','لیلا','مریم','مهسا','نازنین','نگار','نیلوفر','هستی','یاس'],m:['آراد','آرش','آرمان','آریا','امیر','امیرعلی','بردیا','پارسا','پویا','حسام','حسین','رادین','رضا','سام','سینا','عرفان','علی','کیان','ماهان','مانی','محمد','مهدی','مهراد','نیما','هومن','یاسین','یوسف','یونس']};
+function nameCard(){var t=UI.nt||'f',F=Object.keys(S.nm);return C('<details'+(UI.nt?' open':'')+'><summary>💖 نام کودک'+(F.length?' <span class="tag">'+F.length+' نام منتخب</span>':'')+'</summary>'+(F.length?'<p><b>منتخب‌ها:</b></p><div class="row">'+F.map(function(n){return'<button class="chip on" data-a="nmT" data-v="'+esc(n)+'">'+esc(n)+' ×</button>'}).join('')+'</div>':'')+'<div class="row"><button class="chip'+(t=='f'?' on':'')+'" data-a="nmS" data-v="f">دختر</button><button class="chip'+(t=='m'?' on':'')+'" data-a="nmS" data-v="m">پسر</button></div><div class="row">'+NMS[t].filter(function(n){return!S.nm[n]}).map(function(n){return'<button class="chip" data-a="nmT" data-v="'+n+'">'+n+'</button>'}).join('')+'</div><label>نام دیگر<input id="nmx" maxlength="30"></label><button class="btn sec" data-a="nmA">افزودن به منتخب‌ها</button></details>')}
+A.nmS=function(v){UI.nt=v;render()};
+A.nmT=function(n){if(S.nm[n])delete S.nm[n];else S.nm[n]=1;UI.nt=UI.nt||'f';save();render()};
+A.nmA=function(){var n=$('nmx').value.trim().slice(0,30);if(!n)return;S.nm[n]=1;UI.nt=UI.nt||'f';save();render()};
+A.wk=function(v){UI.wk=+v;render()};
+
 /* ===== Render ===== */
-function hdr(){var t=S.ct.t;$('hdr').innerHTML='<h1>🤰 همراه مادر</h1><div class="hb">'+(t?'<a class="ib" href="'+waLink(t)+'" target="_blank" rel="noopener" aria-label="واتس‌اپ '+esc(S.ct.n)+'">💬 '+esc(S.ct.n)+'</a>':'')+'<a class="ib red" href="tel:115" aria-label="تماس با اورژانس ۱۱۵">🚑 ۱۱۵</a></div>'}
-function render(){var T=S.track;
- $('trk').innerHTML=TRK.map(function(t){return'<button class="chip'+(T==t[0]?' on':'')+'" data-a="track" data-v="'+t[0]+'" aria-pressed="'+(T==t[0])+'">'+t[1]+'</button>'}).join('');
- $('nav').innerHTML=TABS.map(function(t){var ic=t[1],lb=t[2];if(t[0]=='log'&&T=='post'){ic='👶';lb='کودک'}return'<button class="'+(S.tab==t[0]?'on':'')+'" data-a="tab" data-v="'+t[0]+'"'+(S.tab==t[0]?' aria-current="page"':'')+'><span aria-hidden="true">'+ic+'</span>'+lb+'</button>'}).join('');
+function hdr(){var t=S.ct.t;$('hdr').innerHTML='<h1>'+(ended()?'🌸':'🤰')+' همراه مادر</h1><div class="hb">'+(t?'<a class="ib" href="'+waLink(t)+'" target="_blank" rel="noopener" aria-label="واتس‌اپ '+esc(S.ct.n)+'">💬 '+esc(S.ct.n)+'</a>':'')+'<a class="ib red" href="tel:115" aria-label="تماس با اورژانس ۱۱۵">🚑 ۱۱۵</a></div>'}
+function render(){var T=S.track,E=ended();if(E&&(S.tab=='shop'||S.tab=='guide'))S.tab='home';if(MIC&&(!micView()||micBlock()))micStop();
+ $('trk').innerHTML=TRK.map(function(t){return'<button class="chip'+(T==t[0]?' on':'')+'" data-a="track" data-v="'+t[0]+'" aria-pressed="'+(T==t[0])+'">'+(t[0]=='preg'&&S.end?'مراقبت از من':t[1])+'</button>'}).join('');
+ $('nav').innerHTML=TABS.filter(function(t){return!E||(t[0]!='shop'&&t[0]!='guide')}).map(function(t){var ic=t[1],lb=t[2];if(t[0]=='log'&&T=='post'){ic='👶';lb='کودک'}return'<button class="'+(S.tab==t[0]?'on':'')+'" data-a="tab" data-v="'+t[0]+'"'+(S.tab==t[0]?' aria-current="page"':'')+'><span aria-hidden="true">'+ic+'</span>'+lb+'</button>'}).join('');
  $('main').innerHTML=S.tab=='log'?track2():S.tab=='guide'?guide():S.tab=='shop'?shop():S.tab=='album'?albumTab():bkBanner()+HOME[T]();
  hdr();fa($('app'));fa($('nav'));tick();showFp()}
 function tick(){var ft=$('ftm');if(ft&&S.tm.f)ft.textContent=fas(fmtSec(fElapsed()));var stt=$('stm');if(stt&&S.tm.s)stt.textContent=fas(fmtSec((Date.now()-S.tm.s.s)/1000));var kt=$('kt');if(kt)kt.textContent=fas(kickStatus());var cs=$('cs');if(cs&&S.ctr.cur)cs.textContent=fas('('+Math.round((Date.now()-S.ctr.cur)/1000)+' ثانیه)')}
-setInterval(function(){tick();if(S.kick.s&&!UI.kUrg&&Date.now()-S.kick.s>=120*6e4&&S.tab=='log'){UI.kUrg=1;render()}},1000);
+setInterval(function(){tick();pfTick();micTick();dueToast();if(S.kick.s&&!UI.kUrg&&Date.now()-S.kick.s>=120*6e4&&S.tab=='log'){UI.kUrg=1;render()}},1000);
 window.appBack=function(){if(S.tab!='home'){S.tab='home';save();render();scrollTo(0,0);return true}return false};
 render();
 </script>
