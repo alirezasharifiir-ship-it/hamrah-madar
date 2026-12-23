@@ -90,6 +90,8 @@ audio{width:100%;margin:4px 0}
 /* ===== Basics ===== */
 var $=function(i){return document.getElementById(i)};
 var MW_DEFAULT='989021187776';
+/* Public key code (MAMAKEY1:...:END) of the default midwife, made in midwife-key.html. Not secret. Empty = each user pastes it. */
+var MW_KEY='';
 var MN=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
 function g2j(gy,gm,gd){var g=[0,31,59,90,120,151,181,212,243,273,304,334],y2=gm>2?gy+1:gy,d=355666+365*gy+Math.floor((y2+3)/4)-Math.floor((y2+99)/100)+Math.floor((y2+399)/400)+gd+g[gm-1],jy=-1595+33*Math.floor(d/12053);d%=12053;jy+=4*Math.floor(d/1461);d%=1461;if(d>365){jy+=Math.floor((d-1)/365);d=(d-1)%365}return[jy,d<186?1+Math.floor(d/31):7+Math.floor((d-186)/30),1+(d<186?d%31:(d-186)%30)]}
 function j2g(jy,jm,jd){jy+=1595;var d=-355668+365*jy+Math.floor(jy/33)*8+Math.floor(((jy%33)+3)/4)+jd+(jm<7?(jm-1)*31:(jm-7)*30+186),gy=400*Math.floor(d/146097);d%=146097;if(d>36524){gy+=100*Math.floor(--d/36524);d%=36524;if(d>=365)d++}gy+=4*Math.floor(d/1461);d%=1461;if(d>365){gy+=Math.floor((d-1)/365);d=(d-1)%365}var gd=d+1,s=[0,31,(gy%4==0&&gy%100!=0)||gy%400==0?29:28,31,30,31,30,31,31,30,31,30,31],gm;for(gm=0;gm<13&&gd>s[gm];gm++)gd-=s[gm];return[gy,gm,gd]}
@@ -175,7 +177,7 @@ function clean(o){
  var c=o.ctr||{};r.ctr={cur:n(c.cur),list:arr(c.list,function(e){return e&&n(e.s)?{s:n(e.s),d:n(e.d)}:null},80)};
  r.epds=arr(o.epds,function(e){return e&&n(e.t)?{t:n(e.t),s:Math.min(30,n(e.s)),q10:Math.min(3,n(e.q10))}:null},20);
  if(o.prof&&typeof o.prof=='object'){var Q=o.prof;r.prof={g:n(Q.g),p:n(Q.p),a:n(Q.a),age:n(Q.age),h:n(Q.h),w0:n(Q.w0),r:{}};RK.forEach(function(x){if(Q.r&&Q.r[x[0]])r.prof.r[x[0]]=1})}
- var ct=o.ct||{};r.ct={n:str(ct.n,60)||'ماما',t:ct.t==null?MW_DEFAULT:waNum(ct.t),a:str(ct.a,200),nx:J(ct.nx)};
+ var ct=o.ct||{};r.ct={n:str(ct.n,60)||'ماما',t:ct.t==null?MW_DEFAULT:waNum(ct.t),a:str(ct.a,200),nx:J(ct.nx),k:keyCode(ct.k)};
  r.birth=o.birth?{ty:Math.min(2,n(o.birth.ty)),w:n(o.birth.w),ga:n(o.birth.ga)}:null;
  var b=o.bl||{};r.bl={f:arr(b.f,function(e){return{t:n(e.t),k:Math.min(4,n(e.k)),q:n(e.q),m:n(e.m)}},3000),s:arr(b.s,function(e){return{t:n(e.t),a:tm(e.a),b:tm(e.b),d:n(e.d)}},3000),p:arr(b.p,function(e){return{t:n(e.t),k:Math.min(7,n(e.k)),q:Math.min(2,n(e.q))}},3000),u:arr(b.u,function(e){return{t:n(e.t),k:Math.min(3,n(e.k))}},3000),tp:arr(b.tp,function(e){return{t:n(e.t),c:Math.min(45,n(e.c)),w:Math.min(3,n(e.w))}},500),md:arr(b.md,function(e){return{t:n(e.t),n:str(e.n,60)}},500)};
  r.album=arr(o.album,function(e){return e&&{t:str(e.t,80),n:str(e.n,300),d:str(e.d,40),img:du.test(e.img||'')?e.img:'',au:du.test(e.au||'')?e.au:''}},200);
@@ -261,8 +263,10 @@ function epdsCard(){var L=S.epds[S.epds.length-1];
 
 /* ===== Contacts and sharing ===== */
 function ctCard(){var c=S.ct,t=c.t,nx=c.nx,dd=nx?diff(jNow(),nx):null;
- return C('<h3>📞 تماس‌ها</h3><div class="row"><a class="btn red" href="tel:115">اورژانس ۱۱۵</a>'+(t?'<a class="btn wa" href="'+waLink(t)+'" target="_blank" rel="noopener">واتس‌اپ '+esc(c.n)+'</a><a class="btn sec" href="tel:+'+t+'">تماس</a>':'')+'</div>'+(t?'<p class="sm">شماره‌ی '+esc(c.n)+': <span class="ltr">'+fmtPh(t)+'</span></p>':'')+(nx?'<div class="note'+(dd<0?' warn':'')+'">نوبت بعدی: <b>'+fj(nx)+'</b> '+(dd>0?'('+dd+' روز دیگر)':dd==0?'(امروز)':'(گذشته؛ نوبت جدید را ثبت کنید)')+'</div>':'')+(c.a?'<p class="sm">آدرس: '+esc(c.a)+'</p>':'')+'<p class="sm">واتس‌اپ برای پرسش‌های غیرفوری است؛ در علائم خطر با ۱۱۵ تماس بگیرید.</p><details><summary>ویرایش ماما، مرکز و نوبت بعدی</summary><label>نام ماما یا مرکز<input id="cn" value="'+esc(c.n)+'"></label><label>شماره‌ی واتس‌اپ یا تلفن<input id="ct" dir="ltr" inputmode="tel" value="'+esc(t?'+'+t:'')+'"></label><label>آدرس بیمارستان یا زایشگاه<input id="ca" value="'+esc(c.a)+'"></label><label>تاریخ نوبت بعدی</label>'+dp('nx',0,1,nx)+'<div class="row"><button class="btn" data-a="setCt">ذخیره</button>'+(nx?'<button class="btn sec" data-a="clrNx">حذف نوبت</button>':'')+'</div></details>')}
-function shareMwCard(){var T=S.track;return C('<h3>👩‍⚕️ ارسال اطلاعات برای ماما</h3><p class="sm">یک خلاصه و یک کد ساخته می‌شود که ماما در «نسخه‌ی ماما» وارد می‌کند. فقط مواردی که تیک بزنید فرستاده می‌شود.</p><div class="g"><label>نام شما<input id="sn" value="'+esc(S.me.n)+'" autocomplete="name"></label><label>شماره‌ی شما <small>برای تماس ماما</small><input id="sp" dir="ltr" inputmode="tel" value="'+esc(S.me.ph)+'"></label></div>'+chk('shr','pf',S.shr.pf,'پرونده و عوامل خطر')+chk('shr','lg',S.shr.lg,T=='post'?'ثبت‌های رشد کودک':'ثبت‌های وزن، فشار خون و قند')+(T=='preg'?chk('shr','kk',S.shr.kk,'شمارش حرکات جنین'):'')+chk('shr','ep',S.shr.ep,'نتیجه‌ی پرسشنامه‌ی حال روحی')+'<div class="row"><button class="btn wa" data-a="sendWa"'+(S.ct.t?'':' disabled')+'>ارسال در واتس‌اپ برای ماما</button><button class="btn sec" data-a="sendShare">برنامه‌ی دیگر</button><button class="btn sec" data-a="sendCopy">کپی</button></div><p class="sm">پیام از واتس‌اپ خود شما فرستاده می‌شود و روی گوشی ماما ذخیره می‌شود. علائم خطر ثبت‌شده در ۷۲ ساعت اخیر هم همراه آن می‌رود.</p>')}
+ return C('<h3>📞 تماس‌ها</h3><div class="row"><a class="btn red" href="tel:115">اورژانس ۱۱۵</a>'+(t?'<a class="btn wa" href="'+waLink(t)+'" target="_blank" rel="noopener">واتس‌اپ '+esc(c.n)+'</a><a class="btn sec" href="tel:+'+t+'">تماس</a>':'')+'</div>'+(t?'<p class="sm">شماره‌ی '+esc(c.n)+': <span class="ltr">'+fmtPh(t)+'</span></p>':'')+(nx?'<div class="note'+(dd<0?' warn':'')+'">نوبت بعدی: <b>'+fj(nx)+'</b> '+(dd>0?'('+dd+' روز دیگر)':dd==0?'(امروز)':'(گذشته؛ نوبت جدید را ثبت کنید)')+'</div>':'')+(c.a?'<p class="sm">آدرس: '+esc(c.a)+'</p>':'')+'<p class="sm">واتس‌اپ برای پرسش‌های غیرفوری است؛ در علائم خطر با ۱۱۵ تماس بگیرید.</p><details><summary>ویرایش ماما، مرکز و نوبت بعدی</summary><label>نام ماما یا مرکز<input id="cn" value="'+esc(c.n)+'"></label><label>شماره‌ی واتس‌اپ یا تلفن<input id="ct" dir="ltr" inputmode="tel" value="'+esc(t?'+'+t:'')+'"></label><label>آدرس بیمارستان یا زایشگاه<input id="ca" value="'+esc(c.a)+'"></label><label>کلید رمزنگاری ماما <small>از ماما بگیرید؛ اختیاری</small><textarea id="ck" dir="ltr" placeholder="MAMAKEY1:...">'+esc(mwKey())+'</textarea></label><label>تاریخ نوبت بعدی</label>'+dp('nx',0,1,nx)+'<div class="row"><button class="btn" data-a="setCt">ذخیره</button>'+(nx?'<button class="btn sec" data-a="clrNx">حذف نوبت</button>':'')+'</div></details>')}
+function encNote(){return mwKey()?'<div class="note ok">🔒 این اطلاعات رمزنگاری می‌شود و فقط ماما با کلید خودش می‌تواند آن را بخواند.<br>کد تأیید: <b class="ltr" id="kfp">…</b><br><span class="sm">یک بار تلفنی از ماما بپرسید که همین کد را می‌بیند.</span></div>':'<div class="note warn">🔓 کلید ماما ثبت نشده است؛ هر کسی این پیام را ببیند می‌تواند اطلاعات شما را بخواند. کلید را از ماما بگیرید و در «ویرایش ماما، مرکز و نوبت بعدی» وارد کنید.</div>'}
+function showFp(){var k=mwKey();if($('kfp')&&k&&canEnc())keyFp(k).then(function(f){var e=$('kfp');if(e)e.textContent=fas(f)})}
+function shareMwCard(){var T=S.track;return C('<h3>👩‍⚕️ ارسال اطلاعات برای ماما</h3><p class="sm">یک خلاصه و یک کد ساخته می‌شود که ماما در «نسخه‌ی ماما» وارد می‌کند. فقط مواردی که تیک بزنید فرستاده می‌شود.</p><div class="g"><label>نام شما<input id="sn" value="'+esc(S.me.n)+'" autocomplete="name"></label><label>شماره‌ی شما <small>برای تماس ماما</small><input id="sp" dir="ltr" inputmode="tel" value="'+esc(S.me.ph)+'"></label></div>'+chk('shr','pf',S.shr.pf,'پرونده و عوامل خطر')+chk('shr','lg',S.shr.lg,T=='post'?'ثبت‌های رشد کودک':'ثبت‌های وزن، فشار خون و قند')+(T=='preg'?chk('shr','kk',S.shr.kk,'شمارش حرکات جنین'):'')+chk('shr','ep',S.shr.ep,'نتیجه‌ی پرسشنامه‌ی حال روحی')+''+encNote()+'<div class="row"><button class="btn wa" data-a="sendWa"'+(S.ct.t?'':' disabled')+'>ارسال در واتس‌اپ برای ماما</button><button class="btn sec" data-a="sendShare">برنامه‌ی دیگر</button><button class="btn sec" data-a="sendCopy">کپی</button></div><p class="sm">پیام از واتس‌اپ خود شما فرستاده می‌شود و روی گوشی ماما ذخیره می‌شود. علائم خطر ثبت‌شده در ۷۲ ساعت اخیر هم همراه آن می‌رود.</p>')}
 function readMe(){if($('sn')){S.me.n=$('sn').value.trim().slice(0,60);S.me.ph=$('sp').value.trim().slice(0,20);save()}}
 function payload(){var m=function(t){return Math.round(t/6e4)},sh=S.shr,T=S.track,o={a:'mama',v:2,id:S.id,t:m(Date.now()),n:S.me.n,ph:waNum(S.me.ph),tr:T},idx=function(p,L){return L.map(function(_,i){return S.done[p+i]?i:-1}).filter(function(i){return i>=0})};
  if(S.lmp){o.lmp=S.lmp;o.us=S.usg;o.dn=idx('pv',PV);o.ex=idx('ex',EX)}
@@ -275,6 +279,28 @@ function payload(){var m=function(t){return Math.round(t/6e4)},sh=S.shr,T=S.trac
  if(T=='post'){if(S.baby)o.bd=S.baby;if(S.birth)o.bi=S.birth;o.pp=idx('pp',PPV);o.cv=idx('cv',CV);o.bx=S.sex;o.bs=[0,1,2].map(function(i){var d=dkey(Date.now()-i*864e5);return[i,dayOf('f',d).length,dayOf('u',d).length,dayOf('p',d).length,sum(dayOf('s',d),'d')]});o.tp=S.bl.tp.slice(-10).map(function(e){return[m(e.t),e.c]});o.mf=msFlags()}
  return o}
 function encodeCode(o){var b=new TextEncoder().encode(JSON.stringify(o)),s='';for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return'MAMA2:'+btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')+':END'}
+/* ----- Midwife encryption: ephemeral ECDH P-256 + HKDF-SHA256 + AES-256-GCM. Same format in midwife-key.html -----
+   MAMA3 bytes: key id (4) | ephemeral public key (65) | iv (12) | ciphertext. Key id = first 4 bytes of SHA-256(midwife public key). */
+function b64u(b){for(var s='',i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function unb64u(t){var s=atob(t.replace(/-/g,'+').replace(/_/g,'/')),b=new Uint8Array(s.length);for(var i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b}
+function keyCode(t){var m=String(t||'').replace(/\s+/g,'').match(/MAMAKEY1:([\w-]{87}):END/);return m&&unb64u(m[1])[0]==4?m[0]:''}
+function mwKey(){return S.ct.k||(S.ct.t==MW_DEFAULT?keyCode(MW_KEY):'')}
+function keyRaw(k){return unb64u(k.split(':')[1])}
+function canEnc(){return!!(window.crypto&&crypto.subtle)}
+function impKey(k){return crypto.subtle.importKey('raw',keyRaw(k),{name:'ECDH',namedCurve:'P-256'},false,[])}
+function keyFp(k){return crypto.subtle.digest('SHA-256',keyRaw(k)).then(function(h){var b=new Uint8Array(h),n=0;for(var i=0;i<5;i++)n=n*256+b[i];return String(n%1e12).padStart(12,'0').replace(/(\d{4})(?=\d)/g,'$1-')})}
+async function encryptCode(o,k){
+ var c=crypto.subtle,raw=keyRaw(k),pub=await impKey(k),eph=await c.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveBits']);
+ var ep=new Uint8Array(await c.exportKey('raw',eph.publicKey)),id=new Uint8Array(await c.digest('SHA-256',raw)).slice(0,4),iv=crypto.getRandomValues(new Uint8Array(12));
+ var hk=await c.importKey('raw',await c.deriveBits({name:'ECDH',public:pub},eph.privateKey,256),'HKDF',false,['deriveKey']);
+ var salt=new Uint8Array(130);salt.set(ep);salt.set(raw,65);
+ var ak=await c.deriveKey({name:'HKDF',hash:'SHA-256',salt:salt,info:new TextEncoder().encode('MAMA3')},hk,{name:'AES-GCM',length:256},false,['encrypt']);
+ var ct=new Uint8Array(await c.encrypt({name:'AES-GCM',iv:iv,additionalData:id},ak,new TextEncoder().encode(JSON.stringify(o))));
+ var out=new Uint8Array(81+ct.length);out.set(id);out.set(ep,4);out.set(iv,69);out.set(ct,81);return'MAMA3:'+b64u(out)+':END'}
+/* With a midwife key, everything medical goes inside the encrypted code. Encryption failure never falls back to plain text. */
+async function secureText(){var k=mwKey();if(!k)return shareText();if(!canEnc())throw 0;
+ return'اطلاعات رمزنگاری‌شده از اپ «همراه مادر»'+(S.sx&&S.sx.l.length&&Date.now()-S.sx.t<72*36e5?'\n⚠️ فوری: لطفاً زودتر باز کنید.':'')+'\n\nکد برای ماما (تغییر ندهید):\n'+await encryptCode(payload(),k)}
+function withText(f){readMe();secureText().then(f,function(){toast('رمزنگاری انجام نشد و چیزی فرستاده نشد. کلید ماما را بررسی کنید یا مرورگر را به‌روز کنید.',1)})}
 function shareText(){var L=['اطلاعات از اپ «همراه مادر»'],n;if(S.me.n)L.push('نام: '+S.me.n);
  if(S.track=='preg'&&S.lmp){n=gaDays();L.push('سن بارداری: هفته‌ی '+Math.floor(n/7)+' و '+n%7+' روز')}
  if(S.track=='post'&&S.baby)L.push('سن نوزاد: '+babyAge(babyDays()),'۲۴ ساعت گذشته: '+last24('f').length+' بار شیر • '+last24('u').length+' پوشک خیس');
@@ -619,7 +645,9 @@ A.setBaby=function(){var j=gd('bd'),n=diff(j,jNow());if(n<0){toast('تاریخ �
 A.setCyc=function(){var j=gd('cy'),l=num($('len').value);if(diff(j,jNow())<0){toast('تاریخ نمی‌تواند در آینده باشد.',1);return}if(!(l>=21&&l<=45)){toast('طول چرخه باید بین ۲۱ تا ۴۵ روز باشد.',1);return}S.cyc=j;S.len=Math.round(l);UI.edCyc=0;save();render()};
 A.setProf=function(){var v=function(i){var x=num($(i).value);return isNaN(x)?0:x},r={},P;RK.forEach(function(x){if($('pr_'+x[0]).checked)r[x[0]]=1});P={g:v('pg'),p:v('pp'),a:v('pa2'),age:v('pag'),h:v('ph2'),w0:v('pw0'),r:r};
  if(P.age&&(P.age<10||P.age>60)||P.h&&(P.h<120||P.h>210)||P.w0&&(P.w0<30||P.w0>250)){toast('سن، قد یا وزن نامعتبر است.',1);return}S.prof=P;save();render();toast('ذخیره شد')};
-A.setCt=function(){var t=$('ct').value.trim();if(t&&!waNum(t)){toast('شماره نامعتبر است.',1);return}S.ct={n:$('cn').value.trim().slice(0,60)||'ماما',t:waNum(t),a:$('ca').value.trim().slice(0,200),nx:gd('nx')};save();render();toast('ذخیره شد')};
+A.setCt=function(){var t=$('ct').value.trim();if(t&&!waNum(t)){toast('شماره نامعتبر است.',1);return}var kt=$('ck').value.trim(),k=keyCode(kt),drop=k&&k==mwKey()&&waNum(t)!=S.ct.t;if(kt&&!k){toast('کلید ماما نامعتبر است. متن کامل را از MAMAKEY1 تا END بچسبانید.',1);return}if(drop)k='';
+ var ct={n:$('cn').value.trim().slice(0,60)||'ماما',t:waNum(t),a:$('ca').value.trim().slice(0,200),nx:gd('nx'),k:k==keyCode(MW_KEY)&&waNum(t)==MW_DEFAULT?'':k},fin=function(){S.ct=ct;save();render();toast(drop?'شماره عوض شد و کلید قبلی حذف شد. کلید ماما را دوباره وارد کنید.':'ذخیره شد',drop)};
+ if(!k)fin();else if(!canEnc())toast('این مرورگر رمزنگاری را پشتیبانی نمی‌کند.',1);else impKey(k).then(fin,function(){toast('کلید ماما نامعتبر است.',1)})};
 A.clrNx=function(){S.ct.nx=null;save();render()};
 A.setBirth=function(){var w=num($('bw').value),ga=num($('bga').value);if(!isNaN(w)&&(w<300||w>6500)){toast('وزن تولد را به گرم وارد کنید (مثلاً ۳۲۰۰).',1);return}if(!isNaN(ga)&&(ga<22||ga>44)){toast('هفته‌ی بارداری نامعتبر است.',1);return}S.birth={ty:+$('bty').value,w:isNaN(w)?0:w,ga:isNaN(ga)?0:ga};save();render();toast('ذخیره شد')};
 A.epds=function(){var s=0,q10=0;ED.forEach(function(q,i){var v=+$('e'+i).value;s+=v;if(i==9)q10=v});S.epds.push({t:Date.now(),s:s,q10:q10});S.epds=S.epds.slice(-20);save();
@@ -646,9 +674,9 @@ A.showR=function(){var D=rptData(),b=babyDays(),G=S.logs.post[S.logs.post.length
  var TPs=S.bl.tp.filter(function(e){return Date.now()-e.t<7*864e5});if(TPs.length)h+='<p><b>دمای ثبت‌شده:</b> '+TPs.map(function(e){return fdt(e.t)+': '+e.c+'°'}).join('، ')+'</p>';$('rp').innerHTML=h+'<p class="sm">این گزارش بر پایه‌ی ثبت‌های والدین است و تشخیص پزشکی نیست.</p>';$('rb2').style.display='flex';fa($('rp'))};
 A.printR=function(){if(window.Android&&Android.print){Android.print();return}try{window.print()}catch(e){toast('چاپ در این نما ممکن نشد؛ متن را کپی کنید.',1)}};
 A.copyR=function(){var t=$('rp').innerText;if(!nshare(t))copy(t).then(function(ok){toast(ok?'متن کپی شد':'کپی ممکن نشد',!ok)})};
-A.sendWa=function(){readMe();var t=shareText(),u=waLink(S.ct.t,t);if(u.length>6000)copy(t).then(function(){toast('متن طولانی است و کپی شد؛ در گفت‌وگوی ماما بچسبانید.');openUrl(waLink(S.ct.t))});else openUrl(u)};
-A.sendShare=function(){readMe();var t=shareText();if(!nshare(t))copy(t).then(function(ok){toast(ok?'متن کپی شد؛ برای ماما بفرستید.':'کپی ممکن نشد',!ok)})};
-A.sendCopy=function(){readMe();copy(shareText()).then(function(ok){toast(ok?'متن کپی شد؛ برای ماما بفرستید.':'کپی ممکن نشد',!ok)})};
+A.sendWa=function(){withText(function(t){var u=waLink(S.ct.t,t);if(u.length>6000)copy(t).then(function(){toast('متن طولانی است و کپی شد؛ در گفت‌وگوی ماما بچسبانید.');openUrl(waLink(S.ct.t))});else openUrl(u)})};
+A.sendShare=function(){withText(function(t){if(!nshare(t))copy(t).then(function(ok){toast(ok?'متن کپی شد؛ برای ماما بفرستید.':'کپی ممکن نشد',!ok)})})};
+A.sendCopy=function(){withText(function(t){copy(t).then(function(ok){toast(ok?'متن کپی شد؛ برای ماما بفرستید.':'کپی ممکن نشد',!ok)})})};
 A.shrPartner=function(){var t=partnerTxt();if(!nshare(t))copy(t).then(function(ok){toast(ok?'متن کپی شد':'کپی ممکن نشد',!ok)})};
 A.goBk=function(){UI.bkOpen=1;render();var b=$('bk');if(b)b.scrollIntoView({behavior:'smooth'})};
 A.bkSave=function(){var r=download('mama-backup-'+dkey(Date.now())+'.json',bkJs(),function(){S.bk=Date.now();save();UI.bkOpen=1;render()});if(r===true)toast('فایل پشتیبان ذخیره شد');else if(!r)toast('ذخیره‌ی فایل ممکن نشد؛ از «کپی متن پشتیبان» استفاده کنید.',1)};
@@ -715,7 +743,7 @@ function render(){var T=S.track;
  $('trk').innerHTML=TRK.map(function(t){return'<button class="chip'+(T==t[0]?' on':'')+'" data-a="track" data-v="'+t[0]+'" aria-pressed="'+(T==t[0])+'">'+t[1]+'</button>'}).join('');
  $('nav').innerHTML=TABS.map(function(t){var ic=t[1],lb=t[2];if(t[0]=='log'&&T=='post'){ic='👶';lb='کودک'}return'<button class="'+(S.tab==t[0]?'on':'')+'" data-a="tab" data-v="'+t[0]+'"'+(S.tab==t[0]?' aria-current="page"':'')+'><span aria-hidden="true">'+ic+'</span>'+lb+'</button>'}).join('');
  $('main').innerHTML=S.tab=='log'?track2():S.tab=='guide'?guide():S.tab=='shop'?shop():S.tab=='album'?albumTab():bkBanner()+HOME[T]();
- hdr();fa($('app'));fa($('nav'));tick()}
+ hdr();fa($('app'));fa($('nav'));tick();showFp()}
 function tick(){var ft=$('ftm');if(ft&&S.tm.f)ft.textContent=fas(fmtSec(fElapsed()));var stt=$('stm');if(stt&&S.tm.s)stt.textContent=fas(fmtSec((Date.now()-S.tm.s.s)/1000));var kt=$('kt');if(kt)kt.textContent=fas(kickStatus());var cs=$('cs');if(cs&&S.ctr.cur)cs.textContent=fas('('+Math.round((Date.now()-S.ctr.cur)/1000)+' ثانیه)')}
 setInterval(function(){tick();if(S.kick.s&&!UI.kUrg&&Date.now()-S.kick.s>=120*6e4&&S.tab=='log'){UI.kUrg=1;render()}},1000);
 window.appBack=function(){if(S.tab!='home'){S.tab='home';save();render();scrollTo(0,0);return true}return false};
