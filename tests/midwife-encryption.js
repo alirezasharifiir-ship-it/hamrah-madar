@@ -1,56 +1,72 @@
-// End-to-end check of the encrypted hand-over. Needs Playwright: node tests/midwife-encryption.js
+// End-to-end check of the encrypted hand-over between the two apps. Needs Playwright: node tests/midwife-encryption.js
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),assert=require('assert');
 const APP=path.join(__dirname,'../app');
 (async()=>{
  const srv=http.createServer((q,r)=>{const f=path.join(APP,path.basename(q.url));if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.setHeader('content-type','text/html; charset=utf-8');r.end(fs.readFileSync(f))}).listen(0,'127.0.0.1');
  await new Promise(r=>srv.once('listening',r));const base=`http://127.0.0.1:${srv.address().port}/`;
  const br=await chromium.launch(),errs=[];
- const page=async f=>{const c=await br.newContext({viewport:{width:390,height:844},acceptDownloads:true,permissions:['clipboard-read','clipboard-write']});await c.route(u=>!u.href.startsWith(base),r=>r.abort());const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());await p.goto(base+f);return p};
- const msg=(p,t)=>p.waitForFunction(t=>document.getElementById('msg').textContent.includes(t),t);
- const newKey=async p=>{await p.fill('#p1','correct horse 1');await p.fill('#p2','correct horse 1');const d=p.waitForEvent('download');await p.click('#bNew');const f=await (await d).path();await msg(p,'کلید ساخته شد');return f};
- const open=async(p,t,m)=>{await p.fill('#inp',t);await p.click('#bOpen');await msg(p,m)};
+ const page=async f=>{const c=await br.newContext({viewport:{width:390,height:844},acceptDownloads:true,permissions:['clipboard-read','clipboard-write']});c.setDefaultTimeout(10000);await c.route(u=>!u.href.startsWith(base),r=>r.abort());const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());await p.goto(base+f);return p};
+ const clip=async(p,sel,has)=>{await p.evaluate(()=>navigator.clipboard.writeText(''));await p.click(sel);await p.waitForFunction(async h=>(await navigator.clipboard.readText()).includes(h),has);return p.evaluate(()=>navigator.clipboard.readText())};
+ const setup=async(p,pin)=>{await p.fill('#p1',pin);await p.fill('#p2',pin);await p.click('[data-a=setup]');await p.waitForFunction(()=>D&&D.ks&&D.ks.length==1)};
+ const unlock=async(p,pin)=>{await p.fill('#p1',pin);await p.click('[data-a=unlock]');await p.waitForFunction(()=>D&&D.ks&&D.ks.length)};
+ const nav=(p,v)=>p.click(`#nav [data-v=${v}]`);
+ const open=async(p,t,want)=>{await nav(p,'imp');await p.fill('#code',t);await p.click('[data-a=check]');await p.waitForFunction(w=>$('main').innerText.includes(w),want)};
+ const backup=async p=>{await nav(p,'set');const d=p.waitForEvent('download');await p.click('[data-a=bkSave]');return (await d).path()};
+ const restore=async(p,f,pin)=>{await nav(p,'set');await p.setInputFiles('[data-c=bkFile]',f);await p.waitForFunction(()=>BKF);await p.fill('#bp',pin);await p.click('[data-a=bkRestore]');await p.waitForFunction(()=>VIEW=='list'&&!BKF)};
+ const has='مریم آزمایشی';
  try{
-  const mw=await page('midwife-key.html'),bk=await newKey(mw),pub=await mw.inputValue('#pub'),fp=await mw.innerText('#fp');
-  assert(!/"d"/.test(fs.readFileSync(bk,'utf8')));
+  const mw=await page('midwife.html');await setup(mw,'123456');await nav(mw,'imp');
+  const inv=await clip(mw,'[data-a=invCopy]',':END');await nav(mw,'set');
+  await mw.waitForFunction(()=>$('kfp').textContent.length==14);const fp=await mw.innerText('#kfp');
+  const priv=await mw.evaluate(()=>D.ks[0].d);
+  assert(!(await mw.evaluate(()=>JSON.stringify(localStorage))).includes(priv),'private key sealed at rest');
+  assert(!inv.includes(priv));
 
   const mo=await page('mother.html');
-  await mo.evaluate(()=>{S.track='preg';S.lmp=addD(jNow(),-120);S.me={n:'مریم آزمایشی',ph:'09120000000'};S.logs.preg=[{t:Date.now(),v:[70,151,97,null],gt:0}];S.sx={t:Date.now(),l:['m0']};save();render()});
-  const copyMsg=async()=>{await mo.evaluate(()=>navigator.clipboard.writeText(''));await mo.click('[data-a=sendCopy]');await mo.waitForFunction(async()=>(await navigator.clipboard.readText()).includes(':END'));return mo.evaluate(()=>navigator.clipboard.readText())};
-  assert((await copyMsg()).includes('MAMA2:'),'no key: old format still works');
+  await mo.evaluate(n=>{S.track='preg';S.lmp=addD(jNow(),-120);S.me={n:n,ph:'09120000000'};S.logs.preg=[{t:Date.now(),v:[70,151,97,null],gt:0}];S.sx={t:Date.now(),l:['m0']};save();render()},has);
+  const send=()=>clip(mo,'[data-a=sendCopy]',':END');
+  const plain=await send();assert(plain.includes('MAMA2:'),'no key: old format still works');await open(mw,plain,has);
 
   const setKey=async(k,ph)=>{await mo.evaluate(([k,ph])=>{$('ck').value=k;if(ph)$('ct').value=ph;A.setCt()},[k,ph]);await mo.waitForTimeout(300)};
-  await setKey('MAMAKEY1:bad:END');assert.equal(await mo.evaluate(()=>S.ct.k||''),'','malformed key rejected');
-  await setKey('MAMAKEY1:'+'B'.repeat(87)+':END');assert.equal(await mo.evaluate(()=>S.ct.k||''),'','off-curve key rejected');
-  await setKey('سلام، کلید من:\n'+pub);
-  await mo.waitForFunction(f=>$('kfp')&&$('kfp').textContent==f,fp);
-  await mo.reload();assert.equal(await mo.evaluate(()=>S.ct.k),pub,'key survives reload');
+  const cur=()=>mo.evaluate(()=>mwKey());
+  await setKey('MAMAKEY1:bad:END');assert.equal(await cur(),'','malformed key rejected');
+  await setKey('MAMAKEY1:'+'B'.repeat(87)+':END');assert.equal(await cur(),'','off-curve key rejected');
+  // The whole invitation is pasted, exactly as the midwife copied it.
+  await setKey(inv);await mo.waitForFunction(f=>$('kfp')&&$('kfp').textContent==f,fp);
+  await mo.reload();assert.equal(await cur(),await mw.evaluate(()=>pubCode()),'key survives reload');
 
-  const m1=await copyMsg(),m2=await copyMsg();
-  assert(m1.includes('MAMA3:')&&!m1.includes('MAMA2:'));assert.notEqual(m1,m2);
-  for(const w of ['مریم','۱۵۱','فشار','هفته'])assert(!m1.includes(w),'leaks '+w);
-  assert(m1.includes('فوری'));
-  const want=await mo.evaluate(()=>payload());
-  await open(mw,m1,'پیام باز شد');
-  const code=await mw.inputValue('#code'),got=JSON.parse(Buffer.from(code.slice(6,-4),'base64url'));
-  want.t=got.t;assert.deepEqual(got,JSON.parse(JSON.stringify(want)));assert(await mw.isVisible('#urg'));
+  const m1=await send(),m2=await send();assert(m1.includes('MAMA3:')&&!m1.includes('MAMA2:'));assert.notEqual(m1,m2);
+  for(const w of ['مریم','۱۵۱','فشار','هفته'])assert(!m1.includes(w),'leaks '+w);assert(m1.includes('فوری'));
+  await open(mw,m1,has);assert((await mw.innerText('#main')).includes('علائم خطر'));
+  if(process.env.SHOTS)await mw.screenshot({path:process.env.SHOTS+'/mw1.png',fullPage:true});
+  await mw.click('[data-a=savePend]');await mw.waitForFunction(()=>VIEW=='pt');
+  assert.equal(await mw.evaluate(()=>D.pts[CUR].lg[0][2]),151);
 
-  const i=m1.indexOf(':END')-10;await open(mw,m1.slice(0,i)+(m1[i]=='A'?'B':'A')+m1.slice(i+1),'دست‌کاری');
-  assert(!await mw.isVisible('#out'));
-  await open(mw,'MAMA2:abc:END','رمز ندارد');
+  const i=m1.indexOf(':END')-10;await open(mw,m1.slice(0,i)+(m1[i]=='A'?'B':'A')+m1.slice(i+1),'دست‌کاری');assert.equal(await mw.evaluate(()=>PEND),null);
+  await open(mw,'MAMA3:abc:END','دست‌کاری');await open(mw,'سلام','کدی پیدا نشد');
 
-  const other=await page('midwife-key.html');await newKey(other);await open(other,m1,'کلید دیگری');
-  await other.click('summary');await other.setInputFiles('#file',bk);
-  await other.fill('#p3','wrong password');await other.click('#bRes');await msg(other,'درست نیست');
-  await other.fill('#p3','correct horse 1');await other.click('#bRes');await msg(other,'بازیابی شد');
-  await open(other,m1,'پیام باز شد');
-  await other.reload();await other.waitForSelector('#secOpen',{state:'visible'});await open(other,m2,'پیام باز شد');
+  // Lock, unlock, PIN change: same key.
+  await mw.click('[data-a=lock]');await unlock(mw,'123456');await nav(mw,'set');
+  await mw.fill('#o1','123456');await mw.fill('#n1','654321');await mw.fill('#n2','654321');await mw.click('[data-a=chPin]');await mw.waitForFunction(()=>$('toast').textContent=='رمز تغییر کرد');
+  await mw.reload();await unlock(mw,'654321');await open(mw,m2,has);
+  if(process.env.SHOTS){await nav(mw,'set');await mw.waitForTimeout(3500);await mw.screenshot({path:process.env.SHOTS+'/mw2.png',fullPage:true})}
+  const bk=await backup(mw);
 
-  const opened=await mo.evaluate(async()=>{let u;const o=openUrl;openUrl=x=>{u=x};A.sendWa();await new Promise(r=>setTimeout(r,500));openUrl=o;return u});
-  assert(decodeURIComponent(opened).includes('MAMA3:'));
-  // Failure must send nothing.
-  assert.equal(await mo.evaluate(async()=>{let u='none';const o=openUrl,e=encryptCode;openUrl=x=>{u=x};encryptCode=()=>Promise.reject(1);A.sendWa();await new Promise(r=>setTimeout(r,300));openUrl=o;encryptCode=e;return u}),'none');
-  if(process.env.SHOTS){await mo.locator('[data-a=sendWa]').scrollIntoViewIfNeeded();await mo.screenshot({path:process.env.SHOTS+'/mo.png'});await mw.screenshot({path:process.env.SHOTS+'/mw.png',fullPage:true})}
-  await setKey(pub,'09121111111');assert.equal(await mo.evaluate(()=>mwKey()),'','changing number drops old key');
+  // Second device: other key fails, then restoring the backup opens it and keeps the device's own key too.
+  const b2=await page('midwife.html');await setup(b2,'222222');await open(b2,m1,'کلید دیگری');
+  const own=await b2.evaluate(()=>D.ks[0].x);await restore(b2,bk,'654321');
+  assert.equal(await b2.evaluate(()=>pubCode()),await mw.evaluate(()=>pubCode()));assert(await b2.evaluate(x=>D.ks.some(k=>k.x==x),own));await open(b2,m1,has);
+
+  // Data saved by version 1.1 (no key) gets one on unlock; restoring a 1.1 backup keeps the current key.
+  await b2.evaluate(async()=>{const o=JSON.parse(JSON.stringify(D));delete o.ks;const b=await sealWith(KEY,SALT,o);window.OLD=JSON.stringify(b)});
+  const oldf=path.join(require('os').tmpdir(),'mama-old-'+process.pid+'.json');fs.writeFileSync(oldf,await b2.evaluate(()=>OLD));
+  const keep=await b2.evaluate(()=>pubCode());await restore(b2,oldf,'654321');fs.unlinkSync(oldf);assert.equal(await b2.evaluate(()=>pubCode()),keep);
+  await b2.evaluate(()=>localStorage.setItem(LS_ENC,OLD));await b2.reload();await unlock(b2,'654321');
+
+  const cap=js=>mo.evaluate(js);
+  assert(decodeURIComponent(await cap(async()=>{let u;const o=openUrl;openUrl=x=>{u=x};A.sendWa();await new Promise(r=>setTimeout(r,500));openUrl=o;return u})).includes('MAMA3:'));
+  assert.equal(await cap(async()=>{let u='none';const o=openUrl,e=encryptCode;openUrl=x=>{u=x};encryptCode=()=>Promise.reject(1);A.sendWa();await new Promise(r=>setTimeout(r,300));openUrl=o;encryptCode=e;return u}),'none','failure sends nothing');
+  await setKey(inv,'09121111111');assert.equal(await cur(),'','changing number drops old key');
   assert.deepEqual(errs,[]);console.log('all checks passed')
  }finally{await br.close();srv.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

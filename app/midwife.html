@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6f5e">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>همراه ماما | نسخه‌ی ماما</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f8f6;--card:#fff;--tx:#1f2d29;--mu:#5c6b66;--ac:#2f6f5e;--ac2:#e2f0eb;--bd:#d6e4de;--btn:#2f6f5e;--red:#b71c1c;--redbtn:#b71c1c;--redbg:#fdecea;--amb:#6e4300;--ambbg:#fff1d6;--ok:#1f6b45;--okbg:#e3f3ea;--wa:#16794a;--focus:#1a5fb4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a17;--card:#1b2622;--tx:#e6f0ec;--mu:#9fb3ab;--ac:#7fcfb5;--ac2:#22352e;--bd:#2c3d36;--btn:#2f6f5e;--red:#ff8a80;--redbg:#3b1a1a;--amb:#ffcc80;--ambbg:#3a2a12;--ok:#81c995;--okbg:#17301f;--focus:#8ab4f8}}
+:root[data-theme="dark"]{--bg:#121a17;--card:#1b2622;--tx:#e6f0ec;--mu:#9fb3ab;--ac:#7fcfb5;--ac2:#22352e;--bd:#2c3d36;--btn:#2f6f5e;--red:#ff8a80;--redbg:#3b1a1a;--amb:#ffcc80;--ambbg:#3a2a12;--ok:#81c995;--okbg:#17301f;--focus:#8ab4f8}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.75 'Vazirmatn',Tahoma,'Segoe UI',sans-serif}
+#app{max-width:640px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) 16px calc(100px + env(safe-area-inset-bottom,0px))}
+h1{font-size:18px;margin:0}h2{font-size:17px;margin:0 0 6px}h3{font-size:15.5px;margin:0 0 6px}
+p{margin:0 0 8px}
+#hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin:12px 0}
+.card.r2{border:2px solid var(--redbtn)}.card.r1{border-inline-start:5px solid #d18b00}
+.sm{font-size:13px;color:var(--mu)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border:0;border-radius:12px;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;text-decoration:none;color:#fff;background:var(--btn);line-height:1.4}
+.btn.sec{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+.btn.wa{background:var(--wa)}.btn.red{background:var(--redbtn)}
+.btn.sm2{min-height:36px;padding:4px 12px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.note{font-size:13.5px;background:var(--ac2);border-radius:12px;padding:10px 12px;margin:10px 0}
+.note.warn{background:var(--ambbg);color:var(--amb)}.note.bad{background:var(--redbg);color:var(--red)}.note.ok{background:var(--okbg);color:var(--ok)}
+input,select,textarea{font:inherit;font-size:16px;padding:8px 10px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);width:100%;margin:4px 0;min-height:44px}
+textarea{min-height:110px;resize:vertical}
+input[type=checkbox]{width:22px;height:22px;min-height:0;margin:3px 0 0;padding:0;flex:none;accent-color:var(--btn)}
+label{display:block;font-size:14px;margin:4px 0}
+.dp{display:flex;gap:6px}.dp select{flex:1;min-width:0}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:340px){.g{grid-template-columns:1fr}}
+.it{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--bd);font-size:14px;margin:0}
+.it:last-child{border-bottom:0}.it .f1{flex:1;min-width:0}
+.tag{display:inline-block;font-size:12px;border-radius:8px;padding:0 8px;margin-inline-start:4px;background:var(--bd);color:var(--tx);white-space:nowrap;line-height:1.8}
+.tag.now{background:var(--btn);color:#fff}.tag.ok{background:var(--okbg);color:var(--ok)}.tag.warn{background:var(--ambbg);color:var(--amb)}.tag.bad{background:var(--redbg);color:var(--red)}
+.pt{display:block;width:100%;text-align:right;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px 14px;margin:10px 0;color:var(--tx);font:inherit;cursor:pointer}
+.pt.r2{border:2px solid var(--redbtn)}.pt.r1{border-inline-start:5px solid #d18b00}
+.al{display:flex;gap:8px;align-items:flex-start;padding:6px 0;font-size:14px}
+.al b{flex:none}
+details{margin:4px 0}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:6px}
+#nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding:4px 0 calc(4px + env(safe-area-inset-bottom,0px));z-index:5}
+#nav button{flex:1;border:0;background:none;color:var(--mu);font:inherit;font-size:12px;min-height:56px;cursor:pointer}
+#nav button.on{color:var(--ac);font-weight:700}#nav span{display:block;font-size:20px;line-height:1.3}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(80px + env(safe-area-inset-bottom,0px));max-width:600px;margin:auto;background:#1f2d29;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;z-index:9}
+#toast.show{opacity:1;transform:none}#toast.bad{background:#8e1b1b}
+table{width:100%;border-collapse:collapse;font-size:12.5px}td,th{padding:4px 3px;text-align:center;border-bottom:1px dashed var(--bd)}
+.tw{overflow-x:auto}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.lock{max-width:380px;margin:40px auto 0;text-align:center}
+.lock input{text-align:center;font-size:22px;letter-spacing:6px}
+.c-r{color:var(--red);font-weight:700}.c-a{color:var(--amb);font-weight:700}
+@media print{body{background:#fff;color:#000}#nav,#toast,.np,#hdr button{display:none!important}.card{border:1px solid #bbb;break-inside:avoid}#app{padding:0;max-width:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><header id="hdr"></header><main id="main"></main></div>
+<nav id="nav" aria-label="بخش‌ها"></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+/* ===== Basics (shared with the mother's app) ===== */
+var $=function(i){return document.getElementById(i)};
+var MW_DEFAULT='989021187776';
+var MN=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+function g2j(gy,gm,gd){var g=[0,31,59,90,120,151,181,212,243,273,304,334],y2=gm>2?gy+1:gy,d=355666+365*gy+Math.floor((y2+3)/4)-Math.floor((y2+99)/100)+Math.floor((y2+399)/400)+gd+g[gm-1],jy=-1595+33*Math.floor(d/12053);d%=12053;jy+=4*Math.floor(d/1461);d%=1461;if(d>365){jy+=Math.floor((d-1)/365);d=(d-1)%365}return[jy,d<186?1+Math.floor(d/31):7+Math.floor((d-186)/30),1+(d<186?d%31:(d-186)%30)]}
+function j2g(jy,jm,jd){jy+=1595;var d=-355668+365*jy+Math.floor(jy/33)*8+Math.floor(((jy%33)+3)/4)+jd+(jm<7?(jm-1)*31:(jm-7)*30+186),gy=400*Math.floor(d/146097);d%=146097;if(d>36524){gy+=100*Math.floor(--d/36524);d%=36524;if(d>=365)d++}gy+=4*Math.floor(d/1461);d%=1461;if(d>365){gy+=Math.floor((d-1)/365);d=(d-1)%365}var gd=d+1,s=[0,31,(gy%4==0&&gy%100!=0)||gy%400==0?29:28,31,30,31,30,31,31,30,31,30,31],gm;for(gm=0;gm<13&&gd>s[gm];gm++)gd-=s[gm];return[gy,gm,gd]}
+var P2=function(n){return n<10?'0'+n:''+n};
+function jOf(t){var d=new Date(t);return g2j(d.getFullYear(),d.getMonth()+1,d.getDate())}
+function jNow(){return jOf(Date.now())}
+function toD(j){var g=j2g(j[0],j[1],j[2]);return new Date(g[0],g[1]-1,g[2])}
+function addD(j,n){var d=toD(j);d.setDate(d.getDate()+n);return g2j(d.getFullYear(),d.getMonth()+1,d.getDate())}
+function diff(a,b){return Math.round((toD(b)-toD(a))/864e5)}
+function fj(j){return j[2]+' '+MN[j[1]-1]+' '+j[0]}
+function fjs(j){return j[2]+' '+MN[j[1]-1]}
+function isLeapJ(y){var g=j2g(y,12,30),b=g2j(g[0],g[1],g[2]);return b[1]==12&&b[2]==30}
+function jmLen(y,m){return m<=6?31:m<=11?30:isLeapJ(y)?30:29}
+function hm(t){var d=new Date(t);return P2(d.getHours())+':'+P2(d.getMinutes())}
+function fdt(t){return fjs(jOf(t))+' • '+hm(t)}
+function fd(t){return fj(jOf(t))}
+var FD='۰۱۲۳۴۵۶۷۸۹',AD='٠١٢٣٤٥٦٧٨٩';
+function fas(s){return String(s).replace(/(\d)\.(\d)/g,'$1٫$2').replace(/\d/g,function(d){return FD[d]})}
+function lat(s){return String(s==null?'':s).replace(/[۰-۹]/g,function(c){return FD.indexOf(c)}).replace(/[٠-٩]/g,function(c){return AD.indexOf(c)}).replace(/[٫,]/g,'.')}
+function fa(r){var w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT),n;while(n=w.nextNode()){var p=n.parentNode;if(p&&p.closest&&p.closest('[data-nofa],textarea'))continue;n.nodeValue=fas(n.nodeValue)}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function waNum(s){var d=lat(s).replace(/\D/g,'');if(d.indexOf('00')==0)d=d.slice(2);if(d[0]=='0')d='98'+d.slice(1);else if(d.length==10&&d[0]=='9')d='98'+d;return d.length>=10&&d.length<=15?d:''}
+function fmtPh(d){return!d?'':d.indexOf('98')==0&&d.length==12?'+98 '+d.slice(2,5)+' '+d.slice(5,8)+' '+d.slice(8):'+'+d}
+function waLink(n,t){return'https://wa.me/'+n+(t?'?text='+encodeURIComponent(t):'')}
+function C(h,cls){return'<section class="card'+(cls?' '+cls:'')+'">'+h+'</section>'}
+function dp(id,a,b,init){var v=init||jNow(),y0=jNow()[0],h='<div class="dp"><select id="'+id+'d" aria-label="روز">',i;a=Math.min(a,v[0]-y0);b=Math.max(b,v[0]-y0);for(i=1;i<=31;i++)h+='<option value="'+i+'"'+(i==v[2]?' selected':'')+'>'+i+'</option>';h+='</select><select id="'+id+'m" aria-label="ماه">'+MN.map(function(m,k){return'<option value="'+(k+1)+'"'+(k+1==v[1]?' selected':'')+'>'+m+'</option>'}).join('')+'</select><select id="'+id+'y" aria-label="سال">';for(i=y0+a;i<=y0+b;i++)h+='<option value="'+i+'"'+(i==v[0]?' selected':'')+'>'+i+'</option>';return h+'</select></div>'}
+function gd(id){var y=+$(id+'y').value,m=+$(id+'m').value;return[y,m,Math.min(+$(id+'d').value,jmLen(y,m))]}
+var TT;function toast(m,bad){var t=$('toast');t.textContent=fas(m);t.className='show'+(bad?' bad':'');clearTimeout(TT);TT=setTimeout(function(){t.className=''},bad?6000:3000)}
+function fallbackCopy(t){var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}
+function copy(t){if(window.Android&&Android.copyText)return Promise.resolve(!!Android.copyText(t));if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t).then(function(){return true},function(){return fallbackCopy(t)});return Promise.resolve(fallbackCopy(t))}
+function openUrl(u){var a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener noreferrer';document.body.appendChild(a);a.click();a.remove()}
+window.onNativeSaved=function(ok){toast(ok?'فایل پشتیبان ذخیره شد':'ذخیره‌ی فایل انجام نشد',!ok)};
+function download(name,text){if(window.Android&&Android.saveFile)return Android.saveFile(name,text)?'native':false;try{var b=new Blob([text],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);return true}catch(e){return false}}
+function nshare(t){if(window.Android&&Android.share){Android.share(t);return true}if(navigator.share){navigator.share({text:t}).catch(function(){});return true}return false}
+function bpLevel(s,d){return s==null?0:s>=160||d>=110?2:s>=140||d>=90?1:0}
+function glLevel(g,gt){if(g==null)return 0;if(g<70)return 3;return g>=[95,140,120,200][gt||0]?1:0}
+function IOM(b){return b<18.5?[12.5,18,.44,.58]:b<25?[11.5,16,.35,.50]:b<30?[7,11.5,.23,.33]:[5,9,.17,.27]}
+function wgRange(w,b){var g=IOM(b);return w<=13?[0,2]:[.5+(w-13)*g[2],2+(w-13)*g[3]]}
+
+/* ===== National schedules (same as the mother's app) ===== */
+var PV=[[6,10,'مراقبت اول'],[16,20,'مراقبت دوم'],[24,30,'مراقبت سوم'],[31,34,'مراقبت چهارم'],[35,37,'مراقبت پنجم'],[38,38,'مراقبت ششم'],[39,39,'مراقبت هفتم'],[40,40,'مراقبت هشتم']];
+var EX=[[28,34,'آمپول ضد D (در Rh منفی)'],[27,36,'واکسن توأم (در صورت نیاز)']];
+var PPV=[[1,3,'مراقبت اول پس از زایمان (روز ۱ تا ۳)'],[10,15,'مراقبت دوم (روز ۱۰ تا ۱۵)'],[30,42,'مراقبت سوم (روز ۳۰ تا ۴۲)']];
+var CV=[[3,10,'۳ تا ۵ روزگی'],[14,20,'۱۴ تا ۱۵ روزگی'],[30,45,'۳۰ تا ۴۵ روزگی']].concat([[2,3],[4,5],[6,6.5],[7,8],[9,10.5],[12,13.5],[15,16.5],[18,21],[24,27],[30,33],[36,42],[48,54],[60,60]].map(function(x){return[Math.round(x[0]*30.44),Math.round(x[1]*30.44),x[0]+' ماهگی']}));
+var DP=['خونریزی از واژن','آبریزش','کاهش یا قطع حرکات جنین','سردرد شدید یا تاری دید','تشنج','درد شدید شکم','تب و لرز','ورم ناگهانی صورت و دست‌ها','استفراغ شدید','تنگی نفس یا درد قفسه‌ی سینه','انقباض منظم پیش از هفته‌ی ۳۷','افکار آسیب به خود'];
+var DM=['خونریزی شدید','تب یا لرز','ترشحات بدبو','درد شدید شکم','سردرد شدید یا تاری دید','تشنج','درد یا تورم یک ساق','تنگی نفس یا درد قفسه‌ی سینه','مشکل زخم','درد و قرمزی پستان با تب','افکار آسیب به خود یا نوزاد'];
+var DB=['شیر نخوردن','تشنج','تنفس تند یا سخت','تب یا سرد بودن بدن','بی‌حالی','زردی زودرس یا گسترده','عفونت بند ناف','استفراغ مکرر یا سبز','کبودی'];
+var RK={ces:'سزارین قبلی',pe:'پره‌اکلامپسی قبلی',gdm:'دیابت بارداری قبلی',pt:'زایمان زودرس قبلی',sb:'سقط مکرر یا مرده‌زایی',chr:'بیماری زمینه‌ای',tw:'چندقلویی',rh:'Rh منفی'};
+var GT=['ناشتا','۱ ساعت پس از غذا','۲ ساعت پس از غذا','تصادفی'],BT=['طبیعی','طبیعی با برش یا پارگی','سزارین'];
+
+/* ===== WHO growth standards 0-24 months ===== */
+var WHO={"wfa":{"m":[[0.3487,3.3464,0.14602],[0.2297,4.4709,0.13395],[0.197,5.5675,0.12385],[0.1738,6.3762,0.11727],[0.1553,7.0023,0.11316],[0.1395,7.5105,0.1108],[0.1257,7.934,0.10958],[0.1134,8.297,0.10902],[0.1021,8.6151,0.10882],[0.0917,8.9014,0.10881],[0.082,9.1649,0.10891],[0.073,9.4122,0.10906],[0.0644,9.6479,0.10925],[0.0563,9.8749,0.10949],[0.0487,10.0953,0.10976],[0.0413,10.3108,0.11007],[0.0343,10.5228,0.11041],[0.0275,10.7319,0.11079],[0.0211,10.9385,0.11119],[0.0148,11.143,0.11164],[0.0087,11.3462,0.11211],[0.0029,11.5486,0.11261],[-0.0028,11.7504,0.11314],[-0.0083,11.9514,0.11369],[-0.0137,12.1515,0.11426]],"f":[[0.3809,3.2322,0.14171],[0.1714,4.1873,0.13724],[0.0962,5.1282,0.13],[0.0402,5.8458,0.12619],[-0.005,6.4237,0.12402],[-0.043,6.8985,0.12274],[-0.0756,7.297,0.12204],[-0.1039,7.6422,0.12178],[-0.1288,7.9487,0.12181],[-0.1507,8.2254,0.12199],[-0.17,8.48,0.12223],[-0.1872,8.7192,0.12247],[-0.2024,8.9481,0.12268],[-0.2158,9.1699,0.12283],[-0.2278,9.387,0.12294],[-0.2384,9.6008,0.12299],[-0.2478,9.8124,0.12303],[-0.2562,10.0226,0.12306],[-0.2637,10.2315,0.12309],[-0.2703,10.4393,0.12315],[-0.2762,10.6464,0.12323],[-0.2815,10.8534,0.12335],[-0.2862,11.0608,0.1235],[-0.2903,11.2688,0.12369],[-0.2941,11.4775,0.1239]]},"lfa":{"m":[[1.0,49.8842,0.03795],[1.0,54.7244,0.03557],[1.0,58.4249,0.03424],[1.0,61.4292,0.03328],[1.0,63.886,0.03257],[1.0,65.9026,0.03204],[1.0,67.6236,0.03165],[1.0,69.1645,0.03139],[1.0,70.5994,0.03124],[1.0,71.9687,0.03117],[1.0,73.2812,0.03118],[1.0,74.5388,0.03125],[1.0,75.7488,0.03137],[1.0,76.9186,0.03154],[1.0,78.0497,0.03174],[1.0,79.1458,0.03197],[1.0,80.2113,0.03222],[1.0,81.2487,0.0325],[1.0,82.2587,0.03279],[1.0,83.2418,0.0331],[1.0,84.1996,0.03342],[1.0,85.1348,0.03376],[1.0,86.0477,0.0341],[1.0,86.941,0.03445],[1.0,87.8161,0.03479]],"f":[[1.0,49.1477,0.0379],[1.0,53.6872,0.0364],[1.0,57.0673,0.03568],[1.0,59.8029,0.0352],[1.0,62.0899,0.03486],[1.0,64.0301,0.03463],[1.0,65.7311,0.03448],[1.0,67.2873,0.03441],[1.0,68.7498,0.0344],[1.0,70.1435,0.03444],[1.0,71.4818,0.03452],[1.0,72.771,0.03464],[1.0,74.015,0.03479],[1.0,75.2176,0.03496],[1.0,76.3817,0.03514],[1.0,77.5099,0.03534],[1.0,78.6055,0.03555],[1.0,79.671,0.03576],[1.0,80.7079,0.03598],[1.0,81.7182,0.0362],[1.0,82.7036,0.03643],[1.0,83.6654,0.03666],[1.0,84.604,0.03688],[1.0,85.5202,0.03711],[1.0,86.4153,0.03734]]},"hca":{"m":[[1.0,34.4618,0.03686],[1.0,37.2759,0.03133],[1.0,39.1285,0.02997],[1.0,40.5135,0.02918],[1.0,41.6317,0.02868],[1.0,42.5576,0.02837],[1.0,43.3306,0.02817],[1.0,43.9803,0.02804],[1.0,44.53,0.02796],[1.0,44.9998,0.02792],[1.0,45.4051,0.0279],[1.0,45.7573,0.02789],[1.0,46.0661,0.02789],[1.0,46.3395,0.02789],[1.0,46.5844,0.02791],[1.0,46.806,0.02792],[1.0,47.0088,0.02795],[1.0,47.1962,0.02797],[1.0,47.3711,0.028],[1.0,47.5357,0.02803],[1.0,47.6919,0.02806],[1.0,47.8408,0.0281],[1.0,47.9833,0.02813],[1.0,48.1201,0.02817],[1.0,48.2515,0.02821]],"f":[[1.0,33.8787,0.03496],[1.0,36.5463,0.0321],[1.0,38.2521,0.03168],[1.0,39.5328,0.0314],[1.0,40.5817,0.03119],[1.0,41.459,0.03102],[1.0,42.1995,0.03087],[1.0,42.829,0.03075],[1.0,43.3671,0.03063],[1.0,43.83,0.03053],[1.0,44.2319,0.03044],[1.0,44.5844,0.03035],[1.0,44.8965,0.03027],[1.0,45.1752,0.03019],[1.0,45.4265,0.03012],[1.0,45.6551,0.03006],[1.0,45.865,0.02999],[1.0,46.0598,0.02993],[1.0,46.2424,0.02987],[1.0,46.4152,0.02982],[1.0,46.5801,0.02977],[1.0,46.7384,0.02972],[1.0,46.8913,0.02967],[1.0,47.0391,0.02962],[1.0,47.1822,0.02957]]}};
+function lms(ind,sx,mo){var T=WHO[ind][sx],i=Math.max(0,Math.min(23.999,mo)),a=Math.floor(i),f=i-a,p=T[a],q=T[a+1];return[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f,p[2]+(q[2]-p[2])*f]}
+function zOf(ind,sx,mo,x){var r=lms(ind,sx,mo);return Math.abs(r[0])<1e-6?Math.log(x/r[1])/r[2]:(Math.pow(x/r[1],r[0])-1)/(r[0]*r[2])}
+function bMo(p,t){var d=diff(p.bd,jOf(t)),ga=p.bi&&p.bi.ga;if(ga>=22&&ga<37&&d<730)d=Math.max(0,d-(40-ga)*7);return d/30.4375}
+function zLbl(ind,z){return ind=='wfa'?(z<-3?'کم‌وزنی شدید':z<-2?'کم‌وزنی':z>2?'بالاتر از محدوده':'طبیعی'):ind=='lfa'?(z<-3?'کوتاه‌قدی شدید':z<-2?'کوتاه‌قدی':'طبیعی'):(z<-2||z>2?'خارج از محدوده':'طبیعی')}
+
+/* ===== Secure storage: AES-GCM with a key derived from the PIN (PBKDF2-SHA-256) ===== */
+var LS_ENC='mamamw_enc',LS_PLAIN='mamamw_plain',IT=600000;
+var HAS_CRYPTO=!!(window.crypto&&crypto.subtle&&window.TextEncoder&&window.isSecureContext!==false);
+var D=null,KEY=null,SALT=null,MODE='enc',VIEW='lock',CUR=null,UI={},LAST=Date.now(),HID=0,FAILS=0,WAITUNTIL=0;
+function b64e(u){var s='';for(var i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
+function b64d(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function derive(pin,salt,it){return crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']).then(function(k){return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:it,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])})}
+function sealWith(k,salt,obj){var iv=crypto.getRandomValues(new Uint8Array(12));return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,new TextEncoder().encode(JSON.stringify(obj))).then(function(ct){return{app:'mama-mw',v:1,s:b64e(salt),it:IT,iv:b64e(iv),ct:b64e(new Uint8Array(ct))}})}
+function unseal(blob,pin){var salt=b64d(blob.s);return derive(pin,salt,blob.it||IT).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(blob.iv)},k,b64d(blob.ct)).then(function(pt){return{k:k,salt:salt,d:JSON.parse(new TextDecoder().decode(pt))}})})}
+var SQ=Promise.resolve();
+function save(){if(!D)return Promise.resolve(false);if(MODE=='plain'){try{localStorage.setItem(LS_PLAIN,JSON.stringify(D));return Promise.resolve(true)}catch(e){toast('ذخیره نشد: حافظه پر است.',1);return Promise.resolve(false)}}
+ var snap=JSON.parse(JSON.stringify(D)),k=KEY,s=SALT;SQ=SQ.then(function(){return sealWith(k,s,snap)}).then(function(b){localStorage.setItem(LS_ENC,JSON.stringify(b));return true}).catch(function(){toast('ذخیره نشد.',1);return false});return SQ}
+function fresh(){return{v:1,me:{n:'',org:'',ph:MW_DEFAULT},pts:{}}}
+function lock(){if(MODE!='enc'||!D)return;D=null;KEY=null;CUR=null;UI={};VIEW='lock';render()}
+
+/* ===== Encryption keys for mothers' messages (MAMA3) =====
+   D.ks holds P-256 private keys, newest first, so they are sealed with the PIN and included in the encrypted backup.
+   Older keys are kept so that earlier messages still open. Message format: see encryptCode() in mother.html. */
+var EC={name:'ECDH',namedCurve:'P-256'};
+function u64(b){return b64e(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function unu64(t){return b64d(t.replace(/-/g,'+').replace(/_/g,'/'))}
+function kRaw(k){var r=new Uint8Array(65);r[0]=4;r.set(unu64(k.x),1);r.set(unu64(k.y),33);return r}
+function sha(b){return crypto.subtle.digest('SHA-256',b).then(function(h){return new Uint8Array(h)})}
+function pubCode(){return D&&D.ks&&D.ks[0]?'MAMAKEY1:'+u64(kRaw(D.ks[0]))+':END':''}
+function ensureKey(){var d=D;if(MODE!='enc'||!d||(d.ks&&d.ks.length))return Promise.resolve();
+ return crypto.subtle.generateKey(EC,true,['deriveBits']).then(function(p){return crypto.subtle.exportKey('jwk',p.privateKey)}).then(function(j){
+  if(D!==d||(d.ks&&d.ks.length))return;d.ks=[{x:j.x,y:j.y,d:j.d}];return save().then(function(ok){if(!ok)d.ks=[];if(D===d&&VIEW!='pt')render()})}).catch(function(){toast('کلید رمزنگاری پیام ساخته نشد.',1)})}
+function showFp(){var e=$('kfp');if(!e||!D.ks||!D.ks[0])return;sha(kRaw(D.ks[0])).then(function(b){for(var n=0,i=0;i<5;i++)n=n*256+b[i];e=$('kfp');if(e)e.textContent=fas(('00000000000'+n%1e12).slice(-12).replace(/(\d{4})(?=\d)/g,'$1-'))})}
+/* Resolves to a MAMA2 code: decrypts MAMA3, passes anything else through. */
+function openCode(text){var m=String(text||'').replace(/\s+/g,'').match(/MAMA3:([\w-]+):END/);if(!m)return Promise.resolve(text);
+ var b,c=crypto.subtle,ks=(D.ks||[]).slice(),k,raw;try{b=unu64(m[1])}catch(e){return Promise.reject(new Error('bad'))}if(b.length<98)return Promise.reject(new Error('bad'));
+ var id=b.slice(0,4),ep=b.slice(4,69);
+ return Promise.all(ks.map(function(x){return sha(kRaw(x))})).then(function(h){
+  for(var i=0;i<h.length;i++)if(u64(h[i].slice(0,4))==u64(id)){k=ks[i];break}if(!k)throw new Error('nokey');raw=kRaw(k);
+  return Promise.all([c.importKey('jwk',{kty:'EC',crv:'P-256',x:k.x,y:k.y,d:k.d},EC,false,['deriveBits']),c.importKey('raw',ep,EC,false,[])])}).then(function(r){
+  return c.deriveBits({name:'ECDH',public:r[1]},r[0],256)}).then(function(z){return c.importKey('raw',z,'HKDF',false,['deriveKey'])}).then(function(hk){
+  var salt=new Uint8Array(130);salt.set(ep);salt.set(raw,65);
+  return c.deriveKey({name:'HKDF',hash:'SHA-256',salt:salt,info:new TextEncoder().encode('MAMA3')},hk,{name:'AES-GCM',length:256},false,['decrypt'])}).then(function(ak){
+  return c.decrypt({name:'AES-GCM',iv:b.slice(69,81),additionalData:id},ak,b.slice(81))}).then(function(p){return'MAMA2:'+u64(new Uint8Array(p))+':END'})}
+
+/* ===== Decoding and checking the mother's code ===== */
+function n(x){var v=+x;return isFinite(v)?v:0}
+function nn(x){return x==null||x===''||!isFinite(+x)?null:+x}
+function J(a){return Array.isArray(a)&&a.length==3&&a.every(function(x){return isFinite(+x)&&+x>0})?a.map(Number):null}
+function str(x,l){return String(x==null?'':x).replace(/[\u0000-\u001f]/g,' ').slice(0,l||200)}
+function arr(a,f,cap){return(Array.isArray(a)?a:[]).slice(-(cap||200)).map(function(e){try{return f(e)}catch(_){return null}}).filter(function(x){return x!=null})}
+function idx(a,max){return arr(a,function(x){x=+x;return x>=0&&x<max&&x%1==0?x:null},max)}
+function decodeCode(text){var m=String(text||'').match(/MAMA2:([A-Za-z0-9_\-\s]+?):END/);if(!m)throw new Error('nocode');
+ var s=m[1].replace(/\s+/g,'').replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var o=JSON.parse(new TextDecoder().decode(b64d(s)));
+ if(!o||o.a!='mama'||o.v!=2||!/^[0-9a-f]{16}$/.test(o.id))throw new Error('bad');
+ var r={id:o.id,t:n(o.t)*6e4,n:str(o.n,60),ph:waNum(o.ph),tr:['preg','post','pre'].indexOf(o.tr)>=0?o.tr:'preg',lmp:J(o.lmp),us:o.us?1:0,dn:idx(o.dn,PV.length),ex:idx(o.ex,EX.length),pp:idx(o.pp,PPV.length),cv:idx(o.cv,CV.length),bd:J(o.bd),bi:o.bi&&typeof o.bi=='object'?{ty:Math.min(2,n(o.bi.ty)),w:n(o.bi.w),ga:n(o.bi.ga)}:null,pf:null,lg:null,kk:null,ep:null,bg:null,sx:null};
+ if(r.t>Date.now()+864e5||r.t<Date.UTC(2020,0,1))throw new Error('bad');
+ if(o.pf&&typeof o.pf=='object')r.pf={g:n(o.pf.g),p:n(o.pf.p),a:n(o.pf.a),age:n(o.pf.age),h:n(o.pf.h),w0:n(o.pf.w0),r:arr(o.pf.r,function(k){return RK[k]?k:null},10)};
+ if(o.lg)r.lg=arr(o.lg,function(e){return Array.isArray(e)&&n(e[0])?[n(e[0])*6e4,nn(e[1]),nn(e[2]),nn(e[3]),nn(e[4]),Math.min(3,Math.max(0,n(e[5])))]:null},60);
+ if(o.kk)r.kk=arr(o.kk,function(e){return Array.isArray(e)&&n(e[0])?[n(e[0])*6e4,Math.min(99,n(e[1])),n(e[2])]:null},30);
+ if(o.ep)r.ep=arr(o.ep,function(e){return Array.isArray(e)&&n(e[0])?[n(e[0])*6e4,Math.min(30,n(e[1])),Math.min(3,n(e[2]))]:null},10);
+ if(o.bg)r.bg=arr(o.bg,function(e){return Array.isArray(e)&&n(e[0])?[n(e[0])*6e4,nn(e[1]),nn(e[2]),nn(e[3])]:null},30);
+ r.bx=o.bx=='m'||o.bx=='f'?o.bx:'';
+ if(o.bs)r.bs=arr(o.bs,function(e){return Array.isArray(e)?[Math.min(2,n(e[0])),n(e[1]),n(e[2]),n(e[3]),n(e[4])]:null},3);
+ if(o.tp)r.tp=arr(o.tp,function(e){return Array.isArray(e)&&n(e[0])?[n(e[0])*6e4,Math.min(45,n(e[1]))]:null},10);
+ r.mf=arr(o.mf,function(x){x=+x;return[2,4,6,9,12,15,18,24].indexOf(x)>=0?x:null},8);
+ if(Array.isArray(o.sx))r.sx=[n(o.sx[0])*6e4,arr(o.sx[1],function(k){return/^[mb]\d{1,2}$/.test(k)?k:null},30)];
+ return r}
+function mergeWin(a,b,t1){a=a||[];if(!b)return a;if(!b.length)return a;var t0=b[0][0];return a.filter(function(e){return e[0]<t0||e[0]>t1}).concat(b).sort(function(x,y){return x[0]-y[0]}).slice(-300)}
+function merge(r){var p=D.pts[r.id],isNew=!p;if(!p)p=D.pts[r.id]={id:r.id,first:Date.now(),upd:0,imports:0,notes:[],mv:{},nx:null};var newer=r.t>=(p.upd||0);
+ if(newer){p.n=r.n||p.n||'بدون نام';p.ph=r.ph||p.ph||'';p.tr=r.tr;p.lmp=r.lmp||p.lmp||null;p.us=r.us;p.dn=r.dn;p.ex=r.ex;p.pp=r.pp;p.cv=r.cv;if(r.bd)p.bd=r.bd;if(r.bi)p.bi=r.bi;if(r.pf)p.pf=r.pf;p.sx=r.sx;if(r.bx)p.bx=r.bx;if(r.bs)p.bs={t:r.t,d:r.bs};p.mf=r.mf;p.upd=r.t}
+ ['lg','kk','ep','bg','tp'].forEach(function(k){p[k]=mergeWin(p[k],r[k],r.t)});p.imports=(p.imports||0)+1;return{p:p,isNew:isNew,newer:newer}}
+
+/* ===== Clinical summary for each mother ===== */
+function ga(p){return p.lmp?diff(p.lmp,jNow()):null}
+function bAge(p){return p.bd?diff(p.bd,jNow()):null}
+function bmi(p){var f=p.pf;return f&&f.h&&f.w0?+(f.w0/Math.pow(f.h/100,2)).toFixed(1):0}
+function risks(p){var f=p.pf,r=[],b=bmi(p);if(!f)return r;if(f.age&&f.age<18)r.push('سن زیر ۱۸');if(f.age>=35)r.push('سن '+f.age);if(b&&b<18.5)r.push('BMI '+b);if(b>=30)r.push('BMI '+b);f.r.forEach(function(k){r.push(RK[k])});return r}
+function done(p,k,i){return(p[k]||[]).indexOf(i)>=0||!!(p.mv&&p.mv[k+i])}
+function sxLbl(p,k){var i=+k.slice(1);return k[0]=='b'?'نوزاد: '+(DB[i]||''):((p.tr=='post'?DM:DP)[i]||'')}
+function status(p){if(p.tr=='preg'&&p.lmp){var g=ga(p);return'هفته‌ی '+Math.floor(g/7)+' و '+g%7+' روز'}if(p.tr=='post'&&p.bd){var a=bAge(p);return a+' روز پس از زایمان'}return p.tr=='pre'?'آمادگی بارداری':'نامشخص'}
+function alerts(p){var A=[],now=Date.now(),rec=function(t,d){return now-t<=d*864e5},add=function(l,t){A.push([l,t])};
+ if(p.sx&&p.sx[1].length&&rec(p.sx[0],3))add(2,'علائم خطر گزارش‌شده ('+fdt(p.sx[0])+'): '+p.sx[1].map(function(k){return sxLbl(p,k)}).join('، '));
+ var lg=(p.lg||[]).filter(function(e){return rec(e[0],14)}),bp=0;lg.forEach(function(e){bp=Math.max(bp,bpLevel(e[2],e[3]))});
+ if(bp==2)add(2,'فشار خون ۱۶۰/۱۱۰ یا بالاتر در ۱۴ روز اخیر');else if(bp==1)add(1,'فشار خون ۱۴۰/۹۰ یا بالاتر در ۱۴ روز اخیر');
+ var gh=lg.filter(function(e){return glLevel(e[4],e[5])==1}).length,gl=lg.filter(function(e){return glLevel(e[4],e[5])==3}).length;if(gh)add(1,gh+' اندازه‌گیری قند بالاتر از هدف در ۱۴ روز اخیر');if(gl)add(1,'قند کمتر از ۷۰ گزارش شده');
+ var kk=(p.kk||[]).filter(function(e){return rec(e[0],7)&&e[1]<10});if(kk.length&&p.tr=='preg')add(2,'شمارش حرکات جنین ناقص (کمتر از ۱۰ حرکت) در ۷ روز اخیر');
+ var ep=(p.ep||[]).slice(-1)[0];if(ep){if(ep[2]>0)add(2,'پاسخ مثبت به سؤال ۱۰ ادینبورگ (فکر آسیب به خود) در '+fd(ep[0]));if(ep[1]>=13)add(1,'ادینبورگ '+ep[1]+' از ۳۰: احتمال افسردگی؛ ارزیابی و ارجاع');else if(ep[1]>=10)add(1,'ادینبورگ '+ep[1]+' از ۳۰: نیاز به بررسی')}
+ if(p.tr=='preg'&&p.lmp){var g=ga(p),w=Math.floor(g/7);if(g>=294)add(2,'۴۲ هفته یا بیشتر');else if(g>=287)add(1,'بیش از ۴۱ هفته');
+  var od=PV.map(function(v,i){return w>v[1]&&!done(p,'dn',i)?v[2]:null}).filter(Boolean);if(od.length)add(1,'ثبت‌نشده: '+od.join('، '));
+  var b=bmi(p),wt=(p.lg||[]).filter(function(e){return e[1]!=null}).slice(-1)[0];if(b&&wt&&p.pf.r.indexOf('tw')<0&&w>=14){var gn=wt[1]-p.pf.w0,rg=wgRange(w,b);if(gn<rg[0]-1)add(1,'افزایش وزن کمتر از محدوده (+'+gn.toFixed(1)+' کیلوگرم)');else if(gn>rg[1]+1)add(1,'افزایش وزن بیشتر از محدوده (+'+gn.toFixed(1)+' کیلوگرم)')}}
+ if(p.tr=='post'&&p.bd){var a=bAge(p),op=PPV.map(function(v,i){return a>v[1]&&!done(p,'pp',i)?'مراقبت '+(i+1)+' مادر':null}).filter(Boolean);if(op.length&&a<=60)add(1,'ثبت‌نشده: '+op.join('، '));
+  var bw=p.bi&&p.bi.w,lw=(p.bg||[]).filter(function(e){return e[1]!=null}).slice(-1)[0];if(bw&&lw&&a<=14){var ls=(bw-lw[1]*1000)/bw*100;if(ls>10)add(2,'کاهش وزن نوزاد '+ls.toFixed(1).replace('.','٫')+'٪ نسبت به تولد')}
+  (p.tp||[]).filter(function(e){return rec(e[0],3)}).forEach(function(e){var ad=diff(p.bd,jOf(e[0]));if(e[1]<35.5)add(2,'دمای پایین '+e[1]+'° در '+fdt(e[0]));else if(ad<90&&e[1]>=38)add(2,'تب '+e[1]+'° در شیرخوار زیر ۳ ماه ('+fdt(e[0])+')');else if(ad<183&&e[1]>=39)add(1,'تب '+e[1]+'° در شیرخوار ۳ تا ۶ ماه');else if(e[1]>=38)add(1,'تب '+e[1]+'° ('+fdt(e[0])+')')});
+  if(p.bs&&rec(p.bs.t,2)){var y=p.bs.d.filter(function(r){return r[0]==1})[0];if(y&&a>=6&&y[2]>0&&y[2]<6)add(1,'پوشک خیس دیروز: '+y[2]+' (کمتر از ۶)');if(y&&a<28&&y[1]>0&&y[1]<8)add(1,'دفعات شیر دیروز: '+y[1]+' (کمتر از ۸)')}
+  if(p.mf&&p.mf.length)add(1,'مهارت‌های تکاملی تیک‌نخورده: '+p.mf.map(function(x){return x+' ماهگی'}).join('، '));
+  var gw=(p.bg||[]).filter(function(e){return e[1]!=null}).slice(-1)[0];if(p.bx&&gw){var mo=bMo(p,gw[0]);if(mo<=24){var z=zOf('wfa',p.bx,mo,gw[1]);if(z<-3)add(2,'وزن برای سن: کم‌وزنی شدید');else if(z<-2)add(1,'وزن برای سن: کم‌وزنی')}}}
+ var R=risks(p);if(R.length)add(1,'عوامل خطر: '+R.join('، '));
+ if(p.nx&&diff(p.nx,jNow())>0)add(0,'نوبت '+fj(p.nx)+' گذشته است');
+ if(now-p.upd>14*864e5)add(0,'آخرین اطلاعات '+Math.floor((now-p.upd)/864e5)+' روز پیش رسیده است');
+ return A.sort(function(x,y){return y[0]-x[0]})}
+function level(p){var a=alerts(p);return a.length?a[0][0]:0}
+
+/* ===== Screens ===== */
+function lockView(){var hasBlob=!!localStorage.getItem(LS_ENC);
+ if(!HAS_CRYPTO)return C('<h2>رمزنگاری در دسترس نیست</h2><p>این مرورگر امکان رمزنگاری اطلاعات را ندارد. فایل را با مرورگر به‌روز (Chrome یا Safari) باز کنید.</p>');
+ if(!hasBlob)return'<div class="lock">'+C('<h2>🔐 تعیین رمز</h2><p class="sm">اطلاعات مادران با این رمز روی همین گوشی رمزنگاری می‌شود. حداقل ۶ رقم یا حرف. اگر رمز را فراموش کنید، اطلاعات قابل بازیابی نیست؛ از پشتیبان استفاده کنید.</p><input id="p1" type="password" autocomplete="new-password" inputmode="numeric" placeholder="رمز"><input id="p2" type="password" autocomplete="new-password" inputmode="numeric" placeholder="تکرار رمز"><button class="btn" data-a="setup" style="width:100%">ذخیره و ورود</button>'+legal())+'</div>';
+ return'<div class="lock">'+C('<h2>🔒 ورود</h2><input id="p1" type="password" autocomplete="current-password" inputmode="numeric" placeholder="رمز" aria-label="رمز"><button class="btn" data-a="unlock" style="width:100%">باز کردن</button>'+(UI.lerr?'<div class="note bad">'+UI.lerr+'</div>':'')+'<details><summary class="sm">رمز را فراموش کرده‌ام</summary><p class="sm">بدون رمز، اطلاعات قابل خواندن نیست. می‌توانید همه را پاک کنید و از نو شروع کنید، سپس از فایل پشتیبان (با رمز همان پشتیبان) بازیابی کنید.</p><button class="btn red" data-a="wipeAll">پاک کردن همه و شروع دوباره</button></details>')+'</div>'}
+function legal(){return'<div class="note">طبق ماده‌ی ۶۴۸ قانون مجازات اسلامی (تعزیرات)، افشای اسرار بیمار توسط شاغلان حرف پزشکی، از جمله ماما، جرم است. این اطلاعات را فقط برای مراقبت از همان مادر به کار ببرید، گوشی را قفل نگه دارید و برای دیگران نفرستید.</div>'}
+function listView(){var P=Object.keys(D.pts).map(function(k){return D.pts[k]}),q=lat(UI.q||'').trim().toLowerCase();
+ if(q)P=P.filter(function(p){return(p.n||'').toLowerCase().indexOf(q)>=0||(p.ph||'').indexOf(q.replace(/\D/g,'')||'#')>=0});
+ var L=P.map(function(p){var a=alerts(p);return{p:p,a:a,l:a.length?a[0][0]:0}}).sort(function(x,y){return y.l-x.l||y.p.upd-x.p.upd});
+ var c2=L.filter(function(x){return x.l==2}).length;
+ var h='<input id="q" type="search" placeholder="جست‌وجوی نام یا شماره" value="'+esc(UI.q||'')+'" aria-label="جست‌وجو">'+(c2?'<div class="note bad">'+c2+' مادر هشدار فوری دارد.</div>':'');
+ if(!Object.keys(D.pts).length)return h+C('<h3>هنوز مادری ثبت نشده است</h3><p class="sm">مادر در اپ «همراه مادر» دکمه‌ی «ارسال در واتس‌اپ برای ماما» را می‌زند. پیام را در واتس‌اپ کپی کنید و در بخش «افزودن» بچسبانید.</p><button class="btn" data-a="nav" data-v="imp">افزودن مادر</button>');
+ return h+L.map(function(o){var p=o.p,a=o.a.filter(function(x){return x[0]>0});return'<button class="pt'+(o.l?' r'+o.l:'')+'" data-a="open" data-v="'+p.id+'"><b>'+esc(p.n)+'</b> <span class="sm">• '+status(p)+'</span>'+(p.nx?'<br><span class="sm">نوبت: '+fj(p.nx)+'</span>':'')+(a.length?'<br>'+a.slice(0,2).map(function(x){return'<span class="'+(x[0]==2?'c-r':'c-a')+'">'+(x[0]==2?'⛔ ':'⚠️ ')+esc(x[1]).slice(0,90)+'</span>'}).join('<br>')+(a.length>2?' <span class="sm">و '+(a.length-2)+' مورد دیگر</span>':''):'')+'<br><span class="sm">به‌روزرسانی: '+fdt(p.upd)+'</span></button>'}).join('')}
+function impView(){return C('<h3>➕ افزودن یا به‌روزرسانی مادر</h3><p class="sm">پیام واتس‌اپ مادر را کامل کپی کنید و اینجا بچسبانید. کد با «MAMA3:» (رمزدار) یا «MAMA2:» شروع و با «:END» تمام می‌شود.</p><textarea id="code" placeholder="پیام مادر را اینجا بچسبانید" data-nofa></textarea><div class="row"><button class="btn" data-a="check">بررسی کد</button><button class="btn sec" data-a="paste">چسباندن از حافظه</button></div>'+(UI.prev||''))+C('<h3>📨 دعوت مادر</h3><p class="sm">این متن را برای مادران بفرستید تا بدانند اطلاعات را چطور ارسال کنند.</p><div class="note" style="white-space:pre-line">'+esc(fas(invite()))+(pubCode()?'<span data-nofa style="overflow-wrap:anywhere">'+esc(keyNote())+'</span>':'')+'</div><div class="row"><button class="btn sec" data-a="invCopy">کپی متن</button><button class="btn sec" data-a="invShare">اشتراک</button></div>')}
+/* Kept out of fas(): the key must keep its Latin digits. */
+function keyNote(){var k=pubCode();return k?'\n\nبرای رمز شدن اطلاعات، همین پیام را کامل کپی کنید و در اپ، بخش «تماس‌ها»، «ویرایش ماما، مرکز و نوبت بعدی»، در کادر «کلید رمزنگاری ماما» بچسبانید و ذخیره کنید:\n'+k:''}
+function invite(){var me=D.me;return'سلام. برای ارسال اطلاعات مراقبت به من، در اپ «همراه مادر» صفحه‌ی «خانه» را باز کنید و در بخش «ارسال اطلاعات برای ماما» دکمه‌ی «ارسال در واتس‌اپ» را بزنید.\nشماره‌ی واتس‌اپ من: '+fmtPh(me.ph)+(me.n?'\n'+me.n:'')+(me.org?'، '+me.org:'')+'\nدر علائم خطر منتظر پاسخ پیام نمانید و با ۱۱۵ تماس بگیرید.'}
+function sched(p,key,L,cur,up){return L.map(function(v,i){var dm=(p[key]||[]).indexOf(i)>=0,dw=p.mv&&p.mv[key+i],tg=dm||dw?'<span class="tag ok">انجام شد'+(dm?' (مادر)':'')+'</span>':cur>v[1]?'<span class="tag warn">ثبت نشده</span>':cur>=v[0]?'<span class="tag now">اکنون</span>':up?'<span class="tag">'+up(v)+'</span>':'';return'<label class="it"><input type="checkbox" data-c="mv" data-v="'+key+i+'"'+(dw?' checked':'')+(dm?' disabled checked':'')+'><span class="f1">'+v[2]+' '+tg+'</span></label>'}).join('')}
+function chart(series,refs){var all=[];series.forEach(function(s){s.p.forEach(function(v){if(v!=null)all.push(v)})});(refs||[]).forEach(function(r){all.push(r)});if(all.length<3)return'';var mn=Math.min.apply(0,all),mx=Math.max.apply(0,all),sp=mx-mn||1,len=Math.max.apply(0,series.map(function(s){return s.p.length})),X=function(i){return(14+i*272/Math.max(1,len-1)).toFixed(1)},Y=function(v){return(88-(v-mn)/sp*72).toFixed(1)},h='<svg viewBox="0 0 300 100" width="100%" role="img" aria-label="نمودار">';(refs||[]).forEach(function(r){h+='<line x1="10" x2="290" y1="'+Y(r)+'" y2="'+Y(r)+'" style="stroke:var(--redbtn);stroke-width:1;stroke-dasharray:4 3"/>'});series.forEach(function(s){var pts=s.p.map(function(v,i){return v==null?null:X(i)+','+Y(v)}).filter(Boolean);if(pts.length>1)h+='<polyline fill="none" style="stroke:'+s.c+';stroke-width:2.5" points="'+pts.join(' ')+'"/>';pts.forEach(function(q){var z=q.split(',');h+='<circle cx="'+z[0]+'" cy="'+z[1]+'" r="2.5" style="fill:'+s.c+'"/>'})});return h+'</svg>'}
+function ptView(){var p=D.pts[CUR];if(!p){VIEW='list';return listView()}var al=alerts(p),g=ga(p),w=g!=null?Math.floor(g/7):0,f=p.pf,h='';
+ h+='<div class="row np"><button class="btn sec sm2" data-a="nav" data-v="list">→ فهرست</button></div>';
+ h+=C('<h2>'+esc(p.n)+'</h2><p>'+status(p)+(p.tr=='preg'&&p.lmp?' • زایمان احتمالی: <b>'+fj(addD(p.lmp,280))+'</b>'+(p.us?' <span class="tag">با سونوگرافی</span>':''):'')+'</p>'+(p.ph?'<p class="sm">شماره: <span class="ltr">'+fmtPh(p.ph)+'</span></p><div class="row np"><a class="btn sec" href="tel:+'+p.ph+'">تماس</a><a class="btn wa" href="'+waLink(p.ph)+'" target="_blank" rel="noopener">واتس‌اپ</a></div>':'<p class="sm">مادر شماره‌ای نفرستاده است.</p>')+'<p class="sm">اولین ثبت: '+fd(p.first)+' • آخرین اطلاعات مادر: '+fdt(p.upd)+' • '+p.imports+' بار دریافت</p>');
+ h+=C('<h3>هشدارها</h3>'+(al.length?al.map(function(a){return'<div class="al"><b>'+(a[0]==2?'⛔':a[0]==1?'⚠️':'ℹ️')+'</b><span class="'+(a[0]==2?'c-r':a[0]==1?'c-a':'sm')+'">'+esc(a[1])+'</span></div>'}).join(''):'<p class="sm">هشداری نیست.</p>')+'<p class="sm">هشدارها کمک به تصمیم‌گیری است و جایگزین ارزیابی بالینی و دستورالعمل کشوری نیست.</p>',al.length&&al[0][0]==2?'r2':'');
+ var rem='سلام'+(p.n?' '+p.n:'')+'، یادآوری نوبت مراقبت شما'+(p.nx?' در تاریخ '+fj(p.nx):'')+'. لطفاً پیش از مراجعه، اطلاعات اپ «همراه مادر» را هم برایم بفرستید.'+(D.me.n?'\n'+D.me.n:'');
+ h+=C('<h3>🗓 نوبت بعدی</h3>'+(p.nx?'<p>'+fj(p.nx)+' ('+(diff(jNow(),p.nx)>=0?diff(jNow(),p.nx)+' روز دیگر':'گذشته')+')</p>':'<p class="sm">نوبتی ثبت نشده است.</p>')+'<div class="np">'+dp('nx',0,1,p.nx)+'<div class="row"><button class="btn" data-a="setNx">ثبت نوبت</button>'+(p.nx?'<button class="btn sec" data-a="clrNx">حذف</button>':'')+(p.ph?'<a class="btn wa" href="'+waLink(p.ph,fas(rem))+'" target="_blank" rel="noopener">پیام یادآوری</a>':'')+'</div></div>');
+ if(p.tr=='preg'&&p.lmp)h+=C('<details open><summary>مراقبت‌های بارداری (برنامه‌ی کشوری)</summary><p class="sm">تیک‌های مادر قفل است؛ مراقبت‌هایی را که خودتان انجام داده‌اید تیک بزنید.</p>'+sched(p,'dn',PV,w,function(v){return'هفته‌ی '+v[0]})+sched(p,'ex',EX,w,function(v){return'هفته‌ی '+v[0]})+'</details>');
+ if(p.tr=='post'&&p.bd){var a=bAge(p);h+=C('<h3>پس از زایمان</h3><p>تولد: '+fj(p.bd)+(p.bi?' • '+BT[p.bi.ty]+(p.bi.w?' • وزن تولد '+p.bi.w+' گرم':'')+(p.bi.ga?' • هفته‌ی '+p.bi.ga:''):'')+'</p>'+sched(p,'pp',PPV,a,function(v){return'روز '+v[0]})+'<details><summary>مراقبت‌های کودک سالم</summary>'+sched(p,'cv',CV,a,null)+'</details>')}
+ h+=C('<h3>📋 پرونده</h3>'+(f?'<p>بارداری '+f.g+' • زایمان '+f.p+' • سقط '+f.a+(f.age?' • سن '+f.age:'')+'</p><p>قد '+(f.h||'-')+' • وزن پیش از بارداری '+(f.w0||'-')+(bmi(p)?' • BMI '+bmi(p):'')+'</p><p>عوامل خطر: '+(f.r.length?f.r.map(function(k){return RK[k]}).join('، '):'ثبت نشده')+'</p>':'<p class="sm">مادر پرونده را نفرستاده است.</p>'));
+ var lg=(p.lg||[]).slice(-40);if(p.tr!='post'||lg.length){var bs=lg.filter(function(e){return e[2]!=null}),ws=lg.filter(function(e){return e[1]!=null});
+  h+=C('<h3>📈 پایش</h3>'+(bs.length>1?'<p class="sm">فشار خون (خط‌چین ۱۴۰ و ۹۰)</p>'+chart([{p:bs.map(function(e){return e[2]}),c:'var(--ac)'},{p:bs.map(function(e){return e[3]}),c:'var(--mu)'}],[140,90]):'')+(ws.length>1?'<p class="sm">وزن (کیلوگرم)</p>'+chart([{p:ws.map(function(e){return e[1]}),c:'var(--ac)'}]):'')+(lg.length?'<div class="tw"><table><tr><th>تاریخ</th><th>وزن</th><th>فشار</th><th>قند</th></tr>'+lg.slice(-15).reverse().map(function(e){var b=bpLevel(e[2],e[3]),q=glLevel(e[4],e[5]);return'<tr><td>'+fdt(e[0])+'</td><td>'+(e[1]!=null?e[1]:'-')+'</td><td class="'+(b==2?'c-r':b?'c-a':'')+'">'+(e[2]!=null?e[2]+'/'+e[3]:'-')+'</td><td class="'+(q?'c-a':'')+'">'+(e[4]!=null?e[4]+' <span class="sm">'+GT[e[5]]+'</span>':'-')+'</td></tr>'}).join('')+'</table></div>':'<p class="sm">ثبتی دریافت نشده است.</p>'))}
+ if(p.kk&&p.kk.length)h+=C('<h3>👣 شمارش حرکات جنین</h3>'+p.kk.slice(-10).reverse().map(function(e){return'<div class="it"><div class="f1">'+fdt(e[0])+'</div><div class="'+(e[1]<10?'c-r':'')+'">'+e[1]+' حرکت در '+e[2]+' دقیقه</div></div>'}).join(''));
+ if(p.ep&&p.ep.length)h+=C('<h3>📝 ادینبورگ</h3>'+p.ep.slice().reverse().map(function(e){return'<div class="it"><div class="f1">'+fdt(e[0])+'</div><div class="'+(e[2]>0||e[1]>=13?'c-r':e[1]>=10?'c-a':'')+'">'+e[1]+' از ۳۰'+(e[2]>0?' • سؤال ۱۰ مثبت':'')+'</div></div>'}).join('')+'<p class="sm">۱۰ تا ۱۲: نیاز به بررسی • ۱۳ یا بیشتر: احتمال افسردگی • هر پاسخ مثبت به سؤال ۱۰: ارزیابی فوری خطر.</p>');
+ if(p.tr=='post'&&(p.bs||(p.tp&&p.tp.length))){var dn=['امروز','دیروز','پریروز'];h+=C('<h3>🍼 ثبت‌های روزانه‌ی کودک</h3>'+(p.bs?'<p class="sm">نسبت به زمان ارسال ('+fdt(p.bs.t)+')</p><div class="tw"><table><tr><th>روز</th><th>شیر</th><th>خیس</th><th>کثیف</th><th>خواب (دقیقه)</th></tr>'+p.bs.d.map(function(r){return'<tr><td>'+dn[r[0]]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td></tr>'}).join('')+'</table></div>':'')+(p.tp&&p.tp.length?'<p><b>دما:</b> '+p.tp.slice(-6).reverse().map(function(e){return fdt(e[0])+': '+e[1]+'°'}).join('، ')+'</p>':'')+(p.mf&&p.mf.length?'<p class="c-a">مهارت‌های تکاملی تیک‌نخورده: '+p.mf.map(function(x){return x+' ماهگی'}).join('، ')+'</p>':''))}
+ if(p.bg&&p.bg.length)h+=C('<h3>👶 رشد کودک</h3>'+(p.bx?'<p class="sm">'+(p.bx=='f'?'دختر':'پسر')+'؛ مقایسه با استاندارد رشد سازمان جهانی بهداشت</p>':'')+'<div class="tw"><table><tr><th>تاریخ</th><th>وزن (کیلوگرم)</th><th>قد</th><th>دور سر</th></tr>'+p.bg.slice(-12).reverse().map(function(e){var mo=p.bx&&p.bd?bMo(p,e[0]):99,zc=function(ind,v){if(v==null)return'-';if(mo>24)return v;var z=zOf(ind,p.bx,mo,v),l=zLbl(ind,z);return v+' <span class="'+(l=='طبیعی'?'sm':'c-a')+'">'+l+'</span>'};return'<tr><td>'+fdt(e[0])+'</td><td>'+zc('wfa',e[1])+'</td><td>'+zc('lfa',e[2])+'</td><td>'+zc('hca',e[3])+'</td></tr>'}).join('')+'</table></div>');
+ h+=C('<h3>🗒 یادداشت‌های ماما</h3><p class="sm">فقط روی گوشی شما می‌ماند و برای مادر فرستاده نمی‌شود.</p><textarea id="nt" class="np" placeholder="یادداشت جدید"></textarea><button class="btn np" data-a="addNote">افزودن یادداشت</button>'+(p.notes.length?p.notes.slice().reverse().map(function(x,i){return'<div class="it"><div class="f1"><span class="sm">'+fdt(x.t)+'</span><br><span style="white-space:pre-wrap">'+esc(x.x)+'</span></div><button class="btn sec sm2 np" data-a="delNote" data-v="'+(p.notes.length-1-i)+'">حذف</button></div>'}).join(''):''));
+ h+='<div class="row np"><button class="btn sec" data-a="print">چاپ یا PDF خلاصه</button><button class="btn red" data-a="delPt">حذف پرونده</button></div>';
+ return h}
+function setView(){var me=D.me;return C('<h3>👩‍⚕️ مشخصات من</h3><label>نام<input id="mn" value="'+esc(me.n)+'"></label><label>مرکز یا مطب<input id="mo" value="'+esc(me.org)+'"></label><label>شماره‌ی واتس‌اپ من<input id="mp" dir="ltr" inputmode="tel" value="'+esc(me.ph?'+'+me.ph:'')+'"></label><button class="btn" data-a="setMe">ذخیره</button>')
+ +(pubCode()?C('<h3>🔑 کلید پیام‌های مادران</h3><p>کد تأیید: <b class="ltr" id="kfp">…</b></p><p class="sm">وقتی مادر کلید را وارد کرد، یک بار تلفنی بررسی کنید که همین کد را می‌بیند. کلید در متن «دعوت مادر» هست و محرمانه نیست.</p><div class="note warn">کلید بازکردن پیام‌ها فقط روی این دستگاه و در فایل پشتیبان رمزدار است. همین حالا یک پشتیبان تازه بگیرید و روی دستگاه دیگر، همان پشتیبان را بازیابی کنید.</div><button class="btn sec" data-a="keyCopy">کپی کلید</button>'):'')
+ +(MODE=='enc'?C('<h3>🔐 تغییر رمز</h3><input id="o1" type="password" autocomplete="current-password" placeholder="رمز فعلی"><input id="n1" type="password" autocomplete="new-password" placeholder="رمز جدید (حداقل ۶)"><input id="n2" type="password" autocomplete="new-password" placeholder="تکرار رمز جدید"><button class="btn" data-a="chPin">تغییر رمز</button><p class="sm">برنامه پس از ۵ دقیقه بی‌کاری یا رفتن به برنامه‌ی دیگر قفل می‌شود.</p>'):'<div class="note bad">رمزنگاری فعال نیست.</div>')
+ +C('<h3>💾 پشتیبان رمزدار</h3><p class="sm">فایل پشتیبان با رمز فعلی رمزنگاری می‌شود. آن را جای امن نگه دارید.</p><div class="row"><button class="btn" data-a="bkSave">ذخیره‌ی فایل پشتیبان</button></div><label>بازیابی از فایل (جایگزین اطلاعات فعلی)<input type="file" accept=".json,application/json" data-c="bkFile"></label><input id="bp" type="password" placeholder="رمز همان پشتیبان"><button class="btn sec" data-a="bkRestore">بازیابی</button>'+(UI.bkm||''))
+ +C('<h3>حریم خصوصی و قانون</h3>'+legal()+'<p class="sm">طبق منشور حقوق بیمار، مادر حق دارد بداند چه اطلاعاتی از او نگه‌داری می‌شود. اطلاعات فقط روی همین گوشی است و به هیچ سروری فرستاده نمی‌شود. برای ثبت رسمی، اطلاعات را در سامانه‌ی سیب یا پرونده‌ی رسمی وارد کنید.</p><button class="btn red" data-a="wipeAll">حذف همه‌ی اطلاعات</button>')}
+
+/* ===== Actions ===== */
+var A={};
+A.nav=function(v){VIEW=v;UI.prev=UI.prev&&v=='imp'?UI.prev:'';render();scrollTo(0,0)};
+A.open=function(v){CUR=v;VIEW='pt';render();scrollTo(0,0)};
+A.lock=function(){lock()};
+A.setup=function(){var a=lat($('p1').value),b=lat($('p2').value);if(lat(a).length<6){toast('رمز باید حداقل ۶ رقم یا حرف باشد.',1);return}if(a!==b){toast('تکرار رمز یکسان نیست.',1);return}
+ var pre=null;try{pre=JSON.parse(localStorage.getItem(LS_PLAIN)||'null')}catch(e){}SALT=crypto.getRandomValues(new Uint8Array(16));toast('در حال آماده‌سازی...');
+ derive(lat(a),SALT,IT).then(function(k){KEY=k;MODE='enc';D=pre&&pre.pts?pre:fresh();return save()}).then(function(ok){if(ok){try{localStorage.removeItem(LS_PLAIN)}catch(e){}VIEW='list';render();toast('رمز ثبت شد');ensureKey()}})};
+A.unlock=function(){var pin=lat($('p1').value);if(Date.now()<WAITUNTIL){UI.lerr=fas('چند لحظه صبر کنید ('+Math.ceil((WAITUNTIL-Date.now())/1000)+' ثانیه).');render();return}var blob;try{blob=JSON.parse(localStorage.getItem(LS_ENC))}catch(e){}if(!blob)return;toast('در حال باز کردن...');
+ unseal(blob,pin).then(function(r){KEY=r.k;SALT=r.salt;D=r.d;D.pts=D.pts||{};D.me=D.me||fresh().me;MODE='enc';FAILS=0;UI={};VIEW='list';LAST=Date.now();render();ensureKey()},function(){FAILS++;if(FAILS>=5)WAITUNTIL=Date.now()+30000*Math.pow(2,FAILS-5);UI.lerr='رمز درست نیست.';render()})};
+A.keyCopy=function(){copy(pubCode()).then(function(ok){toast(ok?'کپی شد':'کپی ممکن نشد',!ok)})};
+A.check=function(){UI.prev='';PEND=null;var d=D;openCode($('code').value).then(function(t){if(D===d)showCode(t)},function(e){if(D!==d)return;UI.prev='<div class="note bad">'+(e&&e.message=='nokey'?'این پیام با کلید دیگری رمز شده است. اگر گوشی را عوض کرده‌اید، پشتیبان قبلی را بازیابی کنید؛ وگرنه متن دعوت را دوباره برای مادر بفرستید.':'کد خراب یا دست‌کاری شده است. از مادر بخواهید دوباره بفرستد.')+'</div>';render()})};
+function showCode(text){try{var r=decodeCode(text),ex=D.pts[r.id];PEND=r;
+ UI.prev='<div class="note '+(ex&&r.t<ex.upd?'warn':'ok')+'"><b>'+esc(r.n||'بدون نام')+'</b> • '+status(r)+'<br>زمان ارسال: '+fdt(r.t)+'<br>'+(ex?'پرونده‌ی موجود به‌روزرسانی می‌شود.':'مادر جدید ثبت می‌شود.')+(ex&&r.t<ex.upd?'<br>این کد قدیمی‌تر از آخرین اطلاعات است؛ فقط سوابق اضافه می‌شود.':'')+'<br>محتوا: '+[r.pf?'پرونده':null,r.lg?(r.lg.length+' ثبت پایش'):null,r.kk?(r.kk.length+' شمارش حرکات'):null,r.ep?'ادینبورگ':null,r.bg?(r.bg.length+' ثبت رشد'):null,r.sx&&r.sx[1].length?'⚠️ علائم خطر':null].filter(Boolean).join('، ')+'<div class="row"><button class="btn" data-a="savePend">ذخیره</button></div></div>'}
+ catch(e){UI.prev='<div class="note bad">'+(e.message=='nocode'?'کدی پیدا نشد. پیام را کامل کپی کنید؛ کد با «MAMA3:» یا «MAMA2:» شروع و با «:END» تمام می‌شود.':'کد خراب یا نامعتبر است. از مادر بخواهید دوباره بفرستد.')+'</div>'}render()}
+var PEND=null;
+A.savePend=function(){if(!PEND)return;var m=merge(PEND);PEND=null;UI.prev='';save().then(function(){CUR=m.p.id;VIEW='pt';render();scrollTo(0,0);toast(m.isNew?'مادر جدید ثبت شد':'پرونده به‌روز شد')})};
+A.paste=function(){if(window.Android&&Android.readClip){$('code').value=Android.readClip()||'';A.check();return}if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(function(t){$('code').value=t;A.check()},function(){toast('دسترسی به حافظه داده نشد؛ دستی بچسبانید.',1)});else toast('دستی بچسبانید.',1)};
+A.invCopy=function(){copy(fas(invite())+keyNote()).then(function(ok){toast(ok?'کپی شد':'کپی ممکن نشد',!ok)})};
+A.invShare=function(){var t=fas(invite())+keyNote();if(!nshare(t))A.invCopy()};
+A.mv=function(k,el){var p=D.pts[CUR];p.mv=p.mv||{};if(el.checked)p.mv[k]=1;else delete p.mv[k];save();render()};
+A.setNx=function(){D.pts[CUR].nx=gd('nx');save();render();toast('نوبت ثبت شد')};
+A.clrNx=function(){D.pts[CUR].nx=null;save();render()};
+A.addNote=function(){var x=$('nt').value.trim();if(!x)return;D.pts[CUR].notes.push({t:Date.now(),x:x.slice(0,2000)});save();render()};
+A.delNote=function(i){if(!confirm('یادداشت حذف شود؟'))return;D.pts[CUR].notes.splice(+i,1);save();render()};
+A.delPt=function(){if(!confirm('پرونده‌ی این مادر از این گوشی حذف شود؟'))return;delete D.pts[CUR];CUR=null;VIEW='list';save();render()};
+A.print=function(){if(window.Android&&Android.print){Android.print();return}try{window.print()}catch(e){toast('چاپ ممکن نشد.',1)}};
+A.setMe=function(){var ph=$('mp').value.trim();if(ph&&!waNum(ph)){toast('شماره نامعتبر است.',1);return}D.me={n:$('mn').value.trim().slice(0,60),org:$('mo').value.trim().slice(0,80),ph:waNum(ph)};save();render();toast('ذخیره شد')};
+A.chPin=function(){var o=lat($('o1').value),a=lat($('n1').value),b=lat($('n2').value),blob;if(a.length<6){toast('رمز جدید باید حداقل ۶ رقم یا حرف باشد.',1);return}if(a!==b){toast('تکرار رمز یکسان نیست.',1);return}try{blob=JSON.parse(localStorage.getItem(LS_ENC))}catch(e){}
+ unseal(blob,o).then(function(){var s=crypto.getRandomValues(new Uint8Array(16));return derive(a,s,IT).then(function(k){KEY=k;SALT=s;return save()})}).then(function(){toast('رمز تغییر کرد');render()},function(){toast('رمز فعلی درست نیست.',1)})};
+A.bkSave=function(){(MODE=='enc'?sealWith(KEY,SALT,D):Promise.resolve({app:'mama-mw',v:0,plain:D})).then(function(b){var d=new Date();var r=download('mama-midwife-backup-'+d.getFullYear()+P2(d.getMonth()+1)+P2(d.getDate())+'.json',JSON.stringify(b));if(r===true)toast('فایل پشتیبان ذخیره شد');else if(!r)toast('ذخیره‌ی فایل ممکن نشد.',1)})};
+var BKF=null;
+A.bkFile=function(_,el){var f=el.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{BKF=JSON.parse(r.result);if(BKF.app!='mama-mw')throw 0;UI.bkm='<div class="note">فایل خوانده شد؛ رمز همان پشتیبان را وارد کنید و «بازیابی» را بزنید.</div>'}catch(e){BKF=null;UI.bkm='<div class="note bad">فایل پشتیبان معتبر نیست.</div>'}render()};r.readAsText(f)};
+A.bkRestore=function(){if(!BKF){toast('ابتدا فایل را انتخاب کنید.',1);return}var pin=lat($('bp').value);if(!confirm('اطلاعات فعلی با پشتیبان جایگزین شود؟'))return;
+ var old=D&&D.ks||[];
+ unseal(BKF,pin).then(function(r){D=r.d;D.pts=D.pts||{};D.ks=D.ks||[];old.forEach(function(k){if(!D.ks.some(function(x){return x.x==k.x&&x.y==k.y}))D.ks.push(k)});KEY=r.k;SALT=r.salt;return save()}).then(function(){ensureKey();BKF=null;UI.bkm='';toast('بازیابی شد؛ از این پس رمز همان پشتیبان معتبر است.');VIEW='list';render()},function(){toast('رمز پشتیبان درست نیست.',1)})};
+A.wipeAll=function(){if(!confirm('همه‌ی پرونده‌ها و رمز از این گوشی پاک شود؟ این کار برگشت‌پذیر نیست.'))return;if(!confirm('مطمئن هستید؟'))return;try{localStorage.removeItem(LS_ENC);localStorage.removeItem(LS_PLAIN)}catch(e){}D=null;KEY=null;CUR=null;UI={};VIEW='lock';render()};
+
+document.addEventListener('click',function(e){var el=e.target.closest('[data-a]');if(!el||el.disabled)return;var f=A[el.dataset.a];if(f){e.preventDefault();f(el.dataset.v,el,e)}});
+document.addEventListener('change',function(e){var el=e.target.closest('[data-c]');if(!el)return;var f=A[el.dataset.c];if(f)f(el.dataset.v,el,e)});
+document.addEventListener('input',function(e){if(e.target.id=='q'){UI.q=e.target.value;var pos=e.target.selectionStart;render();var q=$('q');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(_){}}}});
+document.addEventListener('keydown',function(e){if(e.key=='Enter'&&e.target.id=='p1'&&VIEW=='lock'){var b=document.querySelector('[data-a=unlock],[data-a=setup]');if(b&&b.dataset.a=='unlock')A.unlock()}});
+['pointerdown','keydown','scroll'].forEach(function(ev){document.addEventListener(ev,function(){LAST=Date.now()},{passive:true})});
+document.addEventListener('visibilitychange',function(){if(document.hidden)HID=Date.now();else if(HID&&Date.now()-HID>60000)lock()});
+setInterval(function(){if(D&&MODE=='enc'&&Date.now()-LAST>5*6e4)lock()},15000);
+
+/* ===== Render ===== */
+function render(){var open=!!D;
+ $('hdr').innerHTML='<h1>👩‍⚕️ همراه ماما</h1>'+(open&&MODE=='enc'?'<button class="btn sec sm2" data-a="lock" aria-label="قفل">🔒 قفل</button>':'');
+ $('nav').style.display=open?'flex':'none';
+ $('nav').innerHTML=[['list','👥','مادران'],['imp','➕','افزودن'],['set','⚙️','تنظیمات']].map(function(t){var on=VIEW==t[0]||(VIEW=='pt'&&t[0]=='list');return'<button class="'+(on?'on':'')+'" data-a="nav" data-v="'+t[0]+'"'+(on?' aria-current="page"':'')+'><span aria-hidden="true">'+t[1]+'</span>'+t[2]+'</button>'}).join('');
+ $('main').innerHTML=!open?lockView():VIEW=='imp'?impView():VIEW=='set'?setView():VIEW=='pt'?ptView():listView();
+ fa($('app'));fa($('nav'));if(open)showFp();if(!open){var p=$('p1');if(p)p.focus()}}
+window.appBack=function(){if(D&&VIEW!='list'){VIEW='list';render();scrollTo(0,0);return true}return false};
+(function boot(){var hasBlob=false;try{hasBlob=!!localStorage.getItem(LS_ENC)}catch(e){}
+ if(!hasBlob&&!HAS_CRYPTO){MODE='plain';try{D=JSON.parse(localStorage.getItem(LS_PLAIN)||'null')}catch(e){}if(!D||!D.pts)D=fresh();VIEW='list';setTimeout(function(){toast('رمزنگاری در این مرورگر در دسترس نیست؛ اطلاعات بدون رمز ذخیره می‌شود.',1)},500)}
+ render()})();
+</script>
+</body>
+</html>
