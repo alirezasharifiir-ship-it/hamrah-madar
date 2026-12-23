@@ -6,10 +6,16 @@
 <meta name="theme-color" content="#b83e62">
 <meta name="color-scheme" content="light dark">
 <title>همراه مادر</title>
-<link rel="preconnect" href="https://fonts.googleapis.com/">
-<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="mother.webmanifest.json">
+<link rel="icon" type="image/png" href="icons/mother-192.png">
+<link rel="apple-touch-icon" href="icons/mother-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="همراه مادر">
 <style>
+@font-face{font-family:Vazirmatn;font-weight:400;font-display:swap;src:url(fonts/Vazirmatn-Regular.woff2) format('woff2')}
+@font-face{font-family:Vazirmatn;font-weight:600;font-display:swap;src:url(fonts/Vazirmatn-SemiBold.woff2) format('woff2')}
+@font-face{font-family:Vazirmatn;font-weight:700;font-display:swap;src:url(fonts/Vazirmatn-Bold.woff2) format('woff2')}
 :root{--bg:#fdf6f7;--card:#fff;--tx:#33242a;--mu:#6f5e65;--ac:#b83e62;--ac2:#fbe3ea;--bd:#ecd6dc;--btn:#b83e62;--red:#b71c1c;--redbtn:#b71c1c;--redbg:#fdecea;--amb:#6e4300;--ambbg:#fff1d6;--ok:#1f6b45;--okbg:#e3f3ea;--wa:#16794a;--yt:#c62828;--ap:#ad1457;--focus:#1a5fb4}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1418;--card:#271d22;--tx:#f3e6ea;--mu:#bba6ae;--ac:#ef86a2;--ac2:#3d2630;--bd:#43313a;--btn:#b8456a;--red:#ff8a80;--redbg:#3b1a1a;--amb:#ffcc80;--ambbg:#3a2a12;--ok:#81c995;--okbg:#17301f;--focus:#8ab4f8}}
 :root[data-theme="dark"]{--bg:#1b1418;--card:#271d22;--tx:#f3e6ea;--mu:#bba6ae;--ac:#ef86a2;--ac2:#3d2630;--bd:#43313a;--btn:#b8456a;--red:#ff8a80;--redbg:#3b1a1a;--amb:#ffcc80;--ambbg:#3a2a12;--ok:#81c995;--okbg:#17301f;--focus:#8ab4f8}
@@ -1143,7 +1149,7 @@ function aCard(){
  t+=m=='in'?aFld('acpw','رمز','','current-password'):aFld('acpw',m=='re'?'رمز جدید':'رمز <small>دست‌کم ۸ نویسه، نه فقط عدد</small>')+aFld('acp2','تکرار رمز');
  return C(t+'<button class="btn" data-a="'+{up:'acUp','in':'acIn',re:'acRe'}[m]+'">'+{up:'ساخت حساب','in':'ورود',re:'تعیین رمز جدید'}[m]+'</button>'+(m=='up'?'<p class="sm">پس از ساخت حساب یک کد بازیابی می‌گیرید. بدون رمز و بدون آن کد، پشتیبان آنلاین باز نمی‌شود. شماره‌ی شما با پیامک بررسی نمی‌شود؛ آن را درست وارد کنید.</p>':''))}
 function accTab(){if(AON===null&&canEnc())setTimeout(A.acPing,0);
- return aCard()+C('<h3>مشخصات من</h3><label>نام<input id="sn" maxlength="60" value="'+esc(S.me.n)+'" autocomplete="name"></label><label>شماره برای تماس ماما<input id="sp" dir="ltr" inputmode="tel" maxlength="20" value="'+esc(S.me.ph)+'"></label><button class="btn sec" data-a="meSave">ذخیره</button>')+(S.track=='preg'&&!S.end?profCard():'')+ctCard()+syncCard()+bkCard()+privacy()}
+ return aCard()+insCard()+C('<h3>مشخصات من</h3><label>نام<input id="sn" maxlength="60" value="'+esc(S.me.n)+'" autocomplete="name"></label><label>شماره برای تماس ماما<input id="sp" dir="ltr" inputmode="tel" maxlength="20" value="'+esc(S.me.ph)+'"></label><button class="btn sec" data-a="meSave">ذخیره</button>')+(S.track=='preg'&&!S.end?profCard():'')+ctCard()+syncCard()+bkCard()+privacy()}
 A.acPing=function(){if(!/^http/.test(location.protocol)||!window.fetch){AON=false;if(S.tab=='acc')render();return}if(AON=='w')return;var p=AON;AON='w';api('ping').then(function(){AON=true},function(){AON=false}).then(function(){if(S.tab=='acc'&&!aGood()&&!ANEW&&(p!==true))render()})};
 setTimeout(function(){if(!aGood()||ACC.cf)return;if(aFp()!=ACC.h){aAuto();return}api('list').then(function(r){if(aGood()&&!ABUSY&&r.rev!=ACC.rev){if(r.pid&&r.pid==ACC.pid){ACC.rev=r.rev;aStore();return}ACC.cf=1;aStore();if((S.tab=='home'||S.tab=='acc')&&!aTyping())render()}},function(){})},2500);
 window.addEventListener('online',function(){aAuto()});
@@ -1158,6 +1164,18 @@ function render(){var T=S.track,E=ended();if(E&&(S.tab=='shop'||S.tab=='guide'))
  hdr();fa($('app'));fa($('nav'));tick();showFp()}
 function tick(){var ft=$('ftm');if(ft&&S.tm.f)ft.textContent=fas(fmtSec(fElapsed()));var stt=$('stm');if(stt&&S.tm.s)stt.textContent=fas(fmtSec((Date.now()-S.tm.s.s)/1000));var kt=$('kt');if(kt)kt.textContent=fas(kickStatus());var cs=$('cs');if(cs&&S.ctr.cur)cs.textContent=fas('('+Math.round((Date.now()-S.ctr.cur)/1000)+' ثانیه)')}
 setInterval(function(){tick();pfTick();micTick();dueToast();if(S.kick.s&&!UI.kUrg&&Date.now()-S.kick.s>=120*6e4&&S.tab=='log'){UI.kUrg=1;render()}},1000);
+/* ===== نصب روی گوشی (وب‌اپ) ===== */
+var INS=null;
+function isApp(){return!!window.Android||navigator.standalone===true||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)}
+window.addEventListener('beforeinstallprompt',function(e){INS=e;var b=$('insb');if(b)b.hidden=false});
+window.addEventListener('appinstalled',function(){INS=null;toast('اپ روی گوشی نصب شد')});
+A.install=function(){if(!INS){toast('از منوی مرورگر «نصب برنامه» یا «افزودن به صفحه‌ی اصلی» را بزنید.',1);return}var e=INS;INS=null;e.prompt()};
+function insCard(){if(isApp()||!/^https?:/.test(location.protocol))return'';
+ var u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1),an=/Android/.test(u),h='<h3>📲 نصب روی گوشی</h3><p class="sm">پس از نصب، اپ آیکن خودش را دارد و بدون اینترنت هم باز می‌شود.</p>';
+ if(ios)h+='<ol class="sm"><li>صفحه را در مرورگر سافاری باز کنید.</li><li>دکمه‌ی اشتراک‌گذاری (مربع با فلش رو به بالا) را بزنید.</li><li>«Add to Home Screen» یا «افزودن به صفحه‌ی اصلی» را بزنید.</li></ol><p class="sm">در آیفون، اپ نصب‌شده اطلاعات جداگانه دارد. برای انتقال، وارد حساب خود شوید یا فایل پشتیبان را بازیابی کنید.</p>';
+ else h+='<button class="btn" id="insb" data-a="install"'+(INS?'':' hidden')+'>نصب وب‌اپ</button><p class="sm">اگر دکمه‌ی نصب نیست، از منوی مرورگر «نصب برنامه» یا «افزودن به صفحه‌ی اصلی» را بزنید.</p>'+(an?'<p class="sm">یا <a href="../downloads/HamrahMadar-2.0.apk" download>دانلود فایل APK اندروید</a>. اطلاعات این صفحه خودکار به APK نمی‌رود. برای انتقال، وارد حساب خود شوید یا فایل پشتیبان را بازیابی کنید.</p>':'');
+ return C(h)}
+if('serviceWorker'in navigator&&window.isSecureContext&&!window.Android&&/^http/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 window.appBack=function(){if(S.tab!='home'){S.tab='home';save();render();scrollTo(0,0);return true}return false};
 render();
 </script>

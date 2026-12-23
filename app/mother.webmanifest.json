@@ -1,0 +1,32 @@
+{
+ "id": "/app/mother.html",
+ "name": "همراه مادر",
+ "short_name": "همراه مادر",
+ "description": "همراه بارداری، پس از زایمان و کودک تا ۲ سالگی",
+ "lang": "fa",
+ "dir": "rtl",
+ "start_url": "mother.html",
+ "scope": "mother.html",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#fdf6f7",
+ "theme_color": "#b83e62",
+ "icons": [
+  {
+   "src": "icons/mother-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/mother-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/mother-mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

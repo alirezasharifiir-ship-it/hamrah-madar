@@ -7,10 +7,16 @@
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
 <title>همراه ماما | نسخه‌ی ماما</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="midwife.webmanifest.json">
+<link rel="icon" type="image/png" href="icons/midwife-192.png">
+<link rel="apple-touch-icon" href="icons/midwife-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="همراه ماما">
 <style>
+@font-face{font-family:Vazirmatn;font-weight:400;font-display:swap;src:url(fonts/Vazirmatn-Regular.woff2) format('woff2')}
+@font-face{font-family:Vazirmatn;font-weight:600;font-display:swap;src:url(fonts/Vazirmatn-SemiBold.woff2) format('woff2')}
+@font-face{font-family:Vazirmatn;font-weight:700;font-display:swap;src:url(fonts/Vazirmatn-Bold.woff2) format('woff2')}
 :root{--bg:#f4f8f6;--card:#fff;--tx:#1f2d29;--mu:#5c6b66;--ac:#2f6f5e;--ac2:#e2f0eb;--bd:#d6e4de;--btn:#2f6f5e;--red:#b71c1c;--redbtn:#b71c1c;--redbg:#fdecea;--amb:#6e4300;--ambbg:#fff1d6;--ok:#1f6b45;--okbg:#e3f3ea;--wa:#16794a;--focus:#1a5fb4}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a17;--card:#1b2622;--tx:#e6f0ec;--mu:#9fb3ab;--ac:#7fcfb5;--ac2:#22352e;--bd:#2c3d36;--btn:#2f6f5e;--red:#ff8a80;--redbg:#3b1a1a;--amb:#ffcc80;--ambbg:#3a2a12;--ok:#81c995;--okbg:#17301f;--focus:#8ab4f8}}
 :root[data-theme="dark"]{--bg:#121a17;--card:#1b2622;--tx:#e6f0ec;--mu:#9fb3ab;--ac:#7fcfb5;--ac2:#22352e;--bd:#2c3d36;--btn:#2f6f5e;--red:#ff8a80;--redbg:#3b1a1a;--amb:#ffcc80;--ambbg:#3a2a12;--ok:#81c995;--okbg:#17301f;--focus:#8ab4f8}
@@ -280,7 +286,7 @@ function ptView(){var p=D.pts[CUR];if(!p){VIEW='list';return listView()}var al=a
 function setView(){var me=D.me;return C('<h3>👩‍⚕️ مشخصات من</h3><label>نام<input id="mn" value="'+esc(me.n)+'"></label><label>مرکز یا مطب<input id="mo" value="'+esc(me.org)+'"></label><label>شماره‌ی واتس‌اپ من<input id="mp" dir="ltr" inputmode="tel" value="'+esc(me.ph?'+'+me.ph:'')+'"></label><button class="btn" data-a="setMe">ذخیره</button>')
  +(pubCode()?C('<h3>🔑 کلید پیام‌های مادران</h3><p>کد تأیید: <b class="ltr" id="kfp">…</b></p><p class="sm">وقتی مادر کلید را وارد کرد، یک بار تلفنی بررسی کنید که همین کد را می‌بیند. کلید در متن «دعوت مادر» هست و محرمانه نیست.</p><div class="note warn">کلید بازکردن پیام‌ها فقط روی این دستگاه و در فایل پشتیبان رمزدار است. همین حالا یک پشتیبان تازه بگیرید و روی دستگاه دیگر، همان پشتیبان را بازیابی کنید.</div><button class="btn sec" data-a="keyCopy">کپی کلید</button>'):'')
  +(MODE=='enc'?C('<h3>🔐 تغییر رمز</h3><input id="o1" type="password" autocomplete="current-password" placeholder="رمز فعلی"><input id="n1" type="password" autocomplete="new-password" placeholder="رمز جدید (حداقل ۶)"><input id="n2" type="password" autocomplete="new-password" placeholder="تکرار رمز جدید"><button class="btn" data-a="chPin">تغییر رمز</button><p class="sm">برنامه پس از ۵ دقیقه بی‌کاری یا رفتن به برنامه‌ی دیگر قفل می‌شود.</p>'):'<div class="note bad">رمزنگاری فعال نیست.</div>')
- +C('<h3>💾 پشتیبان رمزدار</h3><p class="sm">فایل پشتیبان با رمز فعلی رمزنگاری می‌شود. آن را جای امن نگه دارید.</p><div class="row"><button class="btn" data-a="bkSave">ذخیره‌ی فایل پشتیبان</button></div><label>بازیابی از فایل (جایگزین اطلاعات فعلی)<input type="file" accept=".json,application/json" data-c="bkFile"></label><input id="bp" type="password" placeholder="رمز همان پشتیبان"><button class="btn sec" data-a="bkRestore">بازیابی</button>'+(UI.bkm||''))
+ +insCard()+C('<h3>💾 پشتیبان رمزدار</h3><p class="sm">فایل پشتیبان با رمز فعلی رمزنگاری می‌شود. آن را جای امن نگه دارید.</p><div class="row"><button class="btn" data-a="bkSave">ذخیره‌ی فایل پشتیبان</button></div><label>بازیابی از فایل (جایگزین اطلاعات فعلی)<input type="file" accept=".json,application/json" data-c="bkFile"></label><input id="bp" type="password" placeholder="رمز همان پشتیبان"><button class="btn sec" data-a="bkRestore">بازیابی</button>'+(UI.bkm||''))
  +C('<h3>حریم خصوصی و قانون</h3>'+legal()+'<p class="sm">طبق منشور حقوق بیمار، مادر حق دارد بداند چه اطلاعاتی از او نگه‌داری می‌شود. اطلاعات فقط روی همین گوشی است و به هیچ سروری فرستاده نمی‌شود. برای ثبت رسمی، اطلاعات را در سامانه‌ی سیب یا پرونده‌ی رسمی وارد کنید.</p><button class="btn red" data-a="wipeAll">حذف همه‌ی اطلاعات</button>')}
 
 /* ===== Actions ===== */
@@ -336,6 +342,18 @@ function render(){var open=!!D;
  $('nav').innerHTML=[['list','👥','مادران'],['imp','➕','افزودن'],['set','⚙️','تنظیمات']].map(function(t){var on=VIEW==t[0]||(VIEW=='pt'&&t[0]=='list');return'<button class="'+(on?'on':'')+'" data-a="nav" data-v="'+t[0]+'"'+(on?' aria-current="page"':'')+'><span aria-hidden="true">'+t[1]+'</span>'+t[2]+'</button>'}).join('');
  $('main').innerHTML=!open?lockView():VIEW=='imp'?impView():VIEW=='set'?setView():VIEW=='pt'?ptView():listView();
  fa($('app'));fa($('nav'));if(open)showFp();if(!open){var p=$('p1');if(p)p.focus()}}
+/* ===== نصب روی گوشی (وب‌اپ) ===== */
+var INS=null;
+function isApp(){return!!window.Android||navigator.standalone===true||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)}
+window.addEventListener('beforeinstallprompt',function(e){INS=e;var b=$('insb');if(b)b.hidden=false});
+window.addEventListener('appinstalled',function(){INS=null;toast('اپ روی گوشی نصب شد')});
+A.install=function(){if(!INS){toast('از منوی مرورگر «نصب برنامه» یا «افزودن به صفحه‌ی اصلی» را بزنید.',1);return}var e=INS;INS=null;e.prompt()};
+function insCard(){if(isApp()||!/^https?:/.test(location.protocol))return'';
+ var u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1),an=/Android/.test(u),h='<h3>📲 نصب روی گوشی</h3><p class="sm">پس از نصب، اپ آیکن خودش را دارد و بدون اینترنت هم باز می‌شود.</p>';
+ if(ios)h+='<ol class="sm"><li>صفحه را در مرورگر سافاری باز کنید.</li><li>دکمه‌ی اشتراک‌گذاری (مربع با فلش رو به بالا) را بزنید.</li><li>«Add to Home Screen» یا «افزودن به صفحه‌ی اصلی» را بزنید.</li></ol><p class="sm">در آیفون، اپ نصب‌شده اطلاعات جداگانه دارد. برای انتقال، فایل پشتیبان رمزدار بگیرید و آنجا بازیابی کنید.</p>';
+ else h+='<button class="btn" id="insb" data-a="install"'+(INS?'':' hidden')+'>نصب وب‌اپ</button><p class="sm">اگر دکمه‌ی نصب نیست، از منوی مرورگر «نصب برنامه» یا «افزودن به صفحه‌ی اصلی» را بزنید.</p>'+(an?'<p class="sm">یا <a href="../downloads/HamrahMama-2.0.apk" download>دانلود فایل APK اندروید</a>. اطلاعات این صفحه خودکار به APK نمی‌رود. برای انتقال، فایل پشتیبان رمزدار بگیرید و آنجا بازیابی کنید.</p>':'');
+ return C(h)}
+if('serviceWorker'in navigator&&window.isSecureContext&&!window.Android&&/^http/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 window.appBack=function(){if(D&&VIEW!='list'){VIEW='list';render();scrollTo(0,0);return true}return false};
 (function boot(){var hasBlob=false;try{hasBlob=!!localStorage.getItem(LS_ENC)}catch(e){}
  if(!hasBlob&&!HAS_CRYPTO){MODE='plain';try{D=JSON.parse(localStorage.getItem(LS_PLAIN)||'null')}catch(e){}if(!D||!D.pts)D=fresh();VIEW='list';setTimeout(function(){toast('رمزنگاری در این مرورگر در دسترس نیست؛ اطلاعات بدون رمز ذخیره می‌شود.',1)},500)}

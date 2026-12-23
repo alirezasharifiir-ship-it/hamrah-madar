@@ -1,0 +1,32 @@
+{
+ "id": "/app/midwife.html",
+ "name": "همراه ماما",
+ "short_name": "همراه ماما",
+ "description": "پرونده‌ی مادران برای ماما",
+ "lang": "fa",
+ "dir": "rtl",
+ "start_url": "midwife.html",
+ "scope": "midwife.html",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#f4f8f6",
+ "theme_color": "#2f6f5e",
+ "icons": [
+  {
+   "src": "icons/midwife-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/midwife-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/midwife-mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
