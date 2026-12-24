@@ -52,7 +52,7 @@ p{margin:0 0 8px}
 .pb{height:10px;background:var(--ac2);border-radius:6px;margin:8px 0;overflow:hidden}.pb i{display:block;height:100%;background:var(--ac)}
 input,select,textarea{font:inherit;font-size:16px;padding:8px 10px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);width:100%;margin:4px 0;min-height:44px}
 textarea{min-height:80px;resize:vertical}
-input[type=checkbox]{width:22px;height:22px;min-height:0;margin:3px 0 0;padding:0;flex:none;accent-color:var(--btn)}
+input[type=checkbox],input[type=radio]{width:22px;height:22px;min-height:0;margin:3px 0 0;padding:0;flex:none;accent-color:var(--btn)}
 input[type=file]{font-size:14px}
 label{display:block;font-size:14px;margin:4px 0}
 .dp{display:flex;gap:6px}.dp select{flex:1;min-width:0}
@@ -1110,8 +1110,14 @@ function aIn(ph,tok,dk,rev){var old=ACC&&ACC.ph==ph?ACC:null;ACC={ph:ph,tok:tok,
  if(!rev||old&&old.rev==rev)return aPut().then(function(){render();toast('وارد شدید و پشتیبان گرفته شد.')},function(x){render();throw x});
  if(!hasData())return aTake().then(function(){toast('اطلاعات شما برگشت.')},function(x){ACC.cf=1;aStore();render();throw x});
  ACC.cf=1;aStore();render();toast('وارد شدید. حالا یکی از دو نسخه را انتخاب کنید.');return Promise.resolve()}
-A.acUp=function(){var ph=aPh();if(!ph)return;var pw=aNewPw('acpw','acp2');if(!pw)return;var dk=crypto.getRandomValues(new Uint8Array(32)),rc=aCode();
- aRun(function(){return Promise.all([aPwKeys(pw,ph),aRcKeys(rc,ph)]).then(function(k){return Promise.all([aEnc(k[0].w,dk,'dk'),aEnc(k[1].w,dk,'dk')]).then(function(w){return api('register',{ph:ph,auth:k[0].a,wk:w[0],rauth:k[1].a,wr:w[1]})})}).then(function(r){ANEW=rc;return aIn(ph,r.tok,dk,0)})})};
+/* A phone may be shared: whose data is already on it is asked before it enters a new account. */
+function aHas(){return hasData()||!!S.me.n}
+function aEmpty(ph){if(MIC)micStop();noiseStop();try{localStorage.removeItem('mama_prev')}catch(e){}S=DEF();S.me.ph=ph?'0'+ph.slice(2):'';S.tab='acc';UI={};save()}
+A.acUp=function(){var ph=aPh();if(!ph)return;var pw=aNewPw('acpw','acp2');if(!pw)return;var nw=false;
+ if($('acmy')){nw=$('acnw').checked;if(!nw&&!$('acmy').checked){toast('بگویید اطلاعات روی این گوشی مال کیست.',1);return}
+  if(nw&&!confirm('اطلاعات قبلی'+(S.me.n?' («'+S.me.n+'»)':'')+' از این گوشی پاک شود و حساب شما خالی شروع شود؟ اگر صاحبش پشتیبان ندارد، برنمی‌گردد.'))return}
+ var dk=crypto.getRandomValues(new Uint8Array(32)),rc=aCode();
+ aRun(function(){return Promise.all([aPwKeys(pw,ph),aRcKeys(rc,ph)]).then(function(k){return Promise.all([aEnc(k[0].w,dk,'dk'),aEnc(k[1].w,dk,'dk')]).then(function(w){return api('register',{ph:ph,auth:k[0].a,wk:w[0],rauth:k[1].a,wr:w[1]})})}).then(function(r){ANEW=rc;if(nw)aEmpty(ph);return aIn(ph,r.tok,dk,0)})})};
 A.acIn=function(){var ph=aPh(),pw=aPw('acpw');if(!ph)return;if(!pw){toast('رمز را وارد کنید.',1);return}
  aRun(function(){return aPwKeys(pw,ph).then(function(k){return api('login',{ph:ph,auth:k.a}).then(function(r){return aDec(k.w,r.wk,'dk').then(function(dk){return aIn(ph,r.tok,dk,r.rev)})})})})};
 A.acRe=function(){var ph=aPh(),rc=aRead('accd');if(!ph)return;if(rc.length!=25){toast('کد بازیابی ۲۵ نویسه دارد.',1);return}var pw=aNewPw('acpw','acp2');if(!pw)return;
@@ -1125,6 +1131,9 @@ A.acMine=function(){if(!confirm('اطلاعات همین گوشی نگه داش�
 function aBye(){clearTimeout(ATM);ATM=0;ACC=null;ANEW='';ALS=null;aStore()}
 A.acOut=function(){if(!confirm('از حساب خارج شوید؟ اطلاعات روی این گوشی می‌ماند ولی دیگر خودکار پشتیبان گرفته نمی‌شود.'))return;var done=function(){aBye();UI={};render();toast('از حساب خارج شدید.')};
  aRun(function(){return(ACC.cf||aFp()==ACC.h?Promise.resolve():aPut()).catch(function(){}).then(function(){return api('logout')}).then(done,done)})};
+A.acOutW=function(){if(!confirm('از حساب خارج شوید و اطلاعات از این گوشی پاک شود؟ با شماره و رمز خودتان برمی‌گردد.'))return;
+ aRun(function(){return(aFp()==ACC.h?api('list').then(function(r){if(r.rev!=ACC.rev)throw{e:'conflict'}}):aPut()).then(function(){if(ACC.na)throw{e:'na'};return api('logout').catch(function(){})}).then(function(){aBye();aEmpty();render();scrollTo(0,0);toast('خارج شدید و اطلاعات از این گوشی پاک شد.')})
+  .catch(function(x){render();toast(x&&x.e=='na'?'آلبوم در پشتیبان آنلاین نیست. اول فایل پشتیبان بگیرید؛ چیزی پاک نشد.':'پشتیبان آنلاین کامل نشد؛ برای همین چیزی پاک نشد.',1)})})};
 A.acDel=function(){var pw=aPw('acd');if(!pw){toast('رمز را وارد کنید.',1);return}if(!confirm('حساب و همه‌ی پشتیبان‌های روی سرور پاک شود؟ این کار برگشت‌پذیر نیست. اطلاعات روی این گوشی می‌ماند.'))return;
  aRun(function(){return aPwKeys(pw,ACC.ph).then(function(k){return api('delete',{auth:k.a})}).then(function(){aBye();UI={};render();toast('حساب پاک شد.')})})};
 A.acM=function(v){UI.am=v;render()};
@@ -1137,16 +1146,17 @@ function aFld(id,l,t,ac){return'<label>'+l+'<input id="'+id+'" type="'+(t||'pass
 function aCard(){
  if(ANEW)return C('<h2>کد بازیابی شما</h2><p>اگر رمز را فراموش کنید، <b>فقط با این کد</b> می‌شود اطلاعات را از سرور برگرداند. ما نمی‌توانیم آن را برای شما پیدا کنیم. روی کاغذ بنویسید و جای امنی نگه دارید.</p><p class="ctr ltr" style="font-size:19px;font-weight:700;word-break:break-word" data-nofa id="acrc">'+aShow(ANEW)+'</p><div class="row"><button class="btn" data-a="acOk">نوشتم</button><button class="btn sec" data-a="acCopy">کپی کد</button></div>');
  if(aGood()){var h='<h2>👤 حساب من</h2><p>شماره: <bdo dir="ltr">'+fmtPh(ACC.ph)+'</bdo></p>';
-  if(ACC.cf)h+='<div class="note warn"><b>روی سرور نسخه‌ای هست که با این گوشی فرق دارد</b>، مثلاً از گوشی دیگر شما. تا انتخاب نکنید، پشتیبان خودکار متوقف است.<div class="row"><button class="btn" data-a="acGet" data-v="">گرفتن نسخه‌ی سرور</button><button class="btn sec" data-a="acMine">نگه داشتن نسخه‌ی این گوشی</button></div></div>';
+  if(ACC.cf)h+='<div class="note warn"><b>روی سرور نسخه‌ای هست که با این گوشی فرق دارد</b>، مثلاً از گوشی دیگر شما. تا انتخاب نکنید، پشتیبان خودکار متوقف است.'+(S.me.n?' اطلاعات این گوشی به نام «'+esc(S.me.n)+'» است؛ اگر مال شما نیست، نسخه‌ی سرور را بگیرید.':'')+'<div class="row"><button class="btn" data-a="acGet" data-v="">گرفتن نسخه‌ی سرور</button><button class="btn sec" data-a="acMine">نگه داشتن نسخه‌ی این گوشی</button></div></div>';
   else h+='<p class="sm" id="acst">'+aStTxt()+'</p><div class="row"><button class="btn" data-a="acNow">پشتیبان‌گیری همین حالا</button><button class="btn sec" data-a="acList">نسخه‌های قبلی</button></div>';
   if(ALS)h+=ALS.map(function(b){return'<div class="it"><div class="f1">'+fdt(b.t*1000)+'</div><button class="btn sec" data-a="acGet" data-v="'+esc(b.d)+'">برگرداندن</button></div>'}).join('');
-  return C(h+'<div class="note ok">🔒 اطلاعات روی گوشی شما رمز می‌شود و سرور نمی‌تواند آن را بخواند. فقط شماره‌ی شما و زمان پشتیبان‌ها روی سرور خواناست.</div><details><summary>تغییر رمز و کد بازیابی</summary><p class="sm">با این کار گوشی‌های دیگر از حساب خارج می‌شوند.</p>'+aFld('aco','رمز فعلی','','current-password')+aFld('acpw','رمز جدید')+aFld('acp2','تکرار رمز جدید')+'<button class="btn" data-a="acCh">تغییر رمز</button></details><details><summary>حذف حساب</summary>'+aFld('acd','رمز','','current-password')+'<button class="btn red" data-a="acDel">حذف حساب از سرور</button></details><button class="btn sec" data-a="acOut">خروج از حساب</button>')}
+  return C(h+'<div class="note ok">🔒 اطلاعات روی گوشی شما رمز می‌شود و سرور نمی‌تواند آن را بخواند. فقط شماره‌ی شما و زمان پشتیبان‌ها روی سرور خواناست.</div><details><summary>تغییر رمز و کد بازیابی</summary><p class="sm">با این کار گوشی‌های دیگر از حساب خارج می‌شوند.</p>'+aFld('aco','رمز فعلی','','current-password')+aFld('acpw','رمز جدید')+aFld('acp2','تکرار رمز جدید')+'<button class="btn" data-a="acCh">تغییر رمز</button></details><details><summary>حذف حساب</summary>'+aFld('acd','رمز','','current-password')+'<button class="btn red" data-a="acDel">حذف حساب از سرور</button></details><div class="row"><button class="btn sec" data-a="acOut">خروج از حساب</button>'+(ACC.cf?'':'<button class="btn sec" data-a="acOutW">خروج و پاک کردن این گوشی</button>')+'</div><p class="sm">اگر کس دیگری هم از این گوشی استفاده می‌کند، دومی را بزنید تا اطلاعات شما روی آن نماند.</p>')}
  var m=UI.am||(ACC?'in':'up'),t='<h2>👤 حساب من</h2>'+(ACC?'<div class="note warn">از حساب خارج شده‌اید و پشتیبان خودکار متوقف است. دوباره وارد شوید.</div>':'');
  if(!canEnc()||AON===false)return C(t+'<p>حساب آنلاین الان در دسترس نیست. همه‌ی بخش‌های اپ بدون حساب کار می‌کند.</p>'+(canEnc()?'<button class="btn sec" data-a="acPing">تلاش دوباره</button>':''));
  if(AON===null||AON=='w')return C(t+'<p class="sm">در حال بررسی…</p>');
  t+='<p class="sm">اختیاری است. با حساب، از اطلاعات شما خودکار پشتیبان رمزشده گرفته می‌شود و روی گوشی جدید برمی‌گردد.</p><div class="row">'+[['up','ساخت حساب'],['in','ورود'],['re','فراموشی رمز']].map(function(x){return'<button class="chip'+(m==x[0]?' on':'')+'" data-a="acM" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'+aFld('acph','شماره‌ی موبایل','tel','tel');
  if(m=='re')t+='<label>کد بازیابی<input id="accd" dir="ltr" autocomplete="off" autocapitalize="characters"></label>';
  t+=m=='in'?aFld('acpw','رمز','','current-password'):aFld('acpw',m=='re'?'رمز جدید':'رمز <small>دست‌کم ۸ نویسه، نه فقط عدد</small>')+aFld('acp2','تکرار رمز');
+ if(m=='up'&&aHas())t+='<div class="note"><b>روی این گوشی اطلاعات'+(S.me.n?' «'+esc(S.me.n)+'»':'')+' هست. مال کیست؟</b><label class="it"><input type="radio" name="acw" id="acmy"><span class="f1">مال خودم است؛ در حساب من ذخیره شود</span></label><label class="it"><input type="radio" name="acw" id="acnw"><span class="f1">مال کس دیگری است؛ پاک شود و خالی شروع کنم</span></label></div>';
  return C(t+'<button class="btn" data-a="'+{up:'acUp','in':'acIn',re:'acRe'}[m]+'">'+{up:'ساخت حساب','in':'ورود',re:'تعیین رمز جدید'}[m]+'</button>'+(m=='up'?'<p class="sm">پس از ساخت حساب یک کد بازیابی می‌گیرید. بدون رمز و بدون آن کد، پشتیبان آنلاین باز نمی‌شود. شماره‌ی شما با پیامک بررسی نمی‌شود؛ آن را درست وارد کنید.</p>':''))}
 function accTab(){if(AON===null&&canEnc())setTimeout(A.acPing,0);
  return aCard()+insCard()+C('<h3>مشخصات من</h3><label>نام<input id="sn" maxlength="60" value="'+esc(S.me.n)+'" autocomplete="name"></label><label>شماره برای تماس ماما<input id="sp" dir="ltr" inputmode="tel" maxlength="20" value="'+esc(S.me.ph)+'"></label><button class="btn sec" data-a="meSave">ذخیره</button>')+(S.track=='preg'&&!S.end?profCard():'')+ctCard()+syncCard()+bkCard()+privacy()}
@@ -1173,7 +1183,7 @@ A.install=function(){if(!INS){toast('از منوی مرورگر «نصب برن�
 function insCard(){if(isApp()||!/^https?:/.test(location.protocol))return'';
  var u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1),an=/Android/.test(u),h='<h3>📲 نصب روی گوشی</h3><p class="sm">پس از نصب، اپ آیکن خودش را دارد و بدون اینترنت هم باز می‌شود.</p>';
  if(ios)h+='<ol class="sm"><li>صفحه را در مرورگر سافاری باز کنید.</li><li>دکمه‌ی اشتراک‌گذاری (مربع با فلش رو به بالا) را بزنید.</li><li>«Add to Home Screen» یا «افزودن به صفحه‌ی اصلی» را بزنید.</li></ol><p class="sm">در آیفون، اپ نصب‌شده اطلاعات جداگانه دارد. برای انتقال، وارد حساب خود شوید یا فایل پشتیبان را بازیابی کنید.</p>';
- else h+='<button class="btn" id="insb" data-a="install"'+(INS?'':' hidden')+'>نصب وب‌اپ</button><p class="sm">اگر دکمه‌ی نصب نیست، از منوی مرورگر «نصب برنامه» یا «افزودن به صفحه‌ی اصلی» را بزنید.</p>'+(an?'<p class="sm">یا <a href="../downloads/HamrahMadar-2.0.apk" download>دانلود فایل APK اندروید</a>. اطلاعات این صفحه خودکار به APK نمی‌رود. برای انتقال، وارد حساب خود شوید یا فایل پشتیبان را بازیابی کنید.</p>':'');
+ else h+='<button class="btn" id="insb" data-a="install"'+(INS?'':' hidden')+'>نصب وب‌اپ</button><p class="sm">اگر دکمه‌ی نصب نیست، از منوی مرورگر «نصب برنامه» یا «افزودن به صفحه‌ی اصلی» را بزنید.</p>'+(an?'<p class="sm">یا <a href="../downloads/HamrahMadar-2.1.apk" download>دانلود فایل APK اندروید</a>. اطلاعات این صفحه خودکار به APK نمی‌رود. برای انتقال، وارد حساب خود شوید یا فایل پشتیبان را بازیابی کنید.</p>':'');
  return C(h)}
 if('serviceWorker'in navigator&&window.isSecureContext&&!window.Android&&/^http/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 window.appBack=function(){if(S.tab!='home'){S.tab='home';save();render();scrollTo(0,0);return true}return false};

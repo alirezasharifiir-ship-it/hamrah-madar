@@ -19,7 +19,7 @@ const{chromium}=require('playwright'),fs=require('fs'),os=require('os'),path=req
   // Sign up with existing data.
   await a.evaluate(()=>{S.lmp=addD(jNow(),-100);S.me.n='مادر آزمایشی';S.dl=[{t:Date.now(),k:'preg',s:{na:1},m:3,z:7,n:'یادداشت محرمانه'}];save();render()});
   await fill(a,{acph:'09120000001',acpw:'12345678',acp2:'12345678'});await a.click('[data-a=acUp]');assert(await a.evaluate(()=>$('toast').className.includes('bad')),'digits-only password is refused');
-  await fill(a,{acph:'۰۹۱۲۰۰۰۰۰۰۱',acpw:'گل‌سرخ123',acp2:'گل‌سرخ123'});await a.click('[data-a=acUp]');await a.waitForSelector('#acrc');await idle(a);
+  await fill(a,{acph:'۰۹۱۲۰۰۰۰۰۰۱',acpw:'گل‌سرخ123',acp2:'گل‌سرخ123'});await a.click('[data-a=acUp]');assert(await a.evaluate(()=>$('toast').textContent.includes('مال کیست')&&!ACC),'asks whose data it is');await a.check('#acmy');await a.click('[data-a=acUp]');await a.waitForSelector('#acrc');await idle(a);
   const code=await a.innerText('#acrc');assert(/^([0-9A-Z]{5}-){4}[0-9A-Z]{5}$/.test(code));if(process.env.SHOTS)await a.screenshot({path:process.env.SHOTS+'/acc-code.png'});await a.click('[data-a=acOk]');
   let st=await a.evaluate(()=>[ACC.rev,ACC.er,ACC.h==aFp()]);assert.deepEqual(st,[1,'',true]);if(process.env.SHOTS)await a.screenshot({path:process.env.SHOTS+'/acc.png',fullPage:true});
   // Nothing readable and no secret reaches the server.
@@ -33,6 +33,14 @@ const{chromium}=require('playwright'),fs=require('fs'),os=require('os'),path=req
   await a.evaluate(()=>{S.me.n='از گوشی اول';save();clearTimeout(ATM);ATM=0;aAuto()});await a.waitForFunction(()=>ACC.cf==1&&!ABUSY);assert.equal(await a.evaluate(()=>S.me.n),'از گوشی اول');
   await a.waitForSelector('[data-a=acMine]');await a.click('#nav [data-v=home]');assert((await txt(a)).includes('پشتیبان خودکار متوقف'));await acc(a);await a.click('[data-a=acMine]');await a.waitForFunction(()=>!ACC.cf&&ACC.rev==3&&!ABUSY);
   await b.reload();await b.waitForFunction(()=>ACC.cf==1);await acc(b);await b.click('[data-a=acGet]');await b.waitForFunction(()=>S.me.n=='از گوشی اول'&&!ACC.cf);await idle(b);
+  // Shared phone: a second mother starts empty, and leaving can clear the phone.
+  const s=await phone();await s.evaluate(()=>{S.lmp=addD(jNow(),-100);S.me.n='نفر اول';save();localStorage.setItem('mama_prev','نفر اول')});await acc(s);await s.waitForSelector('#acnw');if(process.env.SHOTS)await s.screenshot({path:process.env.SHOTS+'/own.png',fullPage:true});
+  await fill(s,{acph:'09120000077',acpw:'رمز نفر دوم',acp2:'رمز نفر دوم'});await s.check('#acnw');await s.click('[data-a=acUp]');await s.waitForSelector('#acrc');await idle(s);
+  assert.deepEqual(await s.evaluate(()=>[S.me.n,!!S.lmp,S.me.ph,ACC.rev,JSON.stringify(localStorage).includes('نفر اول')]),['',false,'09120000077',1,false]);
+  await s.click('[data-a=acOk]');await s.evaluate(()=>{S.lmp=addD(jNow(),-50);S.me.n='نفر دوم';save()});
+  await s.route('**/api/index.php?a=put',r=>r.abort(),{times:1});await s.click('[data-a=acOutW]');await s.waitForFunction(()=>$('toast').textContent.includes('چیزی پاک نشد'));await idle(s);assert(await s.evaluate(()=>!!ACC&&S.me.n=='نفر دوم'),'failed backup never clears');
+  await s.click('[data-a=acOutW]');await s.waitForFunction(()=>!ACC&&!ABUSY);assert(await s.evaluate(()=>!JSON.stringify(localStorage).includes('نفر دوم')));
+  await s.click('[data-a=acM][data-v=in]');await fill(s,{acph:'09120000077',acpw:'رمز نفر دوم'});await s.click('[data-a=acIn]');await s.waitForFunction(()=>S.me.n=='نفر دوم'&&!!S.lmp);await idle(s);await fill(s,{acd:'رمز نفر دوم'});await s.click('[data-a=acDel]');await s.waitForFunction(()=>!ACC&&!ABUSY);
   // A reply lost on the way is not a conflict.
   await a.evaluate(()=>{S.me.n='پاسخ گم‌شده';save();clearTimeout(ATM);ATM=0});await a.route('**/api/index.php?a=put',async r=>{await r.fetch();await r.abort()},{times:1});await a.evaluate(()=>aAuto());await a.waitForFunction(()=>ACC.er=='net'&&!ABUSY);
   await a.evaluate(()=>aAuto());await a.waitForFunction(()=>ACC.er==''&&!ABUSY);assert.deepEqual(await a.evaluate(()=>[ACC.cf,ACC.rev]),[0,5]);
@@ -41,7 +49,7 @@ const{chromium}=require('playwright'),fs=require('fs'),os=require('os'),path=req
   const al=await a.evaluate(()=>S.album.length);if(al){await a.waitForFunction(()=>ACC.na==1&&!ABUSY);await a.evaluate(()=>A.acGet(''));await a.waitForFunction(()=>!ABUSY);assert.equal(await a.evaluate(()=>S.album.length),al)}else console.log('note: album sample was not accepted');
   await a.evaluate(()=>{api=window.__api});
   // Previous versions.
-  execFileSync('php',['-r',`$p=new PDO('sqlite:${db}');$p->exec("PRAGMA busy_timeout=4000");for($i=1;$i<8;$i++)$p->exec("INSERT INTO backups SELECT uid,'2020-01-0$i',rev,1577836800,body FROM backups WHERE d>'2021' LIMIT 1");`]);
+  execFileSync('php',['-r',`$p=new PDO('sqlite:${db}');$p->exec("PRAGMA busy_timeout=4000");for($i=1;$i<8;$i++)$p->exec("INSERT INTO backups SELECT uid,'2020-01-0$i',rev,1577836800,body FROM backups WHERE d>'2021' AND uid=(SELECT id FROM users WHERE ph='989120000001') LIMIT 1");`]);
   await a.click('[data-a=acNow]');await idle(a);await a.click('[data-a=acList]');await a.waitForFunction(()=>ALS);assert.equal(await a.evaluate(()=>ALS.length),5);await a.click('[data-a=acGet][data-v="2020-01-05"]');await a.waitForFunction(()=>!ALS&&!ABUSY);
   // Change password: the other phone is signed out, old password and old code stop working.
   await fill(a,{aco:'گل‌سرخ123',acpw:'رمز-تازه-۵۵',acp2:'رمز-تازه-55'});await a.click('[data-a=acCh]');await a.waitForSelector('#acrc');await idle(a);const code2=await a.innerText('#acrc');assert.notEqual(code,code2);await a.click('[data-a=acOk]');

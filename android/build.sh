@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 : "${KEYSTORE:?}" "${KEYPASS_FILE:?}" "${OUT:?}"
-VER=2.0; CODE=20
+VER=2.1; CODE=21
 JAR=${ANDROID_JAR:-/usr/share/java/com.android.android-23.jar}
 W=$(mktemp -d); mkdir -p "$OUT" "$W/cls"
 javac -nowarn -source 8 -target 8 -encoding UTF-8 -bootclasspath "$JAR" -d "$W/cls" src/ir/hamrahmadar/app2/*.java
