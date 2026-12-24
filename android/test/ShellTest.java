@@ -29,9 +29,7 @@ public class ShellTest{
   MainActivity.Bridge b=a.new Bridge();assertTrue(b.copyText("سلام"));assertEquals("سلام",b.readClip());
   b.share("x");idle();assertEquals(Intent.ACTION_CHOOSER,Shadows.shadowOf(a).getNextStartedActivity().getAction());
   a.onBackPressed();ValueCallback<String> v=sw.getLastEvaluatedJavascriptCallback();v.onReceiveValue("1");assertFalse(a.isFinishing());v.onReceiveValue("0");assertTrue(a.isFinishing());c.pause().stop().destroy();}
- @Test public void mic(){
-  final int[] g={0,0};PermissionRequest r=new PermissionRequest(){public Uri getOrigin(){return Uri.parse(MainActivity.BASE+"/");}public String[] getResources(){return new String[]{RESOURCE_AUDIO_CAPTURE};}public void grant(String[] x){g[0]++;}public void deny(){g[1]++;}};
-  WebChromeClient k=sw.getWebChromeClient();k.onPermissionRequest(r);assertEquals(0,g[0]);
-  a.onRequestPermissionsResult(3,new String[]{"x"},new int[]{-1});assertEquals(1,g[1]);
-  Shadows.shadowOf(a.getApplication()).grantPermissions("android.permission.RECORD_AUDIO");k.onPermissionRequest(r);assertEquals(1,g[0]);}
+ @Test public void noDevicePermissions(){
+  final int[] g={0,0};sw.getWebChromeClient().onPermissionRequest(new PermissionRequest(){public Uri getOrigin(){return Uri.parse(MainActivity.BASE+"/");}public String[] getResources(){return new String[]{RESOURCE_AUDIO_CAPTURE};}public void grant(String[] x){g[0]++;}public void deny(){g[1]++;}});
+  assertEquals(0,g[0]);assertEquals(1,g[1]);}
 }

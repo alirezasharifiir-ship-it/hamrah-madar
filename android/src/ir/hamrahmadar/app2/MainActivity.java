@@ -1,6 +1,5 @@
 package ir.hamrahmadar.app2;
 
-import android.Manifest;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -12,7 +11,6 @@ import android.os.Bundle;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
 import android.webkit.JavascriptInterface;
-import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -36,12 +34,11 @@ import java.util.Locale;
 public class MainActivity extends Activity {
     static final String HOST = "mother.tadbirgaransh.com";
     static final String BASE = "https://" + HOST;
-    private static final int REQ_SAVE = 1, REQ_PICK = 2, REQ_MIC = 3;
+    private static final int REQ_SAVE = 1, REQ_PICK = 2;
 
     private WebView web;
     private String pendingSave;
     private ValueCallback<Uri[]> pendingPick;
-    private PermissionRequest pendingMic;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -143,28 +140,6 @@ public class MainActivity extends Activity {
             if (!start(i, REQ_PICK)) { pendingPick = null; return false; }
             return true;
         }
-        @Override public void onPermissionRequest(PermissionRequest r) {
-            boolean mic = r.getResources().length == 1
-                    && PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r.getResources()[0])
-                    && HOST.equals(r.getOrigin().getHost());
-            if (!mic) { r.deny(); return; }
-            if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-                r.grant(r.getResources());
-                return;
-            }
-            if (pendingMic != null) pendingMic.deny();
-            pendingMic = r;
-            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
-        }
-        @Override public void onPermissionRequestCanceled(PermissionRequest r) { if (r == pendingMic) pendingMic = null; }
-    }
-
-    @Override
-    public void onRequestPermissionsResult(int code, String[] p, int[] g) {
-        if (code != REQ_MIC || pendingMic == null) return;
-        PermissionRequest r = pendingMic;
-        pendingMic = null;
-        if (g.length > 0 && g[0] == PackageManager.PERMISSION_GRANTED) r.grant(r.getResources()); else r.deny();
     }
 
     @Override

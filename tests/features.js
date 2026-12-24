@@ -1,11 +1,11 @@
-// Checks agenda, calendar file, symptom log, loss path, several children, two-phone sync, microphone tool and the midwife hand-over. Needs Playwright: node tests/features.js
+// Checks agenda, calendar file, symptom log, loss path, several children, two-phone sync and the midwife hand-over. Needs Playwright: node tests/features.js
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),assert=require('assert');
 const APP=path.join(__dirname,'../app'),SH=process.env.SHOTS;
 (async()=>{
  const srv=http.createServer((q,r)=>{const f=path.join(APP,path.basename(q.url));if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.setHeader('content-type','text/html; charset=utf-8');r.end(fs.readFileSync(f))}).listen(0,'127.0.0.1');
  await new Promise(r=>srv.once('listening',r));const base=`http://127.0.0.1:${srv.address().port}/`;
  const br=await chromium.launch({args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']}),errs=[];
- const page=async(f,perm=['microphone','clipboard-read','clipboard-write'])=>{const c=await br.newContext({viewport:{width:390,height:844},acceptDownloads:true,permissions:perm});c.setDefaultTimeout(15000);await c.route(u=>!u.href.startsWith(base),r=>r.abort());const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());await p.goto(base+f);return p};
+ const page=async(f,perm=['clipboard-read','clipboard-write'])=>{const c=await br.newContext({viewport:{width:390,height:844},acceptDownloads:true,permissions:perm});c.setDefaultTimeout(15000);await c.route(u=>!u.href.startsWith(base),r=>r.abort());const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());await p.goto(base+f);return p};
  const shot=async(p,n)=>{if(SH)await p.screenshot({path:`${SH}/${n}.png`,fullPage:true})};
  const txt=p=>p.innerText('#main'),sub=async(p,v)=>{await p.click('#nav [data-v=log]');await p.click(`#main [data-a=sub][data-v=${v}]`)};
  try{
@@ -34,15 +34,9 @@ const APP=path.join(__dirname,'../app'),SH=process.env.SHOTS;
   await sub(p,'tst');await p.fill('#tsx','هموگلوبین ۱۱٫۸ <b>x</b>');await p.click('[data-a=tsAdd]');assert((await txt(p)).includes('<b>x</b>'));
   await sub(p,'ex');await p.click('[data-a=pfGo]');await p.evaluate(()=>{UI.pf=Date.now()-101000});await p.waitForFunction(()=>S.pfd[dkey(Date.now())]==1);
 
-  // Microphone: gated, silent about heart rate, released on leaving.
-  await sub(p,'mic');assert(await p.isDisabled('[data-a=micGo]'));await shot(p,'mic');await p.click('[data-c=micC]');await p.click('[data-a=micGo]');await p.waitForFunction(()=>MIC&&$('mcl').style.width!='0%');await p.selectOption('[data-c=micV]','2');assert.equal(await p.evaluate(()=>Math.round(MIC.g.gain.value)),10);
-  assert(!/BPM|ضربان در دقیقه/.test(await txt(p)));await p.evaluate(()=>{window.TR=MIC.st.getTracks()[0]});await p.click('#nav [data-v=home]');assert.deepEqual(await p.evaluate(()=>[MIC,TR.readyState]),[null,'ended']);
-  await sub(p,'mic');assert(await p.isDisabled('[data-a=micGo]'),'consent is asked every time');
-  await p.click('[data-c=micC]');await p.click('[data-a=micGo]');await p.waitForFunction(()=>MIC);await p.evaluate(()=>{MIC.s-=301000});await p.waitForFunction(()=>!MIC);
-  await p.evaluate(()=>{S.sx={t:Date.now(),l:['m2']};render()});assert.equal(await p.locator('[data-a=micGo]').count(),0);assert((await txt(p)).includes('الان وقت گوش دادن با گوشی نیست'));
-  await p.evaluate(()=>{S.sx=null;S.kh=[{t:Date.now(),n:6,min:120}];render()});assert.equal(await p.locator('[data-a=micGo]').count(),0);
-  await p.evaluate(()=>{S.kh=[];S.lmp=addD(jNow(),-100);render()});assert.equal(await p.locator('[data-a=micGo]').count(),0);await p.evaluate(()=>{S.lmp=addD(jNow(),-210);save();render()});
-  await p.evaluate(()=>{navigator.mediaDevices.getUserMedia=()=>Promise.reject(Object.assign(new Error(),{name:'NotAllowedError'}))});await p.click('[data-c=micC]');await p.click('[data-a=micGo]');await p.waitForFunction(()=>$('main').innerText.includes('اجازه‌ی میکروفن داده نشد'));
+  // No microphone tool; severe headache is urgent before week 20 and after a loss.
+  await p.click('#nav [data-v=log]');assert.equal(await p.locator('[data-a=sub][data-v=mic]').count(),0);assert(!/getUserMedia/.test(await p.content()));
+  assert.deepEqual(await p.evaluate(()=>{const k=[S.track,S.lmp,S.end],o=[],q=n=>{const w=syWarn({s:{hd:n},m:3});o.push(/note bad/.test(w)&&/سردرد شدید/.test(w))};S.track='preg';S.end=null;S.lmp=addD(jNow(),-70);q(3);q(2);S.lmp=addD(jNow(),-210);q(3);S.end={d:jNow()};q(3);[S.track,S.lmp,S.end]=k;return o}),[true,false,true,true]);
 
   // Backup round trip keeps everything.
   assert(await p.evaluate(()=>{const k=o=>JSON.stringify(o,Object.keys(o).sort()),a=JSON.parse(JSON.stringify(S)),b=clean(JSON.parse(JSON.stringify(S)));return ['ap','rx','rd','dl','ts','pfd','nm','kid','end'].every(x=>JSON.stringify(a[x])==JSON.stringify(b[x]))}));
