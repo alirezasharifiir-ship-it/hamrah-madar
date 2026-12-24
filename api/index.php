@@ -13,7 +13,7 @@ const MAX_BLOB = 7000000;       // characters of base64url
 const KEEP_DAYS = 5;            // number of daily versions kept
 const SESSION_DAYS = 180;
 const ACCOUNT_BYTES = 15000000; // all daily versions of one account together; the newest is always kept
-const VERSION = '2.7';          // shown by installed APKs as "a newer version exists"
+const VERSION = '2.8';          // shown by installed APKs as "a newer version exists"
 
 function out(array $d, int $code = 200): void { http_response_code($code); echo json_encode($d); exit; }
 function fail(string $e, int $code = 400, array $more = []): void { out(['e' => $e] + $more, $code); }

@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; script-src 'sha256-qBwS48VT2hcPY8nkMKsStO6buj0XSuIjpXiwhyEs4iQ='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; script-src 'sha256-kZNI43CqTq2Ij4hwcF1N3iEAx/k1NWKa36QyobhM/nQ='">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f6f5e">
 <meta name="color-scheme" content="light dark">
@@ -135,7 +135,7 @@ var CV=[[3,10,'۳ تا ۵ روزگی'],[14,20,'۱۴ تا ۱۵ روزگی'],[30,4
 var DP=['خونریزی از واژن','آبریزش','کاهش یا قطع حرکات جنین','سردرد شدید یا تاری دید','تشنج','درد شدید شکم','تب و لرز','ورم ناگهانی صورت و دست‌ها','استفراغ شدید','تنگی نفس یا درد قفسه‌ی سینه','انقباض منظم پیش از هفته‌ی ۳۷','افکار آسیب به خود','درد یا تورم یک ساق','ضربه یا تصادف','زردی'];
 var DM=['خونریزی شدید','تب یا لرز','ترشحات بدبو','درد شدید شکم','سردرد شدید یا تاری دید','تشنج','درد یا تورم یک ساق','تنگی نفس یا درد قفسه‌ی سینه','مشکل زخم','درد و قرمزی پستان با تب','افکار آسیب به خود یا نوزاد','احتباس ادرار','درد شدید محل بخیه','فشار به مقعد'];
 var DB=['شیر نخوردن','تشنج','تنفس تند یا سخت','تب یا سرد بودن بدن','بی‌حالی','زردی زودرس یا گسترده','عفونت بند ناف','استفراغ مکرر یا سبز','کبودی','ناله یا پرش پره‌های بینی','برآمدگی ملاج','جوش چرکی پوست'];
-var RK={ces:'سزارین قبلی',pe:'پره‌اکلامپسی قبلی',gdm:'دیابت بارداری قبلی',pt:'زایمان زودرس قبلی',sb:'سقط مکرر یا مرده‌زایی',chr:'بیماری زمینه‌ای',tw:'چندقلویی',rh:'Rh منفی',lbw:'نوزاد قبلی کم‌وزن',vte:'سابقه‌ی لخته یا بیماری انعقادی',vtf:'سابقه‌ی خانوادگی لخته',var:'واریس',smk:'سیگار یا قلیان',ivf:'روش کمک باروری'};
+var RK={ces:'سزارین قبلی',pe:'پره‌اکلامپسی قبلی',gdm:'دیابت بارداری قبلی',pt:'زایمان زودرس قبلی',sb:'سقط مکرر یا مرده‌زایی',chr:'بیماری زمینه‌ای',tw:'چندقلویی',rh:'Rh منفی',lbw:'نوزاد قبلی کم‌وزن',vte:'سابقه‌ی لخته یا بیماری انعقادی',vtf:'سابقه‌ی خانوادگی لخته',var:'واریس',smk:'سیگار یا قلیان',ivf:'روش کمک باروری',plc:'جفت سرراهی (این بارداری)',cvx:'سرکلاژ یا نارسایی دهانه‌ی رحم (این بارداری)',rom:'پاره شدن کیسه‌ی آب (این بارداری)'};
 /* Same keys and order as the mother's app. */
 var SY={wl:'آبریزش یا خیس شدن ناگهانی',vo:'استفراغ',na:'تهوع',hb:'سوزش سر دل',hd:'سردرد',sw:'ورم',it:'خارش پوست',bk:'کمردرد یا درد لگن',cr:'گرفتگی ساق پا',co:'یبوست',ur:'سوزش یا تکرر آزاردهنده‌ی ادرار',vd:'ترشح غیرعادی',dz:'سرگیجه',fa:'خستگی',bl:'خونریزی',pn:'درد بخیه، زخم یا زیر شکم',br:'درد یا سفتی پستان',ni:'زخم نوک پستان',lk:'بی‌اختیاری ادرار',an:'اضطراب',ob:'تنگی نفس هنگام دراز کشیدن',db:'تنگی نفس هنگام راه رفتن یا بالا رفتن از پله',cg:'سرفه‌ی بی‌دلیل',pa:'تپش قلب'},SV=['','کم','متوسط','شدید'],MD=['خیلی بد','بد','معمولی','خوب','خیلی خوب'],TS=['آزمایش خون','آزمایش ادرار','آزمایش قند','سونوگرافی','غربالگری','تست رحم (پاپ‌اسمیر یا HPV)','آزمایش یا معاینه‌ی کودک','مورد دیگر'];
 var GT=['ناشتا','۱ ساعت پس از غذا','۲ ساعت پس از غذا','تصادفی'],BT=['طبیعی','طبیعی با برش یا پارگی','سزارین'];
@@ -385,12 +385,12 @@ A.install=function(){if(!INS){toast('از منوی مرورگر «نصب برن�
 function insCard(){if(isApp()||!/^https?:/.test(location.protocol))return'';
  var u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1),an=/Android/.test(u),h='<h3>📲 نصب روی گوشی</h3><p class="sm">پس از نصب، اپ آیکن خودش را دارد و بدون اینترنت هم باز می‌شود.</p>';
  if(ios)h+='<ol class="sm"><li>صفحه را در مرورگر سافاری باز کنید.</li><li>دکمه‌ی اشتراک‌گذاری (مربع با فلش رو به بالا) را بزنید.</li><li>«Add to Home Screen» یا «افزودن به صفحه‌ی اصلی» را بزنید.</li></ol><p class="sm">در آیفون، اپ نصب‌شده اطلاعات جداگانه دارد. برای انتقال، فایل پشتیبان رمزدار بگیرید و آنجا بازیابی کنید.</p>';
- else h+='<button class="btn" id="insb" data-a="install"'+(INS?'':' hidden')+'>نصب وب‌اپ</button><p class="sm">اگر دکمه‌ی نصب نیست، از منوی مرورگر «نصب برنامه» یا «افزودن به صفحه‌ی اصلی» را بزنید.</p>'+(an?'<p class="sm">یا <a href="../downloads/HamrahMama-2.7.apk" download>دانلود فایل APK اندروید</a>. اطلاعات این صفحه خودکار به APK نمی‌رود. برای انتقال، فایل پشتیبان رمزدار بگیرید و آنجا بازیابی کنید.</p>':'');
+ else h+='<button class="btn" id="insb" data-a="install"'+(INS?'':' hidden')+'>نصب وب‌اپ</button><p class="sm">اگر دکمه‌ی نصب نیست، از منوی مرورگر «نصب برنامه» یا «افزودن به صفحه‌ی اصلی» را بزنید.</p>'+(an?'<p class="sm">یا <a href="../downloads/HamrahMama-2.8.apk" download>دانلود فایل APK اندروید</a>. اطلاعات این صفحه خودکار به APK نمی‌رود. برای انتقال، فایل پشتیبان رمزدار بگیرید و آنجا بازیابی کنید.</p>':'');
  return C(h)}
 if('serviceWorker'in navigator&&window.isSecureContext&&!window.Android&&/^http/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 window.appBack=function(){if(D&&VIEW!='list'){VIEW='list';render();scrollTo(0,0);return true}return false};
 /* The APK carries its own pages, so it asks once a day whether a newer version exists. Nothing about the mothers is sent. */
-var VER='2.7',NEWV='';
+var VER='2.8',NEWV='';
 function verNew(a){var x=String(a).split('.'),y=VER.split('.');return/^\d+\.\d+$/.test(a)&&(+x[0]>+y[0]||x[0]==y[0]&&+x[1]>+y[1])}
 function verCheck(){if(!window.Android||!window.fetch)return;var o={};try{o=JSON.parse(localStorage.getItem('mamamw_ver')||'{}')||{}}catch(e){}
  if(Date.now()-(+o.t||0)<864e5){if(verNew(o.v))NEWV=o.v;return}

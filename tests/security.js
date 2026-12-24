@@ -60,8 +60,8 @@ const{chromium}=require('playwright'),fs=require('fs'),os=require('os'),path=req
   await w.evaluate(async()=>{const s=crypto.getRandomValues(new Uint8Array(16));KEY=await derive('123456',s,IT);SALT=s;await save()});await w.reload();await w.fill('#p1','123456');await w.click('[data-a=unlock]');await w.waitForFunction(()=>D);assert((await w.innerText('#main')).includes('کوتاه یا فقط عدد'));
 
   // Installed APK: videos leave the app, and a newer version is announced once the site has one.
-  const api='api/index.php',src=fs.readFileSync(path.join(web,api),'utf8');fs.writeFileSync(path.join(web,api),src.replace("VERSION = '2.7'","VERSION = '2.10'"));
-  for(const f of['mother.html','midwife.html']){const p=await page(f,{init:()=>{window.Android={copyText:()=>true}}});await p.waitForFunction(()=>NEWV=='2.10');if(f[1]=='o'){assert((await p.innerText('#main')).includes('۲٫۱۰'));assert.equal(await p.evaluate(()=>{let u='';openUrl=x=>{u=x};S.vids=[Object.assign({title:'v',cat:CATS[1]},parseV('https://youtu.be/abcdefghijk'))];S.tab='album';render();A.play(0);return u+document.querySelectorAll('iframe').length}),'https://www.youtube.com/watch?v=abcdefghijk0')}assert.deepEqual(await p.evaluate(()=>['2.7','2.6','1.9','x','3.0'].map(verNew)),[false,false,false,false,true])}
+  const api='api/index.php',src=fs.readFileSync(path.join(web,api),'utf8');fs.writeFileSync(path.join(web,api),src.replace("VERSION = '2.8'","VERSION = '2.10'"));
+  for(const f of['mother.html','midwife.html']){const p=await page(f,{init:()=>{window.Android={copyText:()=>true}}});await p.waitForFunction(()=>NEWV=='2.10');if(f[1]=='o'){assert((await p.innerText('#main')).includes('۲٫۱۰'));assert.equal(await p.evaluate(()=>{let u='';openUrl=x=>{u=x};S.vids=[Object.assign({title:'v',cat:CATS[1]},parseV('https://youtu.be/abcdefghijk'))];S.tab='album';render();A.play(0);return u+document.querySelectorAll('iframe').length}),'https://www.youtube.com/watch?v=abcdefghijk0')}assert.deepEqual(await p.evaluate(()=>['2.8','2.7','1.9','x','3.0'].map(verNew)),[false,false,false,false,true])}
   assert.equal(await m.evaluate(()=>NEWV),'');fs.writeFileSync(path.join(web,api),src);
 
   // Server.

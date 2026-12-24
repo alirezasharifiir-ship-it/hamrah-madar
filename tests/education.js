@@ -15,6 +15,17 @@ const{chromium}=require('playwright'),path=require('path'),assert=require('asser
  // High-risk file: ask first. Danger sign recorded: no exercise at all.
  for(const k of['pt','tw','chr','pe','vte']){assert(await p.evaluate(k=>RK.some(x=>x[0]==k),k),k);await p.evaluate(k=>{S.prof={g:1,p:0,a:0,age:28,h:160,w0:60,r:{[k]:1}};render()},k);assert((await all()).includes('پیش از هر ورزشی'))}
  await p.evaluate(()=>{S.sx={t:Date.now(),l:['m0']};render()});t=await all();assert(t.includes('ورزش نکنید')&&!t.includes('حرکت گربه'));assert.equal(await p.locator('[data-a=brGo]').count(),0);
+ // High blood pressure logged only in the diary, and the three conditions of this pregnancy, hide the moves; breathing stays.
+ const bp=(...L)=>p.evaluate(L=>{S.sx=null;S.prof=null;S.logs.preg=L.map((x,i)=>({t:Date.now()-(L.length-i)*864e5,v:[null,x[0],x[1],null],gt:0}));UI={gc:'edu'};S.tab='guide';render()},L),
+  hid=async()=>{const t=await all();return[!t.includes('حرکت گربه'),t.includes('ورزش‌ها نمایش داده نمی‌شود'),t.includes('در این بارداری فشار خون بالا ثبت کرده‌اید')]};
+ await bp([110,70]);assert.deepEqual(await hid(),[false,false,false]);
+ for(const x of[[140,85],[120,90],[165,112]]){await bp([125,80],x);assert.deepEqual(await hid(),[true,true,false],x.join())}
+ await bp([131,70]);await p.evaluate(()=>{S.prof={g:1,p:0,a:0,age:28,h:160,w0:60,bs:100,bd:60,r:{}};render()});assert.deepEqual(await hid(),[true,true,false]);assert.equal(await p.locator('[data-a=brGo]').count(),1);
+ await bp([145,92],[118,76]);assert.deepEqual(await hid(),[false,false,true]);
+ await p.evaluate(()=>{S.logs.preg=[{t:Date.now()-400*864e5,v:[null,170,112,null],gt:0}];render()});assert.deepEqual(await hid(),[false,false,false]);
+ for(const k of['plc','cvx','rom']){await bp();await all();await p.check('[data-c=exq][data-v='+k+']');assert.deepEqual(await hid(),[true,true,false],k);assert.equal((await all()).includes('همین حالا به بیمارستان دارای زایشگاه'),k=='rom');
+  assert.equal(await p.evaluate(k=>clean(JSON.parse(JSON.stringify(S))).prof.r[k],k),1);await p.evaluate(()=>{S.tab='home';render();document.querySelectorAll('#main details').forEach(d=>d.open=true)});assert(await p.isChecked('#pr_'+k));assert(await p.isVisible('#pg'));await p.evaluate(()=>{S.tab='guide';render()});if(k=='plc')await shot('stop');await p.uncheck('[data-c=exq][data-v='+k+']');assert.deepEqual(await hid(),[false,false,false],k)}
+ await p.evaluate(()=>{S.prof.r={plc:1,ces:1};A.newPreg()});assert.deepEqual(await p.evaluate(()=>S.prof.r),{ces:1});
  // After birth: breastfeeding and newborn, no labour texts; opened from the newborn card.
  await set({track:'post',d:10});await p.evaluate(()=>document.querySelectorAll('#main details').forEach(d=>d.open=true));await p.click('[data-a=edu]');t=await all();
  for(const s of['لب پایین به بیرون برگشته','تکان شدید ندهید','قولنج','۲۲ تا ۲۴','ترشح چرکی چشم'])assert(t.includes(s),s);assert(!t.includes('اپیدورال')&&!t.includes('حرکت گربه'));await shot('post');
