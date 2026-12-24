@@ -7,10 +7,13 @@ ini_set('display_errors', '0');
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
+header('Strict-Transport-Security: max-age=15552000');
 
 const MAX_BLOB = 7000000;       // characters of base64url
 const KEEP_DAYS = 5;            // number of daily versions kept
 const SESSION_DAYS = 180;
+const ACCOUNT_BYTES = 15000000; // all daily versions of one account together; the newest is always kept
+const VERSION = '2.6';          // shown by installed APKs as "a newer version exists"
 
 function out(array $d, int $code = 200): void { http_response_code($code); echo json_encode($d); exit; }
 function fail(string $e, int $code = 400, array $more = []): void { out(['e' => $e] + $more, $code); }
@@ -37,6 +40,7 @@ function db(): PDO {
     $p->exec("CREATE TABLE IF NOT EXISTS sessions(tok CHAR(64) PRIMARY KEY, uid INTEGER NOT NULL, seen INTEGER NOT NULL, FOREIGN KEY(uid) REFERENCES users(id) ON DELETE CASCADE)$end");
     $p->exec("CREATE TABLE IF NOT EXISTS backups(uid INTEGER NOT NULL, d CHAR(10) NOT NULL, rev INTEGER NOT NULL, t INTEGER NOT NULL, body $blob NOT NULL, PRIMARY KEY(uid, d), FOREIGN KEY(uid) REFERENCES users(id) ON DELETE CASCADE)$end");
     $p->exec("CREATE TABLE IF NOT EXISTS tries(id $id, k CHAR(64) NOT NULL, t INTEGER NOT NULL)$end");
+    $p->exec("CREATE TABLE IF NOT EXISTS codes(ph VARCHAR(20) PRIMARY KEY, h CHAR(64) NOT NULL, t INTEGER NOT NULL, n INTEGER NOT NULL)$end");
     return $p;
 }
 function q(string $sql, array $a = []): PDOStatement { $s = db()->prepare($sql); $s->execute($a); return $s; }
@@ -66,10 +70,38 @@ function limit(string $name, int $max, int $secs): string {
 function guard(string $ph): array { $ip = $_SERVER['REMOTE_ADDR'] ?? ''; limit("ip|$ip", 100, 900); return [limit("p|$ph|$ip", 8, 900), limit("p|$ph", 40, 3600)]; }
 function cleared(array $ks): void { foreach ($ks as $k) q('DELETE FROM tries WHERE k=?', [$k]); }
 
+/* Fixed cost, so an unknown phone (DUMMY) always takes as long as a known one whatever the PHP version. */
+function pwHash(string $k): string { return password_hash($k, PASSWORD_BCRYPT, ['cost' => 10]); }
+
+/* Optional proof that the phone number belongs to the person signing up: config 'sms' => function (string $phone, string $code): bool */
+function smsOn(): bool { global $cfg; return isset($cfg['sms']) && is_callable($cfg['sms']); }
+function useCode(string $ph): void {
+    $c = str('code', 6, 6);
+    if (q('UPDATE codes SET n=n+1 WHERE ph=? AND n<5 AND t>?', [$ph, time() - 600])->rowCount() !== 1) fail('code', 403);
+    if (!hash_equals((string)q('SELECT h FROM codes WHERE ph=?', [$ph])->fetchColumn(), hash('sha256', "$ph|$c"))) fail('code', 403);
+    q('DELETE FROM codes WHERE ph=?', [$ph]);
+}
+
+/* Refuses new data before the database can fill the host's disk. Limit: config 'max_mb', 2000 by default. */
+function room(): void {
+    global $cfg; $my = strpos($cfg['dsn'], 'mysql:') === 0;
+    $b = $my ? (float)q('SELECT SUM(data_length+index_length) FROM information_schema.tables WHERE table_schema=DATABASE()')->fetchColumn()
+             : (float)q('PRAGMA page_size')->fetchColumn() * ((float)q('PRAGMA page_count')->fetchColumn() - (float)q('PRAGMA freelist_count')->fetchColumn());
+    if ($b > ($cfg['max_mb'] ?? 2000) * 1e6) { error_log('hamrah api: storage limit reached (max_mb)'); fail('full', 507); }
+}
+/* Accounts nobody has used for 'idle_days' (two years by default; 0 keeps them for ever) are removed with their backups. */
+function purge(): void {
+    global $cfg; $d = (int)($cfg['idle_days'] ?? 730); if ($d < 1) return; $t = time() - max($d, SESSION_DAYS) * 86400;
+    foreach (q('SELECT id FROM users u WHERE created<? AND NOT EXISTS(SELECT 1 FROM sessions s WHERE s.uid=u.id AND s.seen>=?) AND NOT EXISTS(SELECT 1 FROM backups b WHERE b.uid=u.id AND b.t>=?) LIMIT 50', [$t, $t, $t])->fetchAll(PDO::FETCH_COLUMN) as $id)
+        foreach (['DELETE FROM backups WHERE uid=?', 'DELETE FROM sessions WHERE uid=?', 'DELETE FROM users WHERE id=?'] as $s) q($s, [$id]);
+    q('DELETE FROM codes WHERE t<?', [time() - 86400]);
+}
+
 function session(int $uid): string {
     $t = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
     q('DELETE FROM sessions WHERE seen<?', [time() - SESSION_DAYS * 86400]);
     q('INSERT INTO sessions(tok,uid,seen) VALUES(?,?,?)', [hash('sha256', $t), $uid, time()]);
+    if (random_int(1, 20) === 1) purge();
     return $t;
 }
 function me(): array {
@@ -83,11 +115,21 @@ function check(array $u, string $key): void { $ks = guard($u['ph']); if (!passwo
 const DUMMY = '$2y$10$abcdefghijklmnopqrstuuDCq7DfcEVJm3P3qBf1nKYyOd6G0Yb9K';
 
 $do = [
-'ping' => function () { db(); out(['ok' => 1]); },
+'ping' => function () { db(); out(['ok' => 1, 'v' => VERSION, 'sms' => smsOn() ? 1 : 0]); },
+/* The answer is the same whether or not the number already has an account. */
+'code' => function () {
+    global $cfg; $ph = phone(); if (!smsOn()) fail('action', 404);
+    limit('si|' . ($_SERVER['REMOTE_ADDR'] ?? ''), 20, 3600); limit("s|$ph", 3, 900); limit("sd|$ph", 8, 86000); limit('sall', 500, 86000);
+    $c = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+    q('DELETE FROM codes WHERE ph=?', [$ph]); q('INSERT INTO codes(ph,h,t,n) VALUES(?,?,?,0)', [$ph, hash('sha256', "$ph|$c"), time()]);
+    if (($cfg['sms'])($ph, $c) !== true) { error_log('hamrah api: sms was not sent'); fail('sms', 502); }
+    out(['ok' => 1]);
+},
 'register' => function () {
     $ph = phone(); $a = authKey('auth'); $r = authKey('rauth'); $wk = wrapped('wk'); $wr = wrapped('wr');
-    limit('r|' . ($_SERVER['REMOTE_ADDR'] ?? ''), 20, 3600);
-    try { q('INSERT INTO users(ph,auth,rauth,wk,wr,rev,created) VALUES(?,?,?,?,?,0,?)', [$ph, password_hash($a, PASSWORD_DEFAULT), password_hash($r, PASSWORD_DEFAULT), $wk, $wr, time()]); }
+    limit('r|' . ($_SERVER['REMOTE_ADDR'] ?? ''), 20, 3600); limit('rall', 1000, 86000); room();
+    if (smsOn()) useCode($ph);
+    try { q('INSERT INTO users(ph,auth,rauth,wk,wr,rev,created) VALUES(?,?,?,?,?,0,?)', [$ph, pwHash($a), pwHash($r), $wk, $wr, time()]); }
     catch (PDOException $x) { if (substr((string)$x->getCode(), 0, 2) === '23') fail('exists', 409); throw $x; }
     out(['tok' => session((int)db()->lastInsertId()), 'rev' => 0]);
 },
@@ -105,26 +147,27 @@ $do = [
     if (!password_verify($r, $u ? $u['rauth'] : DUMMY) || !$u) fail('auth', 403);
     if (!isset($GLOBALS['in']['auth'])) { cleared($ks); out(['wr' => $u['wr']]); }
     $a = authKey('auth'); $wk = wrapped('wk'); cleared($ks);
-    q('UPDATE users SET auth=?, wk=? WHERE id=?', [password_hash($a, PASSWORD_DEFAULT), $wk, $u['id']]);
+    q('UPDATE users SET auth=?, wk=? WHERE id=?', [pwHash($a), $wk, $u['id']]);
     q('DELETE FROM sessions WHERE uid=?', [$u['id']]);
     out(['tok' => session((int)$u['id']), 'rev' => (int)$u['rev']]);
 },
 /* New password and new recovery code; signs out every other phone. */
 'change' => function () {
     $u = me(); $o = authKey('auth'); $a = authKey('nauth'); $r = authKey('rauth'); $wk = wrapped('wk'); $wr = wrapped('wr'); check($u, $o);
-    q('UPDATE users SET auth=?, wk=?, rauth=?, wr=? WHERE id=?', [password_hash($a, PASSWORD_DEFAULT), $wk, password_hash($r, PASSWORD_DEFAULT), $wr, $u['id']]);
+    q('UPDATE users SET auth=?, wk=?, rauth=?, wr=? WHERE id=?', [pwHash($a), $wk, pwHash($r), $wr, $u['id']]);
     q('DELETE FROM sessions WHERE uid=?', [$u['id']]);
     out(['tok' => session((int)$u['id'])]);
 },
 /* Saves only on top of the version this phone last saw, so two phones cannot silently overwrite each other. */
 'put' => function () {
-    global $in; $u = me(); $body = str('body', 40, MAX_BLOB); $pid = str('pid', 16, 16); $rev = $in['rev'] ?? null; if (!is_int($rev)) fail('input');
+    global $in; $u = me(); $body = str('body', 40, MAX_BLOB); $pid = str('pid', 16, 16); $rev = $in['rev'] ?? null; if (!is_int($rev)) fail('input'); room();
     $p = db(); $p->beginTransaction();
     if (q('UPDATE users SET rev=rev+1, pid=? WHERE id=? AND rev=?', [$pid, $u['id'], $rev])->rowCount() !== 1) { $p->rollBack(); $n = q('SELECT rev,pid FROM users WHERE id=?', [$u['id']])->fetch(); fail('conflict', 409, ['rev' => (int)$n['rev'], 'pid' => $n['pid']]); }
     $d = gmdate('Y-m-d');
     q('DELETE FROM backups WHERE uid=? AND d=?', [$u['id'], $d]);
     q('INSERT INTO backups(uid,d,rev,t,body) VALUES(?,?,?,?,?)', [$u['id'], $d, $rev + 1, time(), $body]);
     foreach (array_slice(q('SELECT d FROM backups WHERE uid=? ORDER BY d DESC', [$u['id']])->fetchAll(PDO::FETCH_COLUMN), KEEP_DAYS) as $old) q('DELETE FROM backups WHERE uid=? AND d=?', [$u['id'], $old]);
+    $sum = 0; foreach (q('SELECT d, LENGTH(body) n FROM backups WHERE uid=? ORDER BY d DESC', [$u['id']])->fetchAll() as $b) { $sum += (int)$b['n']; if ($sum > ACCOUNT_BYTES && $b['d'] !== $d) q('DELETE FROM backups WHERE uid=? AND d=?', [$u['id'], $b['d']]); }
     $p->commit(); out(['rev' => $rev + 1]);
 },
 'list' => function () { $u = me(); out(['rev' => (int)$u['rev'], 'pid' => $u['pid'], 'l' => array_map(function ($b) { return ['d' => $b['d'], 't' => (int)$b['t']]; }, q('SELECT d,t FROM backups WHERE uid=? ORDER BY d DESC', [$u['id']])->fetchAll())]); },
@@ -135,6 +178,8 @@ $do = [
     out(['rev' => (int)$u['rev'], 't' => (int)$b['t'], 'body' => $b['body']]);
 },
 'logout' => function () { me(); q('DELETE FROM sessions WHERE tok=?', [hash('sha256', $_SERVER['HTTP_X_TOKEN'])]); out(['ok' => 1]); },
+/* Signs out every phone except this one. */
+'others' => function () { $u = me(); out(['n' => q('DELETE FROM sessions WHERE uid=? AND tok<>?', [$u['id'], hash('sha256', $_SERVER['HTTP_X_TOKEN'])])->rowCount()]); },
 'delete' => function () { $u = me(); check($u, authKey('auth')); foreach (['backups', 'sessions'] as $t) q("DELETE FROM $t WHERE uid=?", [$u['id']]); q('DELETE FROM users WHERE id=?', [$u['id']]); out(['ok' => 1]); },
 ];
 $a = $_GET['a'] ?? '';

@@ -16,9 +16,9 @@ var {chromium}=require('playwright'),fs=require('fs'),path=require('path'),asser
  assert.deepEqual(await p.evaluate(function(){return['data:image/svg+xml;base64,'+'A'.repeat(200),'data:image/jpeg;base64,'+'A'.repeat(200)+'" onerror="x','data:image/jpeg;base64,'+'A'.repeat(70000),5].map(function(x){return clean({v:2,me:{im:x}}).me.im||''})}),['','','',''],'hostile backup');
  await p.click('#hdr [data-v=acc]');await p.click('[data-a=avDel]');assert(!await p.evaluate(function(){return S.me.im||localStorage.getItem(KEY).includes('data:image')}));assert(!await p.$('#hdr img'));
  var m=await cx.newPage();m.on('pageerror',function(e){errs.push(e.message)});m.on('dialog',function(d){d.accept()});await m.goto(B+'midwife.html');
- await m.fill('#p1','123456');await m.fill('#p2','123456');await m.click('[data-a=setup]');await m.waitForFunction(function(){return D&&D.ks&&D.ks.length==1});
+ await m.fill('#p1','رمز-ماما-۱');await m.fill('#p2','رمز-ماما-۱');await m.click('[data-a=setup]');await m.waitForFunction(function(){return D&&D.ks&&D.ks.length==1});
  await m.evaluate(function(){VIEW='set';render()});await m.setInputFiles('[data-c=avPick]',big);await m.waitForFunction(function(){return D.me.im});await m.fill('#mn','ماما آزمایشی');await m.click('[data-a=setMe]');assert(await m.evaluate(function(){return D.me.im&&D.me.n=='ماما آزمایشی'}));await shot(m,'ph-w');
  await m.waitForTimeout(300);assert(!await m.evaluate(function(){return JSON.stringify(localStorage).includes('data:image')||invite().includes('data:image')}),'encrypted at rest, never invited');
- await m.click('[data-a=lock]');assert(!await m.$('#hdr img'),'hidden when locked');await m.fill('#p1','123456');await m.click('[data-a=unlock]');await m.waitForFunction(function(){return D&&D.me.im&&document.querySelector('#hdr img')});
+ await m.click('[data-a=lock]');assert(!await m.$('#hdr img'),'hidden when locked');await m.fill('#p1','رمز-ماما-۱');await m.click('[data-a=unlock]');await m.waitForFunction(function(){return D&&D.me.im&&document.querySelector('#hdr img')});
  await m.evaluate(function(){VIEW='set';render()});await m.click('[data-a=avDel]');assert(!await m.$('#hdr img'));
  assert.deepEqual(errs,[]);await br.close();console.log('all photo checks passed')})().catch(function(e){console.error(e);process.exit(1)});

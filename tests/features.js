@@ -70,7 +70,7 @@ const APP=path.join(__dirname,'../app'),SH=process.env.SHOTS;
   assert.deepEqual(await m.evaluate(()=>[S.kid.n,S.bl.f.length,S.kids[0].n,S.kids[0].bl.f.length,S.kids[0].bl.u.length,S.ap.length,S.ap[0].ok,S.dl.length]),['رضا',0,'علی',1,1,1,1,1]);
 
   // Midwife app reads the new fields.
-  const w=await page('midwife.html');await w.fill('#p1','123456');await w.fill('#p2','123456');await w.click('[data-a=setup]');await w.waitForFunction(()=>D&&D.ks&&D.ks.length==1);
+  const w=await page('midwife.html');await w.fill('#p1','رمز-ماما-۱');await w.fill('#p2','رمز-ماما-۱');await w.click('[data-a=setup]');await w.waitForFunction(()=>D&&D.ks&&D.ks.length==1);
   const open=async c=>{await w.click('#nav [data-v=imp]');await w.fill('#code',c);await w.click('[data-a=check]');await w.click('[data-a=savePend]');await w.waitForFunction(()=>VIEW=='pt');return w.innerText('#main')};
   t=await open(okMsg);assert(t.includes('علائم روزانه')&&t.includes('هموگلوبین')&&t.includes('هفته‌ی ۳۰'));assert.equal(await w.locator('#main b >> text=/^x$/').count(),0);await shot(w,'mw');
   t=await open(lossMsg);assert(t.includes('پایان بارداری')&&t.includes('ضد D')&&!t.includes('ثبت‌نشده:'));

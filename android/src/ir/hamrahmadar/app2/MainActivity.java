@@ -10,6 +10,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -48,6 +49,9 @@ public class MainActivity extends Activity {
             page = getPackageManager().getActivityInfo(getComponentName(), PackageManager.GET_META_DATA)
                     .metaData.getString("page", page);
         } catch (Exception ignored) { }
+        // پرونده‌ی مادران در فهرست برنامه‌های اخیر و عکس صفحه دیده نشود.
+        if (page.equals("midwife"))
+            getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
         try {
             web = new WebView(this);
         } catch (RuntimeException e) {

@@ -15,7 +15,7 @@ const APP=path.join(__dirname,'../app');
  const restore=async(p,f,pin)=>{await nav(p,'set');await p.setInputFiles('[data-c=bkFile]',f);await p.waitForFunction(()=>BKF);await p.fill('#bp',pin);await p.click('[data-a=bkRestore]');await p.waitForFunction(()=>VIEW=='list'&&!BKF)};
  const has='مریم آزمایشی';
  try{
-  const mw=await page('midwife.html');await setup(mw,'123456');await nav(mw,'imp');
+  const mw=await page('midwife.html');await setup(mw,'رمز-ماما-۱');await nav(mw,'imp');
   const inv=await clip(mw,'[data-a=invCopy]',':END');await nav(mw,'set');
   await mw.waitForFunction(()=>$('kfp').textContent.length==14);const fp=await mw.innerText('#kfp');
   const priv=await mw.evaluate(()=>D.ks[0].d);
@@ -46,22 +46,22 @@ const APP=path.join(__dirname,'../app');
   await open(mw,'MAMA3:abc:END','دست‌کاری');await open(mw,'سلام','کدی پیدا نشد');
 
   // Lock, unlock, PIN change: same key.
-  await mw.click('[data-a=lock]');await unlock(mw,'123456');await nav(mw,'set');
-  await mw.fill('#o1','123456');await mw.fill('#n1','654321');await mw.fill('#n2','654321');await mw.click('[data-a=chPin]');await mw.waitForFunction(()=>$('toast').textContent=='رمز تغییر کرد');
-  await mw.reload();await unlock(mw,'654321');await open(mw,m2,has);
+  await mw.click('[data-a=lock]');await unlock(mw,'رمز-ماما-۱');await nav(mw,'set');
+  await mw.fill('#o1','رمز-ماما-۱');await mw.fill('#n1','رمز-ماما-۲');await mw.fill('#n2','رمز-ماما-۲');await mw.click('[data-a=chPin]');await mw.waitForFunction(()=>$('toast').textContent=='رمز تغییر کرد');
+  await mw.reload();await unlock(mw,'رمز-ماما-۲');await open(mw,m2,has);
   if(process.env.SHOTS){await nav(mw,'set');await mw.waitForTimeout(3500);await mw.screenshot({path:process.env.SHOTS+'/mw2.png',fullPage:true})}
   const bk=await backup(mw);
 
   // Second device: other key fails, then restoring the backup opens it and keeps the device's own key too.
-  const b2=await page('midwife.html');await setup(b2,'222222');await open(b2,m1,'کلید دیگری');
-  const own=await b2.evaluate(()=>D.ks[0].x);await restore(b2,bk,'654321');
+  const b2=await page('midwife.html');await setup(b2,'رمز-ماما-۳');await open(b2,m1,'کلید دیگری');
+  const own=await b2.evaluate(()=>D.ks[0].x);await restore(b2,bk,'رمز-ماما-۲');
   assert.equal(await b2.evaluate(()=>pubCode()),await mw.evaluate(()=>pubCode()));assert(await b2.evaluate(x=>D.ks.some(k=>k.x==x),own));await open(b2,m1,has);
 
   // Data saved by version 1.1 (no key) gets one on unlock; restoring a 1.1 backup keeps the current key.
   await b2.evaluate(async()=>{const o=JSON.parse(JSON.stringify(D));delete o.ks;const b=await sealWith(KEY,SALT,o);window.OLD=JSON.stringify(b)});
   const oldf=path.join(require('os').tmpdir(),'mama-old-'+process.pid+'.json');fs.writeFileSync(oldf,await b2.evaluate(()=>OLD));
-  const keep=await b2.evaluate(()=>pubCode());await restore(b2,oldf,'654321');fs.unlinkSync(oldf);assert.equal(await b2.evaluate(()=>pubCode()),keep);
-  await b2.evaluate(()=>localStorage.setItem(LS_ENC,OLD));await b2.reload();await unlock(b2,'654321');
+  const keep=await b2.evaluate(()=>pubCode());await restore(b2,oldf,'رمز-ماما-۲');fs.unlinkSync(oldf);assert.equal(await b2.evaluate(()=>pubCode()),keep);
+  await b2.evaluate(()=>localStorage.setItem(LS_ENC,OLD));await b2.reload();await unlock(b2,'رمز-ماما-۲');
 
   const cap=js=>mo.evaluate(js);
   assert(decodeURIComponent(await cap(async()=>{let u;const o=openUrl;openUrl=x=>{u=x};A.sendWa();await new Promise(r=>setTimeout(r,500));openUrl=o;return u})).includes('MAMA3:'));

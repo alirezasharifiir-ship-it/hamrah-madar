@@ -4,7 +4,7 @@ const{chromium}=require('playwright'),fs=require('fs'),os=require('os'),path=req
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'hm-')),web=path.join(tmp,'web'),data=path.join(tmp,'data');fs.mkdirSync(data);
  for(const d of['app','api'])fs.cpSync(path.join(__dirname,'..',d),path.join(web,d),{recursive:true});
  const cfg=f=>fs.writeFileSync(path.join(web,'api/config.php'),`<?php return ['dsn'=>'sqlite:${f}'];`),db=path.join(data,'m.sqlite');try{fs.unlinkSync(path.join(web,'api/config.php'))}catch(e){}
- const port=20000+Math.floor(Math.random()*20000),base=`http://127.0.0.1:${port}`,php=spawn('php',['-d','opcache.enable_cli=0','-S',`127.0.0.1:${port}`,'-t',web],{stdio:'ignore',env:{...process.env,PHP_CLI_SERVER_WORKERS:'4'},detached:true});
+ const port=20000+Math.floor(Math.random()*20000),base=`http://127.0.0.1:${port}`,php=spawn('php',['-d','opcache.enable=0','-S',`127.0.0.1:${port}`,'-t',web],{stdio:'ignore',env:{...process.env,PHP_CLI_SERVER_WORKERS:'4'},detached:true});
  const br=await chromium.launch(),errs=[];
  try{
   for(let i=0;i<50;i++){try{await fetch(base);break}catch(e){await new Promise(r=>setTimeout(r,100))}}
@@ -19,7 +19,7 @@ const{chromium}=require('playwright'),fs=require('fs'),os=require('os'),path=req
   // Sign up with existing data.
   await a.evaluate(()=>{S.lmp=addD(jNow(),-100);S.me.n='مادر آزمایشی';S.me.im='data:image/jpeg;base64,'+'QUJD'.repeat(3000);S.dl=[{t:Date.now(),k:'preg',s:{na:1},m:3,z:7,n:'یادداشت محرمانه'}];save();render()});
   await fill(a,{acph:'09120000001',acpw:'12345678',acp2:'12345678'});await a.click('[data-a=acUp]');assert(await a.evaluate(()=>$('toast').className.includes('bad')),'digits-only password is refused');
-  await fill(a,{acph:'۰۹۱۲۰۰۰۰۰۰۱',acpw:'گل‌سرخ123',acp2:'گل‌سرخ123'});await a.click('[data-a=acUp]');assert(await a.evaluate(()=>$('toast').textContent.includes('مال کیست')&&!ACC),'asks whose data it is');await a.check('#acmy');await a.click('[data-a=acUp]');await a.waitForSelector('#acrc');await idle(a);
+  await fill(a,{acph:'۰۹۱۲۰۰۰۰۰۰۱',acpw:'گل‌سرخ123',acp2:'گل‌سرخ123'});await a.click('[data-a=acUp]');assert(await a.evaluate(()=>$('toast').textContent.includes('مال کیست')&&!ACC),'asks whose data it is');await a.check('#acmy');await a.click('[data-a=acUp]');assert(await a.evaluate(()=>$('toast').textContent.includes('حریم خصوصی')&&!ACC),'no account without consent');await a.check('#acag');await a.click('[data-a=acUp]');await a.waitForSelector('#acrc');await idle(a);
   const code=await a.innerText('#acrc');assert(/^([0-9A-Z]{5}-){4}[0-9A-Z]{5}$/.test(code));if(process.env.SHOTS)await a.screenshot({path:process.env.SHOTS+'/acc-code.png'});await a.click('[data-a=acOk]');
   let st=await a.evaluate(()=>[ACC.rev,ACC.er,ACC.h==aFp()]);assert.deepEqual(st,[1,'',true]);if(process.env.SHOTS)await a.screenshot({path:process.env.SHOTS+'/acc.png',fullPage:true});
   // Nothing readable and no secret reaches the server.
@@ -35,7 +35,7 @@ const{chromium}=require('playwright'),fs=require('fs'),os=require('os'),path=req
   await b.reload();await b.waitForFunction(()=>ACC.cf==1);await acc(b);await b.click('[data-a=acGet]');await b.waitForFunction(()=>S.me.n=='از گوشی اول'&&!ACC.cf);await idle(b);
   // Shared phone: a second mother starts empty, and leaving can clear the phone.
   const s=await phone();await s.evaluate(()=>{S.lmp=addD(jNow(),-100);S.me.n='نفر اول';save();localStorage.setItem('mama_prev','نفر اول')});await acc(s);await s.waitForSelector('#acnw');if(process.env.SHOTS)await s.screenshot({path:process.env.SHOTS+'/own.png',fullPage:true});
-  await fill(s,{acph:'09120000077',acpw:'رمز نفر دوم',acp2:'رمز نفر دوم'});await s.check('#acnw');await s.click('[data-a=acUp]');await s.waitForSelector('#acrc');await idle(s);
+  await fill(s,{acph:'09120000077',acpw:'رمز نفر دوم',acp2:'رمز نفر دوم'});await s.check('#acnw');await s.check('#acag');await s.click('[data-a=acUp]');await s.waitForSelector('#acrc');await idle(s);
   assert.deepEqual(await s.evaluate(()=>[S.me.n,!!S.lmp,S.me.ph,ACC.rev,JSON.stringify(localStorage).includes('نفر اول')]),['',false,'09120000077',1,false]);
   await s.click('[data-a=acOk]');await s.evaluate(()=>{S.lmp=addD(jNow(),-50);S.me.n='نفر دوم';save()});
   await s.route('**/api/index.php?a=put',r=>r.abort(),{times:1});await s.click('[data-a=acOutW]');await s.waitForFunction(()=>$('toast').textContent.includes('چیزی پاک نشد'));await idle(s);assert(await s.evaluate(()=>!!ACC&&S.me.n=='نفر دوم'),'failed backup never clears');
