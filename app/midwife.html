@@ -133,7 +133,7 @@ var PPV=[[1,3,'مراقبت اول پس از زایمان (روز ۱ تا ۳)'],
 var CV=[[3,10,'۳ تا ۵ روزگی'],[14,20,'۱۴ تا ۱۵ روزگی'],[30,45,'۳۰ تا ۴۵ روزگی']].concat([[2,3],[4,5],[6,6.5],[7,8],[9,10.5],[12,13.5],[15,16.5],[18,21],[24,27],[30,33],[36,42],[48,54],[60,60]].map(function(x){return[Math.round(x[0]*30.44),Math.round(x[1]*30.44),x[0]+' ماهگی']}));
 var DP=['خونریزی از واژن','آبریزش','کاهش یا قطع حرکات جنین','سردرد شدید یا تاری دید','تشنج','درد شدید شکم','تب و لرز','ورم ناگهانی صورت و دست‌ها','استفراغ شدید','تنگی نفس یا درد قفسه‌ی سینه','انقباض منظم پیش از هفته‌ی ۳۷','افکار آسیب به خود','درد یا تورم یک ساق','ضربه یا تصادف','زردی'];
 var DM=['خونریزی شدید','تب یا لرز','ترشحات بدبو','درد شدید شکم','سردرد شدید یا تاری دید','تشنج','درد یا تورم یک ساق','تنگی نفس یا درد قفسه‌ی سینه','مشکل زخم','درد و قرمزی پستان با تب','افکار آسیب به خود یا نوزاد','احتباس ادرار','درد شدید محل بخیه','فشار به مقعد'];
-var DB=['شیر نخوردن','تشنج','تنفس تند یا سخت','تب یا سرد بودن بدن','بی‌حالی','زردی زودرس یا گسترده','عفونت بند ناف','استفراغ مکرر یا سبز','کبودی'];
+var DB=['شیر نخوردن','تشنج','تنفس تند یا سخت','تب یا سرد بودن بدن','بی‌حالی','زردی زودرس یا گسترده','عفونت بند ناف','استفراغ مکرر یا سبز','کبودی','ناله یا پرش پره‌های بینی','برآمدگی ملاج','جوش چرکی پوست'];
 var RK={ces:'سزارین قبلی',pe:'پره‌اکلامپسی قبلی',gdm:'دیابت بارداری قبلی',pt:'زایمان زودرس قبلی',sb:'سقط مکرر یا مرده‌زایی',chr:'بیماری زمینه‌ای',tw:'چندقلویی',rh:'Rh منفی',lbw:'نوزاد قبلی کم‌وزن',vte:'سابقه‌ی لخته یا بیماری انعقادی',vtf:'سابقه‌ی خانوادگی لخته',var:'واریس',smk:'سیگار یا قلیان',ivf:'روش کمک باروری'};
 /* Same keys and order as the mother's app. */
 var SY={wl:'آبریزش یا خیس شدن ناگهانی',vo:'استفراغ',na:'تهوع',hb:'سوزش سر دل',hd:'سردرد',sw:'ورم',it:'خارش پوست',bk:'کمردرد یا درد لگن',cr:'گرفتگی ساق پا',co:'یبوست',ur:'سوزش یا تکرر آزاردهنده‌ی ادرار',vd:'ترشح غیرعادی',dz:'سرگیجه',fa:'خستگی',bl:'خونریزی',pn:'درد بخیه، زخم یا زیر شکم',br:'درد یا سفتی پستان',ni:'زخم نوک پستان',lk:'بی‌اختیاری ادرار',an:'اضطراب',ob:'تنگی نفس هنگام دراز کشیدن',db:'تنگی نفس هنگام راه رفتن یا بالا رفتن از پله',cg:'سرفه‌ی بی‌دلیل',pa:'تپش قلب'},SV=['','کم','متوسط','شدید'],MD=['خیلی بد','بد','معمولی','خوب','خیلی خوب'],TS=['آزمایش خون','آزمایش ادرار','آزمایش قند','سونوگرافی','غربالگری','تست رحم (پاپ‌اسمیر یا HPV)','آزمایش یا معاینه‌ی کودک','مورد دیگر'];
@@ -144,7 +144,8 @@ var WHO={"wfa":{"m":[[0.3487,3.3464,0.14602],[0.2297,4.4709,0.13395],[0.197,5.56
 function lms(ind,sx,mo){var T=WHO[ind][sx],i=Math.max(0,Math.min(23.999,mo)),a=Math.floor(i),f=i-a,p=T[a],q=T[a+1];return[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f,p[2]+(q[2]-p[2])*f]}
 function zOf(ind,sx,mo,x){var r=lms(ind,sx,mo);return Math.abs(r[0])<1e-6?Math.log(x/r[1])/r[2]:(Math.pow(x/r[1],r[0])-1)/(r[0]*r[2])}
 function bMo(p,t){var d=diff(p.bd,jOf(t)),ga=p.bi&&p.bi.ga;if(ga>=22&&ga<37&&d<730)d=Math.max(0,d-(40-ga)*7);return d/30.4375}
-function zLbl(ind,z){return ind=='wfa'?(z<-3?'کم‌وزنی شدید':z<-2?'کم‌وزنی':z>2?'بالاتر از محدوده':'طبیعی'):ind=='lfa'?(z<-3?'کوتاه‌قدی شدید':z<-2?'کوتاه‌قدی':'طبیعی'):(z<-2||z>2?'خارج از محدوده':'طبیعی')}
+/* Child booklet p.5-8, same classes as zTag() in mother.html. */
+function zLbl(ind,z){return ind=='wfa'?(z<-3?'کم‌وزنی شدید':z<-2?'کم‌وزنی':z>1?'احتمال اضافه‌وزن':'طبیعی'):ind=='lfa'?(z<-3?'کوتاه‌قدی شدید':z<-2?'کوتاه‌قدی':z>3?'خیلی بلندقد':'طبیعی'):(z<-3?'دور سر کوچک':z>3?'دور سر بزرگ':'طبیعی')}
 
 /* ===== Secure storage: AES-GCM with a key derived from the PIN (PBKDF2-SHA-256) ===== */
 var LS_ENC='mamamw_enc',LS_PLAIN='mamamw_plain',IT=600000;
@@ -207,7 +208,7 @@ function decodeCode(text){var m=String(text||'').match(/MAMA2:([A-Za-z0-9_\-\s]+
  if(Array.isArray(o.bb)&&n(o.bb[0])>=60&&n(o.bb[1])>=30)r.bb=[n(o.bb[0]),n(o.bb[1])];
  r.bx=o.bx=='m'||o.bx=='f'?o.bx:'';
  if(o.bs)r.bs=arr(o.bs,function(e){return Array.isArray(e)?[Math.min(2,n(e[0])),n(e[1]),n(e[2]),n(e[3]),n(e[4])]:null},3);
- if(o.tp)r.tp=arr(o.tp,function(e){return Array.isArray(e)&&n(e[0])?[n(e[0])*6e4,Math.min(45,n(e[1]))]:null},10);
+ if(o.tp)r.tp=arr(o.tp,function(e){return Array.isArray(e)&&n(e[0])?[n(e[0])*6e4,Math.min(45,n(e[1])),Math.min(3,n(e[2]))]:null},10);
  r.mf=arr(o.mf,function(x){x=+x;return[2,4,6,9,12,15,18,24].indexOf(x)>=0?x:null},8);
  r.kn=str(o.kn,40);r.end=J(o.end);
  if(Array.isArray(o.dl))r.dl=arr(o.dl,function(e){var q={};if(!Array.isArray(e)||!n(e[0]))return null;Object.keys(e[1]||{}).forEach(function(k){var v=Math.round(n(e[1][k]));if(Object.prototype.hasOwnProperty.call(SY,k)&&v>=1&&v<=3)q[k]=v});return[n(e[0])*6e4,q,e[2]==null?null:Math.min(4,Math.max(0,Math.round(n(e[2])))),nn(e[3]),str(e[4],200)]},20);
@@ -246,11 +247,13 @@ function alerts(p){var A=[],now=Date.now(),rec=function(t,d){return now-t<=d*864
   var od=PV.map(function(v,i){return w>v[1]&&!done(p,'dn',i)?v[2]:null}).filter(Boolean);if(od.length)add(1,'ثبت‌نشده: '+od.join('، '));
   var b=bmi(p),wt=(p.lg||[]).filter(function(e){return e[1]!=null}).slice(-1)[0];if(b&&wt&&p.pf.r.indexOf('tw')<0&&w>=14){var gn=wt[1]-p.pf.w0,rg=wgRange(w,b);if(gn<rg[0]-1)add(1,'افزایش وزن کمتر از محدوده (+'+gn.toFixed(1)+' کیلوگرم)');else if(gn>rg[1]+1)add(1,'افزایش وزن بیشتر از محدوده (+'+gn.toFixed(1)+' کیلوگرم)')}}
  if(p.tr=='post'&&p.bd&&!p.end){var a=bAge(p),op=PPV.map(function(v,i){return a>v[1]&&!done(p,'pp',i)?'مراقبت '+(i+1)+' مادر':null}).filter(Boolean);if(op.length&&a<=60)add(1,'ثبت‌نشده: '+op.join('، '));
-  var bw=p.bi&&p.bi.w,lw=(p.bg||[]).filter(function(e){return e[1]!=null}).slice(-1)[0];if(bw&&lw&&a<=14){var ls=(bw-lw[1]*1000)/bw*100;if(ls>10)add(2,'کاهش وزن نوزاد '+ls.toFixed(1).replace('.','٫')+'٪ نسبت به تولد')}
-  (p.tp||[]).filter(function(e){return rec(e[0],3)}).forEach(function(e){var ad=diff(p.bd,jOf(e[0]));if(e[1]<35.5)add(2,'دمای پایین '+e[1]+'° در '+fdt(e[0]));else if(ad<90&&e[1]>=38)add(2,'تب '+e[1]+'° در شیرخوار زیر ۳ ماه ('+fdt(e[0])+')');else if(ad<183&&e[1]>=39)add(1,'تب '+e[1]+'° در شیرخوار ۳ تا ۶ ماه');else if(e[1]>=38)add(1,'تب '+e[1]+'° ('+fdt(e[0])+')')});
-  if(p.bs&&rec(p.bs.t,2)){var y=p.bs.d.filter(function(r){return r[0]==1})[0];if(y&&a>=6&&y[2]>0&&y[2]<6)add(1,'پوشک خیس دیروز: '+y[2]+' (کمتر از ۶)');if(y&&a<28&&y[1]>0&&y[1]<8)add(1,'دفعات شیر دیروز: '+y[1]+' (کمتر از ۸)')}
+  var bw=p.bi&&p.bi.w,lw=(p.bg||[]).filter(function(e){return e[1]!=null}).slice(-1)[0];if(bw&&lw&&a<=14){var ls=(bw-lw[1]*1000)/bw*100;if(ls>7)add(ls>10?2:1,'کاهش وزن نوزاد '+ls.toFixed(1).replace('.','٫')+'٪ نسبت به تولد')}
+  if(bw&&lw&&a<=60&&diff(p.bd,jOf(lw[0]))>=14&&lw[1]*1000<bw)add(1,'نوزاد پس از دو هفته به وزن تولد نرسیده است');
+  (p.tp||[]).filter(function(e){return rec(e[0],3)}).forEach(function(e){var ad=diff(p.bd,jOf(e[0]));if(e[1]<(ad<60?36.5:35.5))add(2,'دمای پایین '+e[1]+'° در '+fdt(e[0]));else if(ad<60&&!e[2]&&e[1]>=37.5)add(2,'دمای زیر بغل '+e[1]+'° در شیرخوار زیر ۲ ماه ('+fdt(e[0])+')');else if(ad<90&&e[1]>=38)add(2,'تب '+e[1]+'° در شیرخوار زیر ۳ ماه ('+fdt(e[0])+')');else if(ad<183&&e[1]>=39)add(1,'تب '+e[1]+'° در شیرخوار ۳ تا ۶ ماه');else if(e[1]>=38)add(1,'تب '+e[1]+'° ('+fdt(e[0])+')')});
+  if(p.bs&&rec(p.bs.t,2)){var y=p.bs.d.filter(function(r){return r[0]==1})[0];if(y&&a>=6&&y[2]>0&&y[2]<6)add(1,'پوشک خیس دیروز: '+y[2]+' (کمتر از ۶)');var fm=a>=2&&a<8?10:8;if(y&&a<28&&y[1]>0&&y[1]<fm)add(1,'دفعات شیر دیروز: '+y[1]+' (کمتر از '+fm+')')}
   if(p.mf&&p.mf.length)add(1,'مهارت‌های تکاملی تیک‌نخورده: '+p.mf.map(function(x){return x+' ماهگی'}).join('، '));
-  var gw=(p.bg||[]).filter(function(e){return e[1]!=null}).slice(-1)[0];if(p.bx&&gw){var mo=bMo(p,gw[0]);if(mo<=24){var z=zOf('wfa',p.bx,mo,gw[1]);if(z<-3)add(2,'وزن برای سن: کم‌وزنی شدید');else if(z<-2)add(1,'وزن برای سن: کم‌وزنی')}}}
+  var gw=(p.bg||[]).filter(function(e){return e[1]!=null}).slice(-1)[0];if(p.bx&&gw){var mo=bMo(p,gw[0]);if(mo<=24){var z=zOf('wfa',p.bx,mo,gw[1]);if(z<-3)add(2,'وزن برای سن: کم‌وزنی شدید');else if(z<-2)add(1,'وزن برای سن: کم‌وزنی')}}
+  [['lfa',2,'قد'],['hca',3,'دور سر']].forEach(function(q){var e=(p.bg||[]).filter(function(x){return x[q[1]]!=null}).slice(-1)[0],m=e&&p.bx?bMo(p,e[0]):99,l=m<=24?zLbl(q[0],zOf(q[0],p.bx,m,e[q[1]])):'طبیعی';if(l!='طبیعی')add(1,l+': ارجاع به پزشک')})}
  var R=risks(p);if(R.length)add(1,'عوامل خطر: '+R.join('، '));
  if(p.nx&&diff(p.nx,jNow())>0)add(0,'نوبت '+fj(p.nx)+' گذشته است');
  if(now-p.upd>14*864e5)add(0,'آخرین اطلاعات '+Math.floor((now-p.upd)/864e5)+' روز پیش رسیده است');
@@ -370,7 +373,7 @@ A.install=function(){if(!INS){toast('از منوی مرورگر «نصب برن�
 function insCard(){if(isApp()||!/^https?:/.test(location.protocol))return'';
  var u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1),an=/Android/.test(u),h='<h3>📲 نصب روی گوشی</h3><p class="sm">پس از نصب، اپ آیکن خودش را دارد و بدون اینترنت هم باز می‌شود.</p>';
  if(ios)h+='<ol class="sm"><li>صفحه را در مرورگر سافاری باز کنید.</li><li>دکمه‌ی اشتراک‌گذاری (مربع با فلش رو به بالا) را بزنید.</li><li>«Add to Home Screen» یا «افزودن به صفحه‌ی اصلی» را بزنید.</li></ol><p class="sm">در آیفون، اپ نصب‌شده اطلاعات جداگانه دارد. برای انتقال، فایل پشتیبان رمزدار بگیرید و آنجا بازیابی کنید.</p>';
- else h+='<button class="btn" id="insb" data-a="install"'+(INS?'':' hidden')+'>نصب وب‌اپ</button><p class="sm">اگر دکمه‌ی نصب نیست، از منوی مرورگر «نصب برنامه» یا «افزودن به صفحه‌ی اصلی» را بزنید.</p>'+(an?'<p class="sm">یا <a href="../downloads/HamrahMama-2.4.apk" download>دانلود فایل APK اندروید</a>. اطلاعات این صفحه خودکار به APK نمی‌رود. برای انتقال، فایل پشتیبان رمزدار بگیرید و آنجا بازیابی کنید.</p>':'');
+ else h+='<button class="btn" id="insb" data-a="install"'+(INS?'':' hidden')+'>نصب وب‌اپ</button><p class="sm">اگر دکمه‌ی نصب نیست، از منوی مرورگر «نصب برنامه» یا «افزودن به صفحه‌ی اصلی» را بزنید.</p>'+(an?'<p class="sm">یا <a href="../downloads/HamrahMama-2.5.apk" download>دانلود فایل APK اندروید</a>. اطلاعات این صفحه خودکار به APK نمی‌رود. برای انتقال، فایل پشتیبان رمزدار بگیرید و آنجا بازیابی کنید.</p>':'');
  return C(h)}
 if('serviceWorker'in navigator&&window.isSecureContext&&!window.Android&&/^http/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 window.appBack=function(){if(D&&VIEW!='list'){VIEW='list';render();scrollTo(0,0);return true}return false};
