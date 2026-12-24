@@ -28,6 +28,10 @@ p{margin:0 0 8px}
 #hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .hb{display:flex;gap:6px}
 .ib{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 12px;border-radius:20px;color:#fff;text-decoration:none;font-size:13.5px;font-weight:600;background:var(--wa)}
+.av{width:72px;height:72px;border-radius:50%;object-fit:cover;flex:none;background:var(--ac2);display:grid;place-items:center;font-size:32px}
+.avr{display:flex;align-items:center;gap:12px;margin-bottom:8px}.avr .row{margin:0}
+.avb{position:relative;overflow:hidden;cursor:pointer}.avb input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;margin:0}.avb:focus-within{outline:3px solid var(--focus);outline-offset:2px}
+.ib.me img{width:40px;height:40px;border-radius:50%;object-fit:cover;display:block}.ib.me.ph{padding:0}
 .ib.me{border:0;cursor:pointer;font-family:inherit;background:var(--btn)}.ib.red{background:var(--redbtn)}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin:4px 0}
 .chip{flex:none;min-height:40px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;padding:0 14px;font:inherit;font-size:14px;cursor:pointer}
@@ -257,6 +261,7 @@ SV=['ندارم','کم','متوسط','شدید'],MD=['خیلی بد','بد','م�
 var TS=['آزمایش خون','آزمایش ادرار','آزمایش قند','سونوگرافی','غربالگری','تست رحم (پاپ‌اسمیر یا HPV)','آزمایش یا معاینه‌ی کودک','مورد دیگر'];
 var KD=/^(cv|vx|ns|ms|pp)\d/;
 var KEY='mama',UI={};
+var AVR=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]{100,60000}$/;
 function DEF(){return{v:2,id:rid(),track:'preg',tab:'home',lmp:null,lmpOrig:null,usg:0,baby:null,cyc:null,len:28,done:{},sup:{},logs:{preg:[],post:[],pre:[]},kick:{s:0,n:0},kh:[],ctr:{cur:0,list:[]},epds:[],prof:null,ct:{n:'ماما',t:MW_DEFAULT,a:'',nx:null},birth:null,bl:{f:[],s:[],p:[],u:[],tp:[],md:[]},album:[],vids:[],cat:'همه',sh:{a:1,k:0,l:0},shr:{pf:1,lg:1,kk:1,ep:0,dl:0,ts:0},me:{n:'',ph:''},sx:null,bk:0,sex:'',tm:{f:null,s:null},ft:{},teeth:{n:0,t1:0},cart:{},have:{},orders:[],ship:{n:'',ph:'',city:'',addr:''},ap:[],rx:[],rd:{},dl:[],ts:[],end:null,pfd:{},kid:{id:'',n:''},kids:[],nm:{}}}
 function migrate(o){
  if(!o||typeof o!='object')return{};if(o.v==2)return o;
@@ -286,7 +291,7 @@ function clean(o){
  r.cat=CATS.indexOf(o.cat)>=0?o.cat:'همه';
  if(o.sh)['a','k','l'].forEach(function(k){r.sh[k]=o.sh[k]?1:0});
  if(o.shr)['pf','lg','kk','ep','dl','ts'].forEach(function(k){if(k in o.shr)r.shr[k]=o.shr[k]?1:0});
- r.me={n:str(o.me&&o.me.n,60),ph:str(o.me&&o.me.ph,20)};
+ r.me={n:str(o.me&&o.me.n,60),ph:str(o.me&&o.me.ph,20)};if(o.me&&typeof o.me.im=='string'&&AVR.test(o.me.im))r.me.im=o.me.im;
  r.sx=o.sx&&n(o.sx.t)?{t:n(o.sx.t),l:arr(o.sx.l,function(x){return/^[mb]\d{1,2}$/.test(x)?x:null},30)}:null;
  r.sex=o.sex=='m'||o.sex=='f'?o.sex:'';
  var tm=o.tm||{},tf=tm.f,ts=tm.s;r.tm={f:tf&&n(tf.s)&&Date.now()-n(tf.s)<3*36e5?{s:n(tf.s),cur:n(tf.cur)||n(tf.s),side:tf.side?1:0,acc:[n((tf.acc||[])[0]),n((tf.acc||[])[1])]}:null,s:ts&&n(ts.s)&&Date.now()-n(ts.s)<24*36e5?{s:n(ts.s)}:null};
@@ -380,6 +385,9 @@ function ctCard(){var c=S.ct,t=c.t,nx=c.nx,dd=nx?diff(jNow(),nx):null;
 function encNote(){return mwKey()?'<div class="note ok">🔒 این اطلاعات رمزنگاری می‌شود و فقط ماما با کلید خودش می‌تواند آن را بخواند.<br>کد تأیید: <b class="ltr" id="kfp">…</b><br><span class="sm">یک بار تلفنی از ماما بپرسید که همین کد را می‌بیند.</span></div>':'<div class="note warn">🔓 کلید ماما ثبت نشده است؛ هر کسی این پیام را ببیند می‌تواند اطلاعات شما را بخواند. کلید در پیام دعوت ماما هست؛ همان پیام را کامل کپی کنید و در «ویرایش ماما، مرکز و نوبت بعدی» وارد کنید.</div>'}
 function showFp(){var k=mwKey();if($('kfp')&&k&&canEnc())keyFp(k).then(function(f){var e=$('kfp');if(e)e.textContent=fas(f)})}
 function shareMwCard(){var T=S.track;return C('<h3>👩‍⚕️ ارسال اطلاعات برای ماما</h3><p class="sm">یک خلاصه و یک کد ساخته می‌شود که ماما در «نسخه‌ی ماما» وارد می‌کند. فقط مواردی که تیک بزنید فرستاده می‌شود.</p><div class="g"><label>نام شما<input id="sn" value="'+esc(S.me.n)+'" autocomplete="name"></label><label>شماره‌ی شما <small>برای تماس ماما</small><input id="sp" dir="ltr" inputmode="tel" value="'+esc(S.me.ph)+'"></label></div>'+chk('shr','pf',S.shr.pf,'پرونده و عوامل خطر')+chk('shr','lg',S.shr.lg,T=='post'?'ثبت‌های رشد کودک':'ثبت‌های وزن، فشار خون و قند')+(T=='preg'&&!S.end?chk('shr','kk',S.shr.kk,'شمارش حرکات جنین'):'')+chk('shr','dl',S.shr.dl,'علائم روزانه‌ی ۱۴ روز اخیر')+chk('shr','ts',S.shr.ts,'نتیجه‌ی آزمایش‌ها و سونوگرافی')+chk('shr','ep',S.shr.ep,'نتیجه‌ی پرسشنامه‌ی حال روحی')+(S.kids.length&&T=='post'?'<p class="sm">اطلاعات '+esc(S.kid.n||'همین کودک')+' فرستاده می‌شود. برای کودک دیگر، او را انتخاب و دوباره ارسال کنید.</p>':'')+(S.end&&T=='preg'?'<p class="sm">پایان بارداری و تاریخ آن هم همراه پیام می‌رود.</p>':'')+encNote()+'<div class="row"><button class="btn wa" data-a="sendWa"'+(S.ct.t?'':' disabled')+'>ارسال در واتس‌اپ برای ماما</button><button class="btn sec" data-a="sendShare">برنامه‌ی دیگر</button><button class="btn sec" data-a="sendCopy">کپی</button></div><p class="sm">پیام از واتس‌اپ خود شما فرستاده می‌شود و روی گوشی ماما ذخیره می‌شود. علائم خطر ثبت‌شده در ۷۲ ساعت اخیر هم همراه آن می‌رود.</p>')}
+/* Profile photo: cropped to a small square on the phone, which also drops the location data of the original file. */
+function avMake(f,cb){var u=URL.createObjectURL(f),im=new Image();im.onload=function(){var n=Math.min(im.width,im.height),c=document.createElement('canvas'),x=c.getContext('2d');c.width=c.height=240;x.fillStyle='#fff';x.fillRect(0,0,240,240);x.drawImage(im,(im.width-n)/2,(im.height-n)/2,n,n,0,0,240,240);URL.revokeObjectURL(u);var d=c.toDataURL('image/jpeg',.8);cb(AVR.test(d)?d:'')};im.onerror=function(){URL.revokeObjectURL(u);cb('')};im.src=u}
+function avRow(im,note){return'<div class="avr">'+(im?'<img class="av" src="'+im+'" alt="عکس من">':'<span class="av" aria-hidden="true">👤</span>')+'<div><div class="row"><label class="btn sec avb">'+(im?'عوض کردن عکس':'گذاشتن عکس')+'<input type="file" accept="image/*" data-c="avPick" aria-label="انتخاب عکس من"></label>'+(im?'<button class="btn sec" data-a="avDel">حذف</button>':'')+'</div><p class="sm">'+note+'</p></div></div>'}
 function readMe(){if($('sn')){S.me.n=$('sn').value.trim().slice(0,60);S.me.ph=$('sp').value.trim().slice(0,20);save()}}
 function payload(){var m=function(t){return Math.round(t/6e4)},sh=S.shr,T=S.track,o={a:'mama',v:2,id:S.id,t:m(Date.now()),n:S.me.n,ph:waNum(S.me.ph),tr:T},idx=function(p,L){return L.map(function(_,i){return S.done[p+i]?i:-1}).filter(function(i){return i>=0})};
  /* After a loss an older midwife app must not raise pregnancy alerts, hence tr 'post' without a birth date. */
@@ -1081,7 +1089,7 @@ function aIn(ph,tok,dk,rev){var old=ACC&&ACC.ph==ph?ACC:null;ACC={ph:ph,tok:tok,
  if(!hasData())return aTake().then(function(){toast('اطلاعات شما برگشت.')},function(x){ACC.cf=1;aStore();render();throw x});
  ACC.cf=1;aStore();render();toast('وارد شدید. حالا یکی از دو نسخه را انتخاب کنید.');return Promise.resolve()}
 /* A phone may be shared: whose data is already on it is asked before it enters a new account. */
-function aHas(){return hasData()||!!S.me.n}
+function aHas(){return hasData()||!!S.me.n||!!S.me.im}
 function aEmpty(ph){noiseStop();try{localStorage.removeItem('mama_prev')}catch(e){}S=DEF();S.me.ph=ph?'0'+ph.slice(2):'';S.tab='acc';UI={};save()}
 A.acUp=function(){var ph=aPh();if(!ph)return;var pw=aNewPw('acpw','acp2');if(!pw)return;var nw=false;
  if($('acmy')){nw=$('acnw').checked;if(!nw&&!$('acmy').checked){toast('بگویید اطلاعات روی این گوشی مال کیست.',1);return}
@@ -1109,6 +1117,8 @@ A.acDel=function(){var pw=aPw('acd');if(!pw){toast('رمز را وارد کنی�
 A.acM=function(v){UI.am=v;render()};
 A.acOk=function(){if(!confirm('کد بازیابی را جای امنی نوشته‌اید؟ دیگر نشان داده نمی‌شود.'))return;ANEW='';render()};
 A.acCopy=function(){copy(aShow(ANEW)).then(function(ok){toast(ok?'کد کپی شد.':'کپی نشد؛ کد را بنویسید.',!ok)})};
+A.avPick=function(_,el){var f=el.files[0];if(!f)return;avMake(f,function(d){if(!d){toast('این عکس باز نشد. یک عکس دیگر انتخاب کنید.',1);return}readMe();var old=S.me.im;S.me.im=d;if(save())toast('عکس ذخیره شد');else{S.me.im=old;save()}render()})};
+A.avDel=function(){if(!confirm('عکس شما حذف شود؟'))return;readMe();delete S.me.im;save();render()};
 A.meSave=function(){readMe();render();toast('ذخیره شد')};
 function aStTxt(){return(ACC.t?'آخرین پشتیبان آنلاین: '+fdt(ACC.t):'هنوز پشتیبان آنلاین گرفته نشده است.')+(ACC.er?' • '+(AER[ACC.er]||'آخرین تلاش انجام نشد.'):'')+(ACC.na?' • عکس‌ها و صداهای آلبوم به‌خاطر حجم زیاد در پشتیبان آنلاین نیست.':'')}
 function aStat(){var e=$('acst');if(e&&ACC)e.textContent=fas(aStTxt())}
@@ -1129,14 +1139,14 @@ function aCard(){
  if(m=='up'&&aHas())t+='<div class="note"><b>روی این گوشی اطلاعات'+(S.me.n?' «'+esc(S.me.n)+'»':'')+' هست. مال کیست؟</b><label class="it"><input type="radio" name="acw" id="acmy"><span class="f1">مال خودم است؛ در حساب من ذخیره شود</span></label><label class="it"><input type="radio" name="acw" id="acnw"><span class="f1">مال کس دیگری است؛ پاک شود و خالی شروع کنم</span></label></div>';
  return C(t+'<button class="btn" data-a="'+{up:'acUp','in':'acIn',re:'acRe'}[m]+'">'+{up:'ساخت حساب','in':'ورود',re:'تعیین رمز جدید'}[m]+'</button>'+(m=='up'?'<p class="sm">پس از ساخت حساب یک کد بازیابی می‌گیرید. بدون رمز و بدون آن کد، پشتیبان آنلاین باز نمی‌شود. شماره‌ی شما با پیامک بررسی نمی‌شود؛ آن را درست وارد کنید.</p>':''))}
 function accTab(){if(AON===null&&canEnc())setTimeout(A.acPing,0);
- return aCard()+insCard()+C('<h3>مشخصات من</h3><label>نام<input id="sn" maxlength="60" value="'+esc(S.me.n)+'" autocomplete="name"></label><label>شماره برای تماس ماما<input id="sp" dir="ltr" inputmode="tel" maxlength="20" value="'+esc(S.me.ph)+'"></label><button class="btn sec" data-a="meSave">ذخیره</button>')+(S.track=='preg'&&!S.end?profCard():'')+ctCard()+syncCard()+bkCard()+privacy()}
+ return aCard()+insCard()+C('<h3>مشخصات من</h3>'+avRow(S.me.im,'اختیاری است. برای ماما یا همسر فرستاده نمی‌شود.')+'<label>نام<input id="sn" maxlength="60" value="'+esc(S.me.n)+'" autocomplete="name"></label><label>شماره برای تماس ماما<input id="sp" dir="ltr" inputmode="tel" maxlength="20" value="'+esc(S.me.ph)+'"></label><button class="btn sec" data-a="meSave">ذخیره</button>')+(S.track=='preg'&&!S.end?profCard():'')+ctCard()+syncCard()+bkCard()+privacy()}
 A.acPing=function(){if(!/^http/.test(location.protocol)||!window.fetch){AON=false;if(S.tab=='acc')render();return}if(AON=='w')return;var p=AON;AON='w';api('ping').then(function(){AON=true},function(){AON=false}).then(function(){if(S.tab=='acc'&&!aGood()&&!ANEW&&(p!==true))render()})};
 setTimeout(function(){if(!aGood()||ACC.cf)return;if(aFp()!=ACC.h){aAuto();return}api('list').then(function(r){if(aGood()&&!ABUSY&&r.rev!=ACC.rev){if(r.pid&&r.pid==ACC.pid){ACC.rev=r.rev;aStore();return}ACC.cf=1;aStore();if((S.tab=='home'||S.tab=='acc')&&!aTyping())render()}},function(){})},2500);
 window.addEventListener('online',function(){aAuto()});
 document.addEventListener('visibilitychange',function(){if(document.hidden&&ATM){clearTimeout(ATM);ATM=0;aAuto()}});
 
 /* ===== Render ===== */
-function hdr(){var t=S.ct.t;$('hdr').innerHTML='<h1>'+(ended()?'🌸':'🤰')+' همراه مادر</h1><div class="hb"><button class="ib me" data-a="tab" data-v="acc" aria-label="حساب من">👤</button>'+(t?'<a class="ib" href="'+waLink(t)+'" target="_blank" rel="noopener" aria-label="واتس‌اپ '+esc(S.ct.n)+'">💬 '+esc(S.ct.n)+'</a>':'')+'<a class="ib red" href="tel:115" aria-label="تماس با اورژانس ۱۱۵">🚑 ۱۱۵</a></div>'}
+function hdr(){var t=S.ct.t;$('hdr').innerHTML='<h1>'+(ended()?'🌸':'🤰')+' همراه مادر</h1><div class="hb"><button class="ib me'+(S.me.im?' ph':'')+'" data-a="tab" data-v="acc" aria-label="حساب من">'+(S.me.im?'<img src="'+S.me.im+'" alt="">':'👤')+'</button>'+(t?'<a class="ib" href="'+waLink(t)+'" target="_blank" rel="noopener" aria-label="واتس‌اپ '+esc(S.ct.n)+'">💬 '+esc(S.ct.n)+'</a>':'')+'<a class="ib red" href="tel:115" aria-label="تماس با اورژانس ۱۱۵">🚑 ۱۱۵</a></div>'}
 function render(){var T=S.track,E=ended();if(E&&(S.tab=='shop'||S.tab=='guide'))S.tab='home';
  $('trk').innerHTML=TRK.map(function(t){return'<button class="chip'+(T==t[0]?' on':'')+'" data-a="track" data-v="'+t[0]+'" aria-pressed="'+(T==t[0])+'">'+(t[0]=='preg'&&S.end?'مراقبت از من':t[1])+'</button>'}).join('');
  $('nav').innerHTML=TABS.filter(function(t){return!E||(t[0]!='shop'&&t[0]!='guide')}).map(function(t){var ic=t[1],lb=t[2];if(t[0]=='log'&&T=='post'){ic='👶';lb='کودک'}return'<button class="'+(S.tab==t[0]?'on':'')+'" data-a="tab" data-v="'+t[0]+'"'+(S.tab==t[0]?' aria-current="page"':'')+'><span aria-hidden="true">'+ic+'</span>'+lb+'</button>'}).join('');
@@ -1153,7 +1163,7 @@ A.install=function(){if(!INS){toast('از منوی مرورگر «نصب برن�
 function insCard(){if(isApp()||!/^https?:/.test(location.protocol))return'';
  var u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1),an=/Android/.test(u),h='<h3>📲 نصب روی گوشی</h3><p class="sm">پس از نصب، اپ آیکن خودش را دارد و بدون اینترنت هم باز می‌شود.</p>';
  if(ios)h+='<ol class="sm"><li>صفحه را در مرورگر سافاری باز کنید.</li><li>دکمه‌ی اشتراک‌گذاری (مربع با فلش رو به بالا) را بزنید.</li><li>«Add to Home Screen» یا «افزودن به صفحه‌ی اصلی» را بزنید.</li></ol><p class="sm">در آیفون، اپ نصب‌شده اطلاعات جداگانه دارد. برای انتقال، وارد حساب خود شوید یا فایل پشتیبان را بازیابی کنید.</p>';
- else h+='<button class="btn" id="insb" data-a="install"'+(INS?'':' hidden')+'>نصب وب‌اپ</button><p class="sm">اگر دکمه‌ی نصب نیست، از منوی مرورگر «نصب برنامه» یا «افزودن به صفحه‌ی اصلی» را بزنید.</p>'+(an?'<p class="sm">یا <a href="../downloads/HamrahMadar-2.2.apk" download>دانلود فایل APK اندروید</a>. اطلاعات این صفحه خودکار به APK نمی‌رود. برای انتقال، وارد حساب خود شوید یا فایل پشتیبان را بازیابی کنید.</p>':'');
+ else h+='<button class="btn" id="insb" data-a="install"'+(INS?'':' hidden')+'>نصب وب‌اپ</button><p class="sm">اگر دکمه‌ی نصب نیست، از منوی مرورگر «نصب برنامه» یا «افزودن به صفحه‌ی اصلی» را بزنید.</p>'+(an?'<p class="sm">یا <a href="../downloads/HamrahMadar-2.3.apk" download>دانلود فایل APK اندروید</a>. اطلاعات این صفحه خودکار به APK نمی‌رود. برای انتقال، وارد حساب خود شوید یا فایل پشتیبان را بازیابی کنید.</p>':'');
  return C(h)}
 if('serviceWorker'in navigator&&window.isSecureContext&&!window.Android&&/^http/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 window.appBack=function(){if(S.tab!='home'){S.tab='home';save();render();scrollTo(0,0);return true}return false};

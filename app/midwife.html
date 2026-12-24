@@ -68,6 +68,10 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}td,th{padding:4px 3px
 .c-r{color:var(--red);font-weight:700}.c-a{color:var(--amb);font-weight:700}
 @media print{body{background:#fff;color:#000}#nav,#toast,.np,#hdr button{display:none!important}.card{border:1px solid #bbb;break-inside:avoid}#app{padding:0;max-width:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.av{width:72px;height:72px;border-radius:50%;object-fit:cover;flex:none;background:var(--ac2);display:grid;place-items:center;font-size:32px}
+.avr{display:flex;align-items:center;gap:12px;margin-bottom:8px}.avr .row{margin:0}
+.avb{position:relative;overflow:hidden;cursor:pointer}.avb input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;margin:0}.avb:focus-within{outline:3px solid var(--focus);outline-offset:2px}
+.hav{width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-inline-end:6px}
 </style>
 </head>
 <body>
@@ -75,6 +79,7 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}td,th{padding:4px 3px
 <nav id="nav" aria-label="بخش‌ها"></nav>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
+var AVR=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]{100,60000}$/;
 'use strict';
 /* ===== Basics (shared with the mother's app) ===== */
 var $=function(i){return document.getElementById(i)};
@@ -283,7 +288,7 @@ function ptView(){var p=D.pts[CUR];if(!p){VIEW='list';return listView()}var al=a
  h+=C('<h3>🗒 یادداشت‌های ماما</h3><p class="sm">فقط روی گوشی شما می‌ماند و برای مادر فرستاده نمی‌شود.</p><textarea id="nt" class="np" placeholder="یادداشت جدید"></textarea><button class="btn np" data-a="addNote">افزودن یادداشت</button>'+(p.notes.length?p.notes.slice().reverse().map(function(x,i){return'<div class="it"><div class="f1"><span class="sm">'+fdt(x.t)+'</span><br><span style="white-space:pre-wrap">'+esc(x.x)+'</span></div><button class="btn sec sm2 np" data-a="delNote" data-v="'+(p.notes.length-1-i)+'">حذف</button></div>'}).join(''):''));
  h+='<div class="row np"><button class="btn sec" data-a="print">چاپ یا PDF خلاصه</button><button class="btn red" data-a="delPt">حذف پرونده</button></div>';
  return h}
-function setView(){var me=D.me;return C('<h3>👩‍⚕️ مشخصات من</h3><label>نام<input id="mn" value="'+esc(me.n)+'"></label><label>مرکز یا مطب<input id="mo" value="'+esc(me.org)+'"></label><label>شماره‌ی واتس‌اپ من<input id="mp" dir="ltr" inputmode="tel" value="'+esc(me.ph?'+'+me.ph:'')+'"></label><button class="btn" data-a="setMe">ذخیره</button>')
+function setView(){var me=D.me;return C('<h3>👩‍⚕️ مشخصات من</h3>'+avRow(AVR.test(me.im||'')?me.im:'','اختیاری است. فقط در همین اپ دیده می‌شود و برای مادران فرستاده نمی‌شود.')+'<label>نام<input id="mn" value="'+esc(me.n)+'"></label><label>مرکز یا مطب<input id="mo" value="'+esc(me.org)+'"></label><label>شماره‌ی واتس‌اپ من<input id="mp" dir="ltr" inputmode="tel" value="'+esc(me.ph?'+'+me.ph:'')+'"></label><button class="btn" data-a="setMe">ذخیره</button>')
  +(pubCode()?C('<h3>🔑 کلید پیام‌های مادران</h3><p>کد تأیید: <b class="ltr" id="kfp">…</b></p><p class="sm">وقتی مادر کلید را وارد کرد، یک بار تلفنی بررسی کنید که همین کد را می‌بیند. کلید در متن «دعوت مادر» هست و محرمانه نیست.</p><div class="note warn">کلید بازکردن پیام‌ها فقط روی این دستگاه و در فایل پشتیبان رمزدار است. همین حالا یک پشتیبان تازه بگیرید و روی دستگاه دیگر، همان پشتیبان را بازیابی کنید.</div><button class="btn sec" data-a="keyCopy">کپی کلید</button>'):'')
  +(MODE=='enc'?C('<h3>🔐 تغییر رمز</h3><input id="o1" type="password" autocomplete="current-password" placeholder="رمز فعلی"><input id="n1" type="password" autocomplete="new-password" placeholder="رمز جدید (حداقل ۶)"><input id="n2" type="password" autocomplete="new-password" placeholder="تکرار رمز جدید"><button class="btn" data-a="chPin">تغییر رمز</button><p class="sm">برنامه پس از ۵ دقیقه بی‌کاری یا رفتن به برنامه‌ی دیگر قفل می‌شود.</p>'):'<div class="note bad">رمزنگاری فعال نیست.</div>')
  +insCard()+C('<h3>💾 پشتیبان رمزدار</h3><p class="sm">فایل پشتیبان با رمز فعلی رمزنگاری می‌شود. آن را جای امن نگه دارید.</p><div class="row"><button class="btn" data-a="bkSave">ذخیره‌ی فایل پشتیبان</button></div><label>بازیابی از فایل (جایگزین اطلاعات فعلی)<input type="file" accept=".json,application/json" data-c="bkFile"></label><input id="bp" type="password" placeholder="رمز همان پشتیبان"><button class="btn sec" data-a="bkRestore">بازیابی</button>'+(UI.bkm||''))
@@ -316,7 +321,12 @@ A.addNote=function(){var x=$('nt').value.trim();if(!x)return;D.pts[CUR].notes.pu
 A.delNote=function(i){if(!confirm('یادداشت حذف شود؟'))return;D.pts[CUR].notes.splice(+i,1);save();render()};
 A.delPt=function(){if(!confirm('پرونده‌ی این مادر از این گوشی حذف شود؟'))return;delete D.pts[CUR];CUR=null;VIEW='list';save();render()};
 A.print=function(){if(window.Android&&Android.print){Android.print();return}try{window.print()}catch(e){toast('چاپ ممکن نشد.',1)}};
-A.setMe=function(){var ph=$('mp').value.trim();if(ph&&!waNum(ph)){toast('شماره نامعتبر است.',1);return}D.me={n:$('mn').value.trim().slice(0,60),org:$('mo').value.trim().slice(0,80),ph:waNum(ph)};save();render();toast('ذخیره شد')};
+/* Profile photo: cropped to a small square on the phone, which also drops the location data of the original file. */
+function avMake(f,cb){var u=URL.createObjectURL(f),im=new Image();im.onload=function(){var n=Math.min(im.width,im.height),c=document.createElement('canvas'),x=c.getContext('2d');c.width=c.height=240;x.fillStyle='#fff';x.fillRect(0,0,240,240);x.drawImage(im,(im.width-n)/2,(im.height-n)/2,n,n,0,0,240,240);URL.revokeObjectURL(u);var d=c.toDataURL('image/jpeg',.8);cb(AVR.test(d)?d:'')};im.onerror=function(){URL.revokeObjectURL(u);cb('')};im.src=u}
+function avRow(im,note){return'<div class="avr">'+(im?'<img class="av" src="'+im+'" alt="عکس من">':'<span class="av" aria-hidden="true">👤</span>')+'<div><div class="row"><label class="btn sec avb">'+(im?'عوض کردن عکس':'گذاشتن عکس')+'<input type="file" accept="image/*" data-c="avPick" aria-label="انتخاب عکس من"></label>'+(im?'<button class="btn sec" data-a="avDel">حذف</button>':'')+'</div><p class="sm">'+note+'</p></div></div>'}
+A.avPick=function(_,el){var f=el.files[0];if(!f)return;avMake(f,function(d){if(!D)return;if(!d){toast('این عکس باز نشد. یک عکس دیگر انتخاب کنید.',1);return}D.me.im=d;save();render();toast('عکس ذخیره شد')})};
+A.avDel=function(){if(!confirm('عکس شما حذف شود؟'))return;delete D.me.im;save();render()};
+A.setMe=function(){var ph=$('mp').value.trim();if(ph&&!waNum(ph)){toast('شماره نامعتبر است.',1);return}D.me={im:AVR.test(D.me.im||'')?D.me.im:undefined,n:$('mn').value.trim().slice(0,60),org:$('mo').value.trim().slice(0,80),ph:waNum(ph)};save();render();toast('ذخیره شد')};
 A.chPin=function(){var o=lat($('o1').value),a=lat($('n1').value),b=lat($('n2').value),blob;if(a.length<6){toast('رمز جدید باید حداقل ۶ رقم یا حرف باشد.',1);return}if(a!==b){toast('تکرار رمز یکسان نیست.',1);return}try{blob=JSON.parse(localStorage.getItem(LS_ENC))}catch(e){}
  unseal(blob,o).then(function(){var s=crypto.getRandomValues(new Uint8Array(16));return derive(a,s,IT).then(function(k){KEY=k;SALT=s;return save()})}).then(function(){toast('رمز تغییر کرد');render()},function(){toast('رمز فعلی درست نیست.',1)})};
 A.bkSave=function(){(MODE=='enc'?sealWith(KEY,SALT,D):Promise.resolve({app:'mama-mw',v:0,plain:D})).then(function(b){var d=new Date();var r=download('mama-midwife-backup-'+d.getFullYear()+P2(d.getMonth()+1)+P2(d.getDate())+'.json',JSON.stringify(b));if(r===true)toast('فایل پشتیبان ذخیره شد');else if(!r)toast('ذخیره‌ی فایل ممکن نشد.',1)})};
@@ -337,7 +347,7 @@ setInterval(function(){if(D&&MODE=='enc'&&Date.now()-LAST>5*6e4)lock()},15000);
 
 /* ===== Render ===== */
 function render(){var open=!!D;
- $('hdr').innerHTML='<h1>👩‍⚕️ همراه ماما</h1>'+(open&&MODE=='enc'?'<button class="btn sec sm2" data-a="lock" aria-label="قفل">🔒 قفل</button>':'');
+ $('hdr').innerHTML='<h1>'+(open&&D&&AVR.test(D.me.im||'')?'<img class="hav" src="'+D.me.im+'" alt="">':'👩‍⚕️')+' همراه ماما</h1>'+(open&&MODE=='enc'?'<button class="btn sec sm2" data-a="lock" aria-label="قفل">🔒 قفل</button>':'');
  $('nav').style.display=open?'flex':'none';
  $('nav').innerHTML=[['list','👥','مادران'],['imp','➕','افزودن'],['set','⚙️','تنظیمات']].map(function(t){var on=VIEW==t[0]||(VIEW=='pt'&&t[0]=='list');return'<button class="'+(on?'on':'')+'" data-a="nav" data-v="'+t[0]+'"'+(on?' aria-current="page"':'')+'><span aria-hidden="true">'+t[1]+'</span>'+t[2]+'</button>'}).join('');
  $('main').innerHTML=!open?lockView():VIEW=='imp'?impView():VIEW=='set'?setView():VIEW=='pt'?ptView():listView();
@@ -351,7 +361,7 @@ A.install=function(){if(!INS){toast('از منوی مرورگر «نصب برن�
 function insCard(){if(isApp()||!/^https?:/.test(location.protocol))return'';
  var u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1),an=/Android/.test(u),h='<h3>📲 نصب روی گوشی</h3><p class="sm">پس از نصب، اپ آیکن خودش را دارد و بدون اینترنت هم باز می‌شود.</p>';
  if(ios)h+='<ol class="sm"><li>صفحه را در مرورگر سافاری باز کنید.</li><li>دکمه‌ی اشتراک‌گذاری (مربع با فلش رو به بالا) را بزنید.</li><li>«Add to Home Screen» یا «افزودن به صفحه‌ی اصلی» را بزنید.</li></ol><p class="sm">در آیفون، اپ نصب‌شده اطلاعات جداگانه دارد. برای انتقال، فایل پشتیبان رمزدار بگیرید و آنجا بازیابی کنید.</p>';
- else h+='<button class="btn" id="insb" data-a="install"'+(INS?'':' hidden')+'>نصب وب‌اپ</button><p class="sm">اگر دکمه‌ی نصب نیست، از منوی مرورگر «نصب برنامه» یا «افزودن به صفحه‌ی اصلی» را بزنید.</p>'+(an?'<p class="sm">یا <a href="../downloads/HamrahMama-2.2.apk" download>دانلود فایل APK اندروید</a>. اطلاعات این صفحه خودکار به APK نمی‌رود. برای انتقال، فایل پشتیبان رمزدار بگیرید و آنجا بازیابی کنید.</p>':'');
+ else h+='<button class="btn" id="insb" data-a="install"'+(INS?'':' hidden')+'>نصب وب‌اپ</button><p class="sm">اگر دکمه‌ی نصب نیست، از منوی مرورگر «نصب برنامه» یا «افزودن به صفحه‌ی اصلی» را بزنید.</p>'+(an?'<p class="sm">یا <a href="../downloads/HamrahMama-2.3.apk" download>دانلود فایل APK اندروید</a>. اطلاعات این صفحه خودکار به APK نمی‌رود. برای انتقال، فایل پشتیبان رمزدار بگیرید و آنجا بازیابی کنید.</p>':'');
  return C(h)}
 if('serviceWorker'in navigator&&window.isSecureContext&&!window.Android&&/^http/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 window.appBack=function(){if(D&&VIEW!='list'){VIEW='list';render();scrollTo(0,0);return true}return false};

@@ -17,17 +17,17 @@ const{chromium}=require('playwright'),fs=require('fs'),os=require('os'),path=req
   cfg(path.join(web,'bad.sqlite'));assert.equal((await call('ping')).s,500,'a database inside the public folder is refused');assert(!fs.existsSync(path.join(web,'bad.sqlite')));
   cfg(db);await a.click('[data-a=acPing]');await a.waitForSelector('#acph');
   // Sign up with existing data.
-  await a.evaluate(()=>{S.lmp=addD(jNow(),-100);S.me.n='مادر آزمایشی';S.dl=[{t:Date.now(),k:'preg',s:{na:1},m:3,z:7,n:'یادداشت محرمانه'}];save();render()});
+  await a.evaluate(()=>{S.lmp=addD(jNow(),-100);S.me.n='مادر آزمایشی';S.me.im='data:image/jpeg;base64,'+'QUJD'.repeat(3000);S.dl=[{t:Date.now(),k:'preg',s:{na:1},m:3,z:7,n:'یادداشت محرمانه'}];save();render()});
   await fill(a,{acph:'09120000001',acpw:'12345678',acp2:'12345678'});await a.click('[data-a=acUp]');assert(await a.evaluate(()=>$('toast').className.includes('bad')),'digits-only password is refused');
   await fill(a,{acph:'۰۹۱۲۰۰۰۰۰۰۱',acpw:'گل‌سرخ123',acp2:'گل‌سرخ123'});await a.click('[data-a=acUp]');assert(await a.evaluate(()=>$('toast').textContent.includes('مال کیست')&&!ACC),'asks whose data it is');await a.check('#acmy');await a.click('[data-a=acUp]');await a.waitForSelector('#acrc');await idle(a);
   const code=await a.innerText('#acrc');assert(/^([0-9A-Z]{5}-){4}[0-9A-Z]{5}$/.test(code));if(process.env.SHOTS)await a.screenshot({path:process.env.SHOTS+'/acc-code.png'});await a.click('[data-a=acOk]');
   let st=await a.evaluate(()=>[ACC.rev,ACC.er,ACC.h==aFp()]);assert.deepEqual(st,[1,'',true]);if(process.env.SHOTS)await a.screenshot({path:process.env.SHOTS+'/acc.png',fullPage:true});
   // Nothing readable and no secret reaches the server.
   const dk=await a.evaluate(()=>ACC.dk),tok=await a.evaluate(()=>ACC.tok),dump=()=>fs.readdirSync(data).map(f=>fs.readFileSync(path.join(data,f)).toString('utf8')).join('');
-  let D=dump();for(const x of['محرمانه','مادر آزمایشی','گل‌سرخ',dk,tok,code,code.replace(/-/g,'')])assert(!D.includes(x),'leak: '+x);assert(D.includes('989120000001'));
+  let D=dump();for(const x of['QUJDQUJD','محرمانه','مادر آزمایشی','گل‌سرخ',dk,tok,code,code.replace(/-/g,'')])assert(!D.includes(x),'leak: '+x);assert(D.includes('989120000001'));
   // Second phone: wrong password, then sign in and get the data back.
   const b=await phone();await acc(b);await b.waitForSelector('#acph');await b.click('[data-a=acM][data-v=in]');await fill(b,{acph:'09120000001',acpw:'غلط-غلط-غلط'});await b.click('[data-a=acIn]');await b.waitForFunction(()=>$('toast').textContent.includes('درست نیست'));await idle(b);
-  await fill(b,{acph:'+98 912 000 0001',acpw:'گل‌سرخ123'});await b.click('[data-a=acIn]');await b.waitForFunction(()=>S.dl.length==1);await idle(b);assert.equal(await b.evaluate(()=>S.me.n),'مادر آزمایشی');
+  await fill(b,{acph:'+98 912 000 0001',acpw:'گل‌سرخ123'});await b.click('[data-a=acIn]');await b.waitForFunction(()=>S.dl.length==1);await idle(b);assert.equal(await b.evaluate(()=>S.me.n),'مادر آزمایشی');assert.equal(await b.evaluate(()=>S.me.im&&S.me.im.length),12023,'photo comes back with the account');
   // Automatic upload, then a conflict on the other phone that is never resolved silently.
   await b.evaluate(()=>{S.me.n='از گوشی دوم';save();clearTimeout(ATM);ATM=0;aAuto()});await b.waitForFunction(()=>ACC.rev==2&&!ABUSY);
   await a.evaluate(()=>{S.me.n='از گوشی اول';save();clearTimeout(ATM);ATM=0;aAuto()});await a.waitForFunction(()=>ACC.cf==1&&!ABUSY);assert.equal(await a.evaluate(()=>S.me.n),'از گوشی اول');
