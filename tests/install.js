@@ -16,7 +16,7 @@ function stop(s){return new Promise(function(ok){s.close(ok);socks.forEach(funct
   var ie=await cdp.send('Page.getInstallabilityErrors');assert.deepEqual(ie.installabilityErrors.filter(function(e){return e.errorId!='in-incognito'}),[],n);
   await p.evaluate(function(){return document.fonts.load('400 16px Vazirmatn','سلام')});assert(await p.evaluate(function(){return document.fonts.check('400 16px Vazirmatn','سلام')}));}
  await p.goto(B+'mother.html');await p.click('[data-v=acc]');
- assert.equal(await p.getAttribute('a[download]','href'),'../downloads/HamrahMadar-2.8.apk');
+ assert.equal(await p.getAttribute('a[download]','href'),'../downloads/HamrahMadar-2.9.apk');
  if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/ins.png',fullPage:true});
  await p.evaluate(function(){localStorage.setItem('zz','1')});
  // نسخه‌ی تازه‌ی سایت همان بار اول دیده می‌شود
