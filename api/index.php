@@ -13,7 +13,7 @@ const MAX_BLOB = 7000000;       // characters of base64url
 const KEEP_DAYS = 5;            // number of daily versions kept
 const SESSION_DAYS = 180;
 const ACCOUNT_BYTES = 15000000; // all daily versions of one account together; the newest is always kept
-const VERSION = '2.9';          // shown by installed APKs as "a newer version exists"
+const VERSION = '3.0';          // shown by installed APKs as "a newer version exists"
 
 function out(array $d, int $code = 200): void { http_response_code($code); echo json_encode($d); exit; }
 function fail(string $e, int $code = 400, array $more = []): void { out(['e' => $e] + $more, $code); }
@@ -41,6 +41,7 @@ function db(): PDO {
     $p->exec("CREATE TABLE IF NOT EXISTS backups(uid INTEGER NOT NULL, d CHAR(10) NOT NULL, rev INTEGER NOT NULL, t INTEGER NOT NULL, body $blob NOT NULL, PRIMARY KEY(uid, d), FOREIGN KEY(uid) REFERENCES users(id) ON DELETE CASCADE)$end");
     $p->exec("CREATE TABLE IF NOT EXISTS tries(id $id, k CHAR(64) NOT NULL, t INTEGER NOT NULL)$end");
     $p->exec("CREATE TABLE IF NOT EXISTS codes(ph VARCHAR(20) PRIMARY KEY, h CHAR(64) NOT NULL, t INTEGER NOT NULL, n INTEGER NOT NULL)$end");
+    $p->exec("CREATE TABLE IF NOT EXISTS wants(ph VARCHAR(20) PRIMARY KEY, p CHAR(1) NOT NULL, t INTEGER NOT NULL)$end");
     return $p;
 }
 function q(string $sql, array $a = []): PDOStatement { $s = db()->prepare($sql); $s->execute($a); return $s; }
@@ -96,12 +97,15 @@ function purge(): void {
         foreach (['DELETE FROM backups WHERE uid=?', 'DELETE FROM sessions WHERE uid=?', 'DELETE FROM users WHERE id=?'] as $s) q($s, [$id]);
     q('DELETE FROM codes WHERE t<?', [time() - 86400]);
 }
+function oldWants(): void { q('DELETE FROM wants WHERE t<?', [time() - 365 * 86400]); }
+/* The number typed on the plans page, or the account's own number. */
+function wantPhone(): string { global $in; limit('w|' . ($_SERVER['REMOTE_ADDR'] ?? ''), 20, 3600); limit('wall', 3000, 86000); return isset($in['ph']) ? phone() : me()['ph']; }
 
 function session(int $uid): string {
     $t = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
     q('DELETE FROM sessions WHERE seen<?', [time() - SESSION_DAYS * 86400]);
     q('INSERT INTO sessions(tok,uid,seen) VALUES(?,?,?)', [hash('sha256', $t), $uid, time()]);
-    if (random_int(1, 20) === 1) purge();
+    if (random_int(1, 20) === 1) { purge(); oldWants(); }
     return $t;
 }
 function me(): array {
@@ -180,7 +184,22 @@ $do = [
 'logout' => function () { me(); q('DELETE FROM sessions WHERE tok=?', [hash('sha256', $_SERVER['HTTP_X_TOKEN'])]); out(['ok' => 1]); },
 /* Signs out every phone except this one. */
 'others' => function () { $u = me(); out(['n' => q('DELETE FROM sessions WHERE uid=? AND tok<>?', [$u['id'], hash('sha256', $_SERVER['HTTP_X_TOKEN'])])->rowCount()]); },
-'delete' => function () { $u = me(); check($u, authKey('auth')); foreach (['backups', 'sessions'] as $t) q("DELETE FROM $t WHERE uid=?", [$u['id']]); q('DELETE FROM users WHERE id=?', [$u['id']]); out(['ok' => 1]); },
+'delete' => function () { $u = me(); check($u, authKey('auth')); foreach (['backups', 'sessions'] as $t) q("DELETE FROM $t WHERE uid=?", [$u['id']]); q('DELETE FROM users WHERE id=?', [$u['id']]); q('DELETE FROM wants WHERE ph=?', [$u['ph']]); out(['ok' => 1]); },
+/* "Tell me when plans are on sale": one row per number, kept for a year at most. The answer never says whether the number was known. */
+'want' => function () {
+    global $in; $p = $in['p'] ?? ''; if (!is_string($p) || !in_array($p, ['m', 'q', 'y', 'b'], true)) fail('input');
+    $ph = wantPhone(); room(); oldWants();
+    $d = db(); $d->beginTransaction(); q('DELETE FROM wants WHERE ph=?', [$ph]); q('INSERT INTO wants(ph,p,t) VALUES(?,?,?)', [$ph, $p, time()]); $d->commit();
+    out(['ok' => 1]);
+},
+'unwant' => function () { q('DELETE FROM wants WHERE ph=?', [wantPhone()]); out(['ok' => 1]); },
+/* Totals only, never the numbers, and only for the account named in config 'owner'. */
+'wants' => function () {
+    global $cfg; $u = me(); $o = preg_replace('/^0/', '98', preg_replace('/\D/', '', (string)($cfg['owner'] ?? '')));
+    if ($o === '' || !hash_equals($o, $u['ph'])) out(['own' => 0]);
+    oldWants(); $l = q('SELECT p, COUNT(*) n FROM wants GROUP BY p')->fetchAll(PDO::FETCH_KEY_PAIR); $l = array_map('intval', $l);
+    out(['own' => 1, 'n' => array_sum($l), 'l' => (object)$l]);
+},
 ];
 $a = $_GET['a'] ?? '';
 if (!is_string($a) || !isset($do[$a])) fail('action', 404);
