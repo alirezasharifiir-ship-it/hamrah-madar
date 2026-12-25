@@ -2,7 +2,7 @@
 const{chromium}=require('playwright'),fs=require('fs'),os=require('os'),path=require('path'),assert=require('assert'),{spawn,execFileSync}=require('child_process');
 (async()=>{
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'hp-')),web=path.join(tmp,'web'),data=path.join(tmp,'data'),db=path.join(data,'m.sqlite');fs.mkdirSync(data);
- for(const d of['app','api'])fs.cpSync(path.join(__dirname,'..',d),path.join(web,d),{recursive:true});fs.copyFileSync(path.join(__dirname,'../index.html'),path.join(web,'index.html'));
+ for(const d of['app','api'])fs.cpSync(path.join(__dirname,'..',d),path.join(web,d),{recursive:true});fs.copyFileSync(path.join(__dirname,'../index.html'),path.join(web,'index.html'));fs.cpSync(path.join(__dirname,'../media'),path.join(web,'media'),{recursive:true});
  const cfg=x=>fs.writeFileSync(path.join(web,'api/config.php'),`<?php return ['dsn'=>'sqlite:${db}'${x||''}];`);cfg();
  const port=20000+Math.floor(Math.random()*20000),base=`http://127.0.0.1:${port}`,php=spawn('php',['-d','opcache.enable=0','-S',`127.0.0.1:${port}`,'-t',web],{stdio:'ignore',env:{...process.env,PHP_CLI_SERVER_WORKERS:'4'},detached:true});
  const br=await chromium.launch(),errs=[],SH=process.env.SHOTS,sql=s=>execFileSync('php',['-r',`$p=new PDO('sqlite:${db}');echo json_encode($p->query($argv[1])->fetchAll(PDO::FETCH_ASSOC));`,s]).toString(),rows=()=>JSON.parse(sql('SELECT ph,p FROM wants ORDER BY ph'));
@@ -12,7 +12,10 @@ const{chromium}=require('playwright'),fs=require('fs'),os=require('os'),path=req
   const phone=async u=>{const c=await br.newContext({viewport:{width:390,height:844}});await c.route(u=>!u.href.startsWith(base),r=>r.abort());const p=await c.newPage();p.setDefaultTimeout(15000);p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());await p.goto(base+(u||'/app/mother.html'));return p};
   const txt=p=>p.innerText('#main'),toast=(p,s)=>p.waitForFunction(s=>$('toast').textContent.includes(s),s);
   // From the site to the page; the address does not bring it back after a reload.
-  const a=await phone('/index.html');if(SH)await(await a.$('#plans')).screenshot({path:SH+'/plan-site.png'});await a.click('#plans a[href$="#plan"]');await a.waitForSelector('[data-a=plPick]:enabled');
+  const a=await phone('/index.html');if(SH)await(await a.$('#plans')).screenshot({path:SH+'/plan-site.png'});{ // the video is fetched only when played, and the page's own rules allow it
+   const got=[],bad=[];a.on('request',q=>/fetus\.mp4/.test(q.url())&&got.push(q.url()));a.on('console',m=>/Content Security/i.test(m.text())&&bad.push(m.text()));await a.reload();await a.locator('#growth').scrollIntoViewIfNeeded();await a.waitForTimeout(400);assert.equal(got.length,0);
+   if(SH)await(await a.$('#growth')).screenshot({path:SH+'/growth.png'});await a.evaluate(()=>{document.querySelector('#growth video').play().catch(()=>{})});await a.waitForTimeout(700);assert(got.length>0);assert.deepEqual(bad,[])}
+  await a.click('#plans a[href$="#plan"]');await a.waitForSelector('[data-a=plPick]:enabled');
   let t=await txt(a);for(const s of['الان همه‌ی امکانات باز و رایگان است','رایگان، برای همیشه','۶۹۰ هزار','۱٬۲۹۰ هزار','قطعی نیست','در برنامه'])assert(t.includes(s),s);assert(!t.includes('فقط برای مدیر'));if(SH)await a.screenshot({path:SH+'/plan.png',fullPage:true});
   await a.reload();assert(!(await txt(a)).includes('پلان‌های همراه مادر'));
   // The way in from the account page.
