@@ -1,4 +1,7 @@
 # سربرگ‌های امنیتی برای Apache و LiteSpeed. قاعده‌ی اصلی محتوا (CSP) داخل خود صفحه‌ها است.
+<IfModule mod_mime.c>
+AddType image/webp .webp
+</IfModule>
 <IfModule mod_headers.c>
 Header always set X-Frame-Options "DENY"
 Header always set Content-Security-Policy "frame-ancestors 'none'"

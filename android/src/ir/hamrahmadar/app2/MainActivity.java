@@ -82,7 +82,7 @@ public class MainActivity extends Activity {
         if (p.startsWith("/app/") && !p.contains("..")) {
             try {
                 InputStream in = getAssets().open(p.substring(1));
-                return new WebResourceResponse(mime(p), p.endsWith(".png") || p.endsWith(".woff2") ? null : "utf-8", in);
+                return new WebResourceResponse(mime(p), p.endsWith(".png") || p.endsWith(".webp") || p.endsWith(".woff2") ? null : "utf-8", in);
             } catch (IOException ignored) { }
         }
         return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found",
@@ -93,6 +93,7 @@ public class MainActivity extends Activity {
         if (p.endsWith(".html")) return "text/html";
         if (p.endsWith(".json")) return "application/json";
         if (p.endsWith(".png")) return "image/png";
+        if (p.endsWith(".webp")) return "image/webp";
         if (p.endsWith(".woff2")) return "font/woff2";
         if (p.endsWith(".ics")) return "text/calendar";
         return "text/plain";

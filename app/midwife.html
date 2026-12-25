@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; script-src 'sha256-p9K+s0fbcSvP1qrMwmeuNTDzcnhwVkVlY+4D11wQxvU='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; script-src 'sha256-Yi0DhwdWO40mSLjqJof8BCT43MpmkGgou7YzMlXQ2CU='">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f6f5e">
 <meta name="color-scheme" content="light dark">
@@ -385,12 +385,12 @@ A.install=function(){if(!INS){toast('از منوی مرورگر «نصب برن�
 function insCard(){if(isApp()||!/^https?:/.test(location.protocol))return'';
  var u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1),an=/Android/.test(u),h='<h3>📲 نصب روی گوشی</h3><p class="sm">پس از نصب، اپ آیکن خودش را دارد و بدون اینترنت هم باز می‌شود.</p>';
  if(ios)h+='<ol class="sm"><li>صفحه را در مرورگر سافاری باز کنید.</li><li>دکمه‌ی اشتراک‌گذاری (مربع با فلش رو به بالا) را بزنید.</li><li>«Add to Home Screen» یا «افزودن به صفحه‌ی اصلی» را بزنید.</li></ol><p class="sm">در آیفون، اپ نصب‌شده اطلاعات جداگانه دارد. برای انتقال، فایل پشتیبان رمزدار بگیرید و آنجا بازیابی کنید.</p>';
- else h+='<button class="btn" id="insb" data-a="install"'+(INS?'':' hidden')+'>نصب وب‌اپ</button><p class="sm">اگر دکمه‌ی نصب نیست، از منوی مرورگر «نصب برنامه» یا «افزودن به صفحه‌ی اصلی» را بزنید.</p>'+(an?'<p class="sm">یا <a href="../downloads/HamrahMama-3.0.apk" download>دانلود فایل APK اندروید</a>. اطلاعات این صفحه خودکار به APK نمی‌رود. برای انتقال، فایل پشتیبان رمزدار بگیرید و آنجا بازیابی کنید.</p>':'');
+ else h+='<button class="btn" id="insb" data-a="install"'+(INS?'':' hidden')+'>نصب وب‌اپ</button><p class="sm">اگر دکمه‌ی نصب نیست، از منوی مرورگر «نصب برنامه» یا «افزودن به صفحه‌ی اصلی» را بزنید.</p>'+(an?'<p class="sm">یا <a href="../downloads/HamrahMama-3.1.apk" download>دانلود فایل APK اندروید</a>. اطلاعات این صفحه خودکار به APK نمی‌رود. برای انتقال، فایل پشتیبان رمزدار بگیرید و آنجا بازیابی کنید.</p>':'');
  return C(h)}
 if('serviceWorker'in navigator&&window.isSecureContext&&!window.Android&&/^http/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 window.appBack=function(){if(D&&VIEW!='list'){VIEW='list';render();scrollTo(0,0);return true}return false};
 /* The APK carries its own pages, so it asks once a day whether a newer version exists. Nothing about the mothers is sent. */
-var VER='3.0',NEWV='';
+var VER='3.1',NEWV='';
 function verNew(a){var x=String(a).split('.'),y=VER.split('.');return/^\d+\.\d+$/.test(a)&&(+x[0]>+y[0]||x[0]==y[0]&&+x[1]>+y[1])}
 function verCheck(){if(!window.Android||!window.fetch)return;var o={};try{o=JSON.parse(localStorage.getItem('mamamw_ver')||'{}')||{}}catch(e){}
  if(Date.now()-(+o.t||0)<864e5){if(verNew(o.v))NEWV=o.v;return}

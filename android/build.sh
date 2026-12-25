@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 : "${KEYSTORE:?}" "${KEYPASS_FILE:?}" "${OUT:?}"
-VER=3.0; CODE=30
+VER=3.1; CODE=31
 JAR=${ANDROID_JAR:-/usr/share/java/com.android.android-23.jar}
 W=$(mktemp -d); mkdir -p "$OUT" "$W/cls"
 javac -nowarn -source 8 -target 8 -encoding UTF-8 -bootclasspath "$JAR" -d "$W/cls" src/ir/hamrahmadar/app2/*.java
@@ -14,6 +14,7 @@ one(){ # page package file
  local d="$W/$1"; mkdir -p "$d/assets/app/fonts" "$d/assets/app/icons"
  cp "../app/$1.html" "../app/$1.webmanifest.json" "$d/assets/app/"; cp ../app/fonts/* "$d/assets/app/fonts/"
  cp "../app/icons/$1-192.png" "../app/icons/$1-180.png" "$d/assets/app/icons/"
+ if [ "$1" = mother ]; then mkdir -p "$d/assets/app/weeks"; cp ../app/weeks/*.webp "$d/assets/app/weeks/"; fi
  sed -e "s#@PAGE@#$1#" AndroidManifest.xml > "$d/AndroidManifest.xml"
  aapt package -f -0 arsc -M "$d/AndroidManifest.xml" -S res -S "res-$1" --auto-add-overlay -A "$d/assets" -I "$JAR" \
   --rename-manifest-package "$2" --min-sdk-version 23 --target-sdk-version 34 --version-code "$CODE" --version-name "$VER" -F "$d/u.apk"

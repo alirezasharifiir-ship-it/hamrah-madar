@@ -20,4 +20,6 @@ self.addEventListener('fetch',function(e){
  if(r.method!=='GET'||u.indexOf(BASE)!==0)return;
  var f=u.slice(BASE.length);
  if(PAGES.indexOf(f)>=0)e.respondWith(page(e,u));
+ /* عکس هفته‌ها: بعد از اولین دیدن نگه داشته می‌شود. اگر عکسی عوض شد، V را عوض کنید. */
+ else if(/^weeks\/\d+\.webp$/.test(f))e.respondWith(caches.match(u).then(function(c){return c||fetch(r).then(function(x){if(x.ok){var k=x.clone();e.waitUntil(caches.open(V).then(function(h){return h.put(u,k)}).catch(function(){}))}return x})}));
  else if(FILES.indexOf(f)>=0)e.respondWith(caches.match(u).then(function(c){return c||fetch(r)}))});

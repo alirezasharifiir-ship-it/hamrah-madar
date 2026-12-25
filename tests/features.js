@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),assert=require('assert');
 const APP=path.join(__dirname,'../app'),SH=process.env.SHOTS;
 (async()=>{
- const srv=http.createServer((q,r)=>{const f=path.join(APP,path.basename(q.url));if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.setHeader('content-type','text/html; charset=utf-8');r.end(fs.readFileSync(f))}).listen(0,'127.0.0.1');
+ const srv=http.createServer((q,r)=>{const f=path.join(APP,/^\/weeks\/\d+\.webp$/.test(q.url)?q.url:path.basename(q.url));if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.setHeader('content-type',f.endsWith('webp')?'image/webp':'text/html; charset=utf-8');r.end(fs.readFileSync(f))}).listen(0,'127.0.0.1');
  await new Promise(r=>srv.once('listening',r));const base=`http://127.0.0.1:${srv.address().port}/`;
  const br=await chromium.launch({args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']}),errs=[];
  const page=async(f,perm=['clipboard-read','clipboard-write'])=>{const c=await br.newContext({viewport:{width:390,height:844},acceptDownloads:true,permissions:perm});c.setDefaultTimeout(15000);await c.route(u=>!u.href.startsWith(base),r=>r.abort());const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());await p.goto(base+f);return p};
@@ -14,12 +14,16 @@ const APP=path.join(__dirname,'../app'),SH=process.env.SHOTS;
   await p.evaluate(()=>{const o=DEF();['ap','rx','rd','dl','ts','end','pfd','kid','kids','nm'].forEach(k=>delete o[k]);o.shr={pf:1,lg:1,kk:1,ep:0};o.lmp=addD(jNow(),-210);o.done={pv0:1};o.logs.preg=[{t:Date.now(),v:[70,120,80,null],gt:0}];o.prof={g:1,p:0,a:0,age:36,h:160,w0:60,r:{pe:1,rh:1}};localStorage.setItem('mama',JSON.stringify(o))});await p.reload();
   assert.deepEqual(await p.evaluate(()=>[S.done.pv0,S.logs.preg.length,S.ap.length,S.kids.length,S.shr.dl,S.end]),[1,1,0,0,0,null]);
   let t=await txt(p);assert(t.includes('هفته‌ی ۳۰')&&t.includes('آنتی')===false&&t.includes('ضد D'));assert(!t.includes('آسپرین'),'aspirin prompt is only for early pregnancy');
-  assert.equal(await p.locator('.fig svg').count(),1);await p.click('.wkh [data-v="31"]');assert((await txt(p)).includes('هفته‌ی ۳۱'));await shot(p,'preg');
+  assert.equal(await p.locator('.fig img').count(),1);await p.click('.wkh [data-v="31"]');
+  // Every week has its picture, and a missing file falls back to the drawing.
+  assert.deepEqual(await p.evaluate(()=>Promise.all(Object.keys(WKS).map(k=>new Promise(r=>{const d=document.createElement('div');d.innerHTML=wkPic(k);const i=d.firstChild;i.onload=()=>r(i.naturalWidth==600&&i.naturalHeight==520?0:k);i.onerror=()=>r(k)}))).then(a=>a.filter(Boolean))),[]);
+  assert.deepEqual(await p.evaluate(async()=>{const d=document.createElement('div');d.innerHTML='<div class="fig fw">'+wkPic(12).replace('weeks/12','weeks/99')+'</div>';document.body.appendChild(d);await new Promise(r=>setTimeout(r,700));const o=[!!d.querySelector('svg'),!!d.querySelector('img')];d.remove();return o}),[true,false]);
+  assert((await txt(p)).includes('هفته‌ی ۳۱'));await shot(p,'preg');
   await p.evaluate(()=>{S.lmp=addD(jNow(),-85);render()});assert((await txt(p)).includes('آسپرین'));await p.evaluate(()=>{S.lmp=addD(jNow(),-210);UI={};save();render()});
 
   // Agenda and calendar file.
   await p.evaluate(()=>{document.querySelectorAll('details').forEach(d=>d.open=true);$('apx').value='سونوگرافی؛ <img src=x onerror=boom()>, نوبت خیلی طولانی برای آزمایش شکستن خط در فایل تقویم گوشی';$('aph').value='10:30';const j=addD(jNow(),1);$('apy').value=j[0];$('apm').value=j[1];$('apd').value=j[2];A.apAdd();$('rxn').value='لووتیروکسین';$('rxh1').value='20:00';A.rxAdd()});
-  assert.equal(await p.locator('#main img').count(),0);assert.deepEqual(await p.evaluate(()=>[S.ap.length,S.rx[0].h.join()]),[1,'08:00,20:00']);
+  assert.equal(await p.locator('#main img:not([data-wk])').count(),0);assert.deepEqual(await p.evaluate(()=>[S.ap.length,S.rx[0].h.join()]),[1,'08:00,20:00']);
   await p.click('[data-c=rxd]');assert.equal(await p.evaluate(()=>todayRx().filter(x=>x.ok).length),1);
   await p.evaluate(()=>document.querySelectorAll('details').forEach(d=>d.open=true));const dl=p.waitForEvent('download');await p.click('[data-a=ics]');const d=await dl;assert.equal(d.suggestedFilename(),'hamrah-madar.ics');
   const ics=fs.readFileSync(await d.path(),'utf8');assert(ics.startsWith('BEGIN:VCALENDAR\r\n')&&ics.endsWith('END:VCALENDAR\r\n'));

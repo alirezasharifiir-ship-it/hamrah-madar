@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; img-src 'self' data: blob:; media-src data: blob:; connect-src 'self' data:; worker-src 'self'; frame-src https://www.youtube-nocookie.com https://www.aparat.com; script-src 'sha256-1/NCUrlrzqE54omc5kCxbXncO4+919vcoGt6DRCowHQ='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; img-src 'self' data: blob:; media-src data: blob:; connect-src 'self' data:; worker-src 'self'; frame-src https://www.youtube-nocookie.com https://www.aparat.com; script-src 'sha256-a4kxcnoDD71lTld4jDb/I54dtvPzCaxenbxUvb7fpt8='">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#b83e62">
 <meta name="color-scheme" content="light dark">
@@ -83,7 +83,7 @@ audio{width:100%;margin:4px 0}
 .ctr{text-align:center}
 .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
 .rp{margin-top:8px}
-.chips[role=tablist]{flex-wrap:wrap}.fig{max-width:230px;margin:4px auto}.fig svg{display:block;width:100%;height:auto}.wkh{display:flex;align-items:center;justify-content:space-between;gap:8px}.wkh h3{margin:0}.wkh .btn{min-width:44px;padding:8px}
+.chips[role=tablist]{flex-wrap:wrap}.fig{max-width:230px;margin:4px auto}.fig svg,.fig img{display:block;width:100%;height:auto}.fig.fw{max-width:340px}.fw img{border-radius:18px}.wkh{display:flex;align-items:center;justify-content:space-between;gap:8px}.wkh h3{margin:0}.wkh .btn{min-width:44px;padding:8px}
 /* v3 */.card.cur{border:2px solid var(--ac)}.pr{display:flex;gap:12px;align-items:flex-start}.pe{font-size:30px;line-height:1;width:52px;height:52px;display:flex;align-items:center;justify-content:center;background:var(--ac2);border-radius:14px;flex:none}.chkl{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:14px}hr{border:0;border-top:1px dashed var(--bd);margin:14px 0}
 @media print{body{background:#fff}body *{visibility:hidden}.rp,.rp *{visibility:visible;color:#000}.rp{position:absolute;top:0;right:0;left:0;padding:16px}.rp td,.rp th{border-bottom:1px solid #ccc}#nav,#toast{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -214,8 +214,14 @@ var WKS={
 function weekCard(w){
  var cur=Math.min(42,Math.max(4,w)),k=UI.wk?Math.min(42,Math.max(4,UI.wk)):cur,x=WKS[k];
  return C('<div class="wkh"><button class="btn sec" data-a="wk" data-v="'+(k-1)+'"'+(k<=4?' disabled':'')+' aria-label="هفته‌ی قبل">→</button><h3>هفته‌ی '+k+(k==cur?' <span class="tag now">این هفته</span>':'')+'</h3><button class="btn sec" data-a="wk" data-v="'+(k+1)+'"'+(k>=42?' disabled':'')+' aria-label="هفته‌ی بعد">←</button></div>'
- +'<div class="fig">'+fetusSvg(k)+'</div><p class="ctr">تقریباً به اندازه‌ی <b>'+x[0]+'</b></p><p class="sm ctr">'+(x[1]?'حدود '+x[1]+' سانتی‌متر'+(k<20?' (سر تا نشیمن)':' (سر تا پاشنه)'):'کمتر از نیم سانتی‌متر')+(x[2]?' • حدود '+x[2]+' گرم':'')+'</p>'
- +'<p><b>جنین:</b> '+x[3]+'</p><p><b>شما:</b> '+x[4]+'</p><div class="note">💡 '+x[5]+'</div><p class="sm">تصویر شماتیک است و وضعیت واقعی جنین شما را نشان نمی‌دهد. اندازه‌ها میانگین است؛ ملاک، سونوگرافی و نظر ماما یا پزشک است.'+(S.prof&&S.prof.r&&S.prof.r.tw?' تصویر و اندازه‌ها برای یک جنین است و در چندقلویی فرق می‌کند.':'')+'</p>')}
+ +'<div class="fig fw">'+wkPic(k)+'</div><p class="ctr">تقریباً به اندازه‌ی <b>'+x[0]+'</b></p><p class="sm ctr">'+(x[1]?'حدود '+x[1]+' سانتی‌متر'+(k<20?' (سر تا نشیمن)':' (سر تا پاشنه)'):'کمتر از نیم سانتی‌متر')+(x[2]?' • حدود '+x[2]+' گرم':'')+'</p>'
+ +'<p><b>جنین:</b> '+x[3]+'</p><p><b>شما:</b> '+x[4]+'</p><div class="note">💡 '+x[5]+'</div><p class="sm">تصویر رایانه‌ای و بزرگ‌نمایی‌شده است و وضعیت واقعی جنین شما را نشان نمی‌دهد. اندازه‌ها میانگین است؛ ملاک، سونوگرافی و نظر ماما یا پزشک است.'+(S.prof&&S.prof.r&&S.prof.r.tw?' تصویر و اندازه‌ها برای یک جنین است و در چندقلویی فرق می‌کند.':'')+'</p>')}
+
+/* ----- Weekly pictures: weeks/4.webp to weeks/42.webp. The drawing below stands in when a file cannot be loaded. ----- */
+function wkPic(k){return'<img src="weeks/'+k+'.webp" data-wk="'+k+'" width="600" height="520" decoding="sync" alt="تصویر رایانه‌ای رشد جنین در هفته‌ی '+k+'">'}
+document.addEventListener('error',function(e){var t=e.target,k=t&&t.dataset&&+t.dataset.wk;if(k&&t.parentNode){var b=t.parentNode;b.classList.remove('fw');b.innerHTML=fetusSvg(k)}},true);
+/* The next week is fetched too, so that it is ready without the internet. */
+document.addEventListener('load',function(e){var t=e.target,k=t&&t.dataset&&+t.dataset.wk;if(k&&k<42)new Image().src='weeks/'+(k+1)+'.webp'},true);
 
 /* ----- Schematic pictures ----- */
 function limb(d,w,c){return'<path d="'+d+'" fill="none" stroke="'+(c||'#eda58c')+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>'}
@@ -263,7 +269,7 @@ SYT={preg:['bl','wl','na','vo','hb','hd','sw','it','bk','cr','co','ur','vd','dz'
 SV=['ندارم','کم','متوسط','شدید'],MD=['خیلی بد','بد','معمولی','خوب','خیلی خوب'],ME=['😢','😟','😐','🙂','😊'];
 var TS=['آزمایش خون','آزمایش ادرار','آزمایش قند','سونوگرافی','غربالگری','تست رحم (پاپ‌اسمیر یا HPV)','آزمایش یا معاینه‌ی کودک','مورد دیگر'];
 var KD=/^(cv|vx|ns|ms|pp)\d/;
-var KEY='mama',UI={},VER='3.0';
+var KEY='mama',UI={},VER='3.1';
 var AVR=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]{100,60000}$/;
 function DEF(){return{v:2,id:rid(),track:'preg',tab:'home',lmp:null,lmpOrig:null,usg:0,baby:null,cyc:null,len:28,done:{},sup:{},logs:{preg:[],post:[],pre:[]},kick:{s:0,n:0},kh:[],ctr:{cur:0,list:[]},epds:[],prof:null,ct:{n:'ماما',t:MW_DEFAULT,a:'',nx:null},birth:null,bl:{f:[],s:[],p:[],u:[],tp:[],md:[]},album:[],vids:[],cat:'همه',sh:{a:1,k:0,l:0},shr:{pf:1,lg:1,kk:1,ep:0,dl:0,ts:0},me:{n:'',ph:''},sx:null,bk:0,sex:'',tm:{f:null,s:null},ft:{},teeth:{n:0,t1:0},cart:{},have:{},orders:[],ship:{n:'',ph:'',city:'',addr:''},ap:[],rx:[],rd:{},dl:[],ts:[],end:null,pfd:{},mb:[],kid:{id:'',n:''},kids:[],nm:{},want:null,sk:null,cons:{a:0,m:0}}}
 function migrate(o){
@@ -1445,7 +1451,7 @@ A.install=function(){if(!INS){toast('از منوی مرورگر «نصب برن�
 function insCard(){if(isApp()||!/^https?:/.test(location.protocol))return'';
  var u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1),an=/Android/.test(u),h='<h3>📲 نصب روی گوشی</h3><p class="sm">پس از نصب، اپ آیکن خودش را دارد و بدون اینترنت هم باز می‌شود.</p>';
  if(ios)h+='<ol class="sm"><li>صفحه را در مرورگر سافاری باز کنید.</li><li>دکمه‌ی اشتراک‌گذاری (مربع با فلش رو به بالا) را بزنید.</li><li>«Add to Home Screen» یا «افزودن به صفحه‌ی اصلی» را بزنید.</li></ol><p class="sm">در آیفون، اپ نصب‌شده اطلاعات جداگانه دارد. برای انتقال، وارد حساب خود شوید یا فایل پشتیبان را بازیابی کنید.</p>';
- else h+='<button class="btn" id="insb" data-a="install"'+(INS?'':' hidden')+'>نصب وب‌اپ</button><p class="sm">اگر دکمه‌ی نصب نیست، از منوی مرورگر «نصب برنامه» یا «افزودن به صفحه‌ی اصلی» را بزنید.</p>'+(an?'<p class="sm">یا <a href="../downloads/HamrahMadar-3.0.apk" download>دانلود فایل APK اندروید</a>. اطلاعات این صفحه خودکار به APK نمی‌رود. برای انتقال، وارد حساب خود شوید یا فایل پشتیبان را بازیابی کنید.</p>':'');
+ else h+='<button class="btn" id="insb" data-a="install"'+(INS?'':' hidden')+'>نصب وب‌اپ</button><p class="sm">اگر دکمه‌ی نصب نیست، از منوی مرورگر «نصب برنامه» یا «افزودن به صفحه‌ی اصلی» را بزنید.</p>'+(an?'<p class="sm">یا <a href="../downloads/HamrahMadar-3.1.apk" download>دانلود فایل APK اندروید</a>. اطلاعات این صفحه خودکار به APK نمی‌رود. برای انتقال، وارد حساب خود شوید یا فایل پشتیبان را بازیابی کنید.</p>':'');
  return C(h)}
 if('serviceWorker'in navigator&&window.isSecureContext&&!window.Android&&/^http/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 window.appBack=function(){if(!LOCKED&&S.tab!='home'){S.tab='home';save();render();scrollTo(0,0);return true}return false};
