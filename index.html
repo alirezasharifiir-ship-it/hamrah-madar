@@ -41,7 +41,14 @@ a{color:inherit}
 .nav nav a{padding:6px 12px;border-radius:99px;text-decoration:none;color:var(--mu);font-size:14.5px}
 .nav nav a:hover{background:var(--ac2);color:var(--ac-d)}
 .th{border:1px solid var(--bd);background:var(--bg2);color:var(--tx);width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:16px}
-@media(max-width:640px){.nav nav a:not(.keep){display:none}}
+.brand,.nav nav a{white-space:nowrap}
+@media(max-width:860px){.nav nav a:not(.keep){display:none}}
+.sos{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:12px;background:#fdecea;color:#b71c1c;font-weight:600;font-size:14.5px;text-decoration:none;white-space:nowrap}
+.sos:hover{text-decoration:underline;text-underline-offset:5px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sos{background:#3b1d1d;color:#ff9c9c}}
+:root[data-theme=dark] .sos{background:#3b1d1d;color:#ff9c9c}
+@media(max-width:400px){.nav .w{gap:8px}.nav nav a,.sos{padding-inline:8px}}
+@media(max-width:350px){.nav .w{gap:5px}.nav nav a,.sos{padding-inline:5px}}
 /* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:14px;font:600 15.5px Vazirmatn,sans-serif;text-decoration:none;border:2px solid transparent;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s}
 .btn svg{width:20px;height:20px;fill:currentColor}
@@ -61,7 +68,9 @@ a{color:inherit}
 h1{font-size:clamp(28px,4.6vw,46px);line-height:1.5;margin:14px 0 12px;font-weight:700}
 h1 em{font-style:normal;color:var(--ac)}
 .lead{color:var(--mu);font-size:17.5px;max-width:34em}
-.cta{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 18px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 8px}
+.mw{color:var(--mu);font-size:15px;margin-bottom:14px}
+.mw a{display:inline-flex;align-items:center;min-height:44px;color:var(--ac-d);font-weight:600;text-underline-offset:5px}
 .pts{display:flex;flex-wrap:wrap;gap:8px 20px;list-style:none;padding:0;font-size:14.5px;color:var(--mu)}
 .pts li::before{content:"✓";color:var(--ok);font-weight:700;margin-inline-end:6px}
 /* growth video */
@@ -128,7 +137,8 @@ details p{color:var(--mu);padding-bottom:14px;font-size:15px}
 .note{background:var(--tl2);border-radius:16px;padding:16px 18px;color:var(--tx);font-size:15px;margin-top:18px}
 footer{border-top:1px solid var(--bd);padding:32px 0 40px;color:var(--mu);font-size:14px}
 footer .w{display:grid;gap:10px}
-.em{background:#fdecea;color:#b71c1c;border-radius:12px;padding:10px 14px;font-weight:600}
+.em{background:#fdecea;color:#b71c1c;border-radius:12px;padding:4px 14px;font-weight:600;display:flex;flex-wrap:wrap;gap:0 24px}
+.em a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:5px}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .em{background:#3b1d1d;color:#ff9c9c}}
 :root[data-theme=dark] .em{background:#3b1d1d;color:#ff9c9c}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
@@ -142,6 +152,7 @@ footer .w{display:grid;gap:10px}
   <nav aria-label="منوی صفحه">
     <a href="#features">امکانات</a><a href="#growth">رشد جنین</a><a href="#how">نحوه‌ی کار</a><a href="#plans">پلان‌ها</a><a href="#faq">پرسش‌ها</a><a class="keep" href="#apps">نصب</a>
   </nav>
+  <a class="sos" href="tel:115">اورژانس ۱۱۵</a>
   <button class="th" id="th" aria-label="تغییر حالت روشن و تاریک" title="روشن / تاریک">◐</button>
 </div></header>
 
@@ -152,10 +163,10 @@ footer .w{display:grid;gap:10px}
     <h1>در هر مرحله، <em>برنامه‌ی مراقبت</em> شما در جیبتان است</h1>
     <p class="lead">اپ فارسی برای پایش بارداری، یادآوری ویزیت‌ها و واکسن‌ها، ثبت رشد و تغذیه‌ی کودک و ارتباط ساده با ماما. بدون ثبت‌نام هم کار می‌کند.</p>
     <div class="cta">
-      <a class="btn p" href="app/mother.html">ورود به همراه مادر</a>
+      <a class="btn p" href="app/mother.html">شروع رایگان، بدون ثبت‌نام</a>
       <a class="btn o" href="#apps">نصب روی گوشی</a>
-      <a class="btn o" href="app/midwife.html">ورود ماما</a>
     </div>
+    <p class="mw">ماما هستید؟ <a href="app/midwife.html">نسخه‌ی ماما را باز کنید</a></p>
     <ul class="pts"><li>اطلاعات روی گوشی شما</li><li>پشتیبان رمزشده‌ی اختیاری</li><li>بر پایه‌ی برنامه‌های کشوری</li><li>اکنون همه‌ی امکانات رایگان</li></ul>
   </div>
   <div class="ph" aria-hidden="true"><div class="scr">
@@ -236,7 +247,7 @@ footer .w{display:grid;gap:10px}
 
 <section id="faq" style="padding-top:0"><div class="w" style="max-width:760px">
   <div class="sh"><h2>پرسش‌های رایج</h2></div>
-  <details><summary>آیا جای پزشک و ماما را می‌گیرد؟</summary><p>نه. اپ یادآوری و ثبت می‌کند و نشانه‌های خطر را هشدار می‌دهد، ولی تشخیص و درمان با کادر درمان است. در موارد اورژانسی با ۱۱۵ تماس بگیرید.</p></details>
+  <details><summary>آیا جای پزشک و ماما را می‌گیرد؟</summary><p>نه. اپ یادآوری و ثبت می‌کند و نشانه‌های خطر را هشدار می‌دهد، ولی تشخیص و درمان با کادر درمان است. در موارد اورژانسی با <a href="tel:115">۱۱۵</a> تماس بگیرید.</p></details>
   <details><summary>اطلاعات من کجا ذخیره می‌شود؟</summary><p>روی گوشی خودتان. اگر حساب بسازید، پشتیبان روی گوشی رمز می‌شود و بعد به سرور می‌رود؛ از حساب شما، سرور فقط شماره‌ی موبایل و زمان و حجم پشتیبان‌ها را می‌بیند و متن اطلاعات را نمی‌تواند بخواند. گزارش ماما هم فقط وقتی خودتان بفرستید از گوشی خارج می‌شود.</p></details>
   <details id="privacy"><summary>حریم خصوصی و حق شما بر اطلاعات</summary><p><b>هدف:</b> یادآوری و ثبت مراقبت‌ها، پشتیبان‌گیری و ارسال گزارش به ماما با اقدام خود شما. اطلاعات برای تبلیغ استفاده یا فروخته نمی‌شود.</p><p><b>روی سرور:</b> فقط اگر حساب بسازید: شماره‌ی موبایل، زمان و حجم پشتیبان، نشانی اینترنتی، و متن رمزشده‌ای که سرور نمی‌تواند بخواند. تا پنج نسخه نگه داشته می‌شود و حسابی که ۲ سال استفاده نشود پاک می‌شود.</p><p><b>«خبرم کن» در پلان‌ها:</b> اگر خودتان بزنید، شماره‌ی موبایل و پلان انتخابی به شکل خوانا روی سرور می‌ماند، فقط برای خبر دادن شروع فروش و حداکثر یک سال. در همان صفحه می‌توانید آن را پاک کنید.</p><p><b>گزارش ماما و سفارش فروشگاه:</b> با واتس‌اپ خود شما فرستاده می‌شود و پس از آن در گوشی گیرنده و گفت‌وگوی واتس‌اپ می‌ماند. گزارش ماما با کلید او رمز می‌شود. اگر کلید ثبت نشده باشد، اپ پیش از ارسال می‌پرسد.</p><p><b>حق شما:</b> دیدن، اصلاح، گرفتن نسخه و حذف اطلاعات. حذف حساب، همه‌ی نسخه‌های روی سرور را پاک می‌کند. پرسش و شکایت: <a href="https://wa.me/989021187776" rel="noopener">واتس‌اپ</a>.</p></details>
   <details><summary>حساب کاربری لازم است؟</summary><p>نه، اختیاری است. حساب برای این است که با عوض شدن گوشی اطلاعاتتان برگردد. هنگام ساخت حساب یک کد بازیابی می‌گیرید؛ آن را بنویسید، چون بدون رمز و بدون آن کد، پشتیبان باز نمی‌شود.</p></details>
@@ -247,7 +258,7 @@ footer .w{display:grid;gap:10px}
 </main>
 
 <footer><div class="w">
-  <div class="em">وضعیت اورژانسی: ۱۱۵ · اورژانس اجتماعی: ۱۲۳ · مشاوره‌ی سلامت روان: ۱۴۸۰</div>
+  <div class="em"><a href="tel:115">وضعیت اورژانسی: ۱۱۵</a><a href="tel:123">اورژانس اجتماعی: ۱۲۳</a><a href="tel:1480">مشاوره‌ی سلامت روان: ۱۴۸۰</a></div>
   <p>محتوای اپ آموزشی است و جایگزین ویزیت نمی‌شود. تغذیه‌ی کمکی کودک را با ماما یا پزشک کودک خود هماهنگ کنید.</p>
   <p>تماس: <a href="https://wa.me/989021187776" rel="noopener">واتس‌اپ</a></p>
   <!-- نام شرکت، نشانی و نماد اعتماد را اینجا بگذارید -->
